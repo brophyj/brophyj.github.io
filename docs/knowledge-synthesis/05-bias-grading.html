@@ -424,7 +424,7 @@ window.Quarto = {
   <li><a href="#sec-bias-stride" id="toc-sec-bias-stride" class="nav-link" data-scroll-target="#sec-bias-stride"><span class="header-section-number">5.6</span> Case study: the STRIDE trial</a>
   <ul class="collapse">
   <li><a href="#sec-bias-rtm" id="toc-sec-bias-rtm" class="nav-link" data-scroll-target="#sec-bias-rtm"><span class="header-section-number">5.6.1</span> Change from baseline and regression to the mean</a></li>
-  <li><a href="#sec-bias-stride-analysis" id="toc-sec-bias-stride-analysis" class="nav-link" data-scroll-target="#sec-bias-stride-analysis"><span class="header-section-number">5.6.2</span> Did STRIDE analyse change?</a></li>
+  <li><a href="#sec-bias-stride-analysis" id="toc-sec-bias-stride-analysis" class="nav-link" data-scroll-target="#sec-bias-stride-analysis"><span class="header-section-number">5.6.2</span> STRIDE’s ratio to baseline was a baseline-adjusted analysis</a></li>
   <li><a href="#sec-bias-missing" id="toc-sec-bias-missing" class="nav-link" data-scroll-target="#sec-bias-missing"><span class="header-section-number">5.6.3</span> Missing outcome data</a></li>
   <li><a href="#sec-bias-stride-rob" id="toc-sec-bias-stride-rob" class="nav-link" data-scroll-target="#sec-bias-stride-rob"><span class="header-section-number">5.6.4</span> A RoB 2 assessment</a></li>
   </ul></li>
@@ -473,12 +473,12 @@ Learning objectives
 <div class="callout-body-container callout-body">
 <p>By the end of this chapter you should be able to:</p>
 <ul>
-<li>distinguish bias (systematic error) from imprecision (random error), and explain why more data cure only the second;</li>
+<li>distinguish bias (systematic error) from imprecision (random error), and explain why more data may only address the second;</li>
 <li>describe where bias enters a trial — design, conduct, analysis and reporting — and summarise the empirical evidence that it distorts results;</li>
 <li>list the non-reporting biases that shape which evidence a review can find;</li>
-<li>assess risk of bias with RoB 2 (randomised trials) and ROBINS-I (non-randomised studies), and display the judgements with <code>robvis</code>;</li>
+<li>assess risk of bias with <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> (randomised trials) and <a href="https://www.riskofbias.info/welcome/robins-i-v2">ROBINS-I</a> (non-randomised studies), and display the judgements with <a href="https://www.riskofbias.info/welcome/robvis-visualization-tool"><code>robvis</code></a>;</li>
 <li>explain, through regression to the mean, why change-from-baseline analyses are inferior to analysis of covariance, and how missing outcome data can bias a trial;</li>
-<li>describe the GRADE approach to rating the certainty of a body of evidence, and how it uses risk-of-bias judgements.</li>
+<li>describe the <a href="https://www.gradeworkinggroup.org/">GRADE</a> approach to rating the certainty of a body of evidence, and how it uses risk-of-bias judgements.</li>
 </ul>
 <p><strong>R packages:</strong> <code>dplyr</code>, <code>tidyr</code>, <code>ggplot2</code>, <code>readr</code>, <code>robvis</code>.</p>
 <p><strong>Data:</strong> <code>data/ch05/absolute_judgements.csv</code>, from the CAPphrase dataset <span class="citation" data-cites="kucharski2026capphrase">(<a href="references.html#ref-kucharski2026capphrase" role="doc-biblioref">1</a>)</span>.</p>
@@ -499,10 +499,10 @@ Precisely wrong
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A meta-analysis of biased trials is not high-quality evidence. It is a precise estimate of a biased quantity.</p>
+<p>A meta-analysis of biased trials is not high-quality evidence. It is a precise estimate of a biased quantity. IOW, it is precisely wrong!</p>
 </div>
 </div>
-<p>Assessments of bias are expressed in words — “low”, “some concerns”, “high” — and words are slippery. People attach very different probabilities to phrases such as “likely”, “a realistic possibility” or “little chance”. In an online survey, more than 5000 respondents assigned a percentage to each of 19 such phrases <span class="citation" data-cites="kucharski2026capphrase">(<a href="references.html#ref-kucharski2026capphrase" role="doc-biblioref">1</a>)</span>. <a href="#fig-phrases" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> summarises their answers.</p>
+<p>Assessments of bias are most often expressed qualitatively in words — “low”, “some concerns”, “high” — and such words lack precise definitions. People attach very different probabilities to phrases such as “likely”, “a realistic possibility” or “little chance”. In an online survey, more than 5000 respondents assigned a percentage to each of 19 such phrases <span class="citation" data-cites="kucharski2026capphrase">(<a href="references.html#ref-kucharski2026capphrase" role="doc-biblioref">1</a>)</span>. <a href="#fig-phrases" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> summarises their answers.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -540,16 +540,17 @@ Figure&nbsp;5.1: Probability assigned to 19 verbal phrases by more than 5000 res
 </div>
 </div>
 </div>
-<p>Half of respondents placed “realistic possibility” somewhere between 40% and 75%, and “might happen”, “may happen” and “could happen” were almost as diffuse. Risk-of-bias tools address this partly by fixing the categories and the rules for reaching them, but each judgement should still be accompanied by its reasons.</p>
+<p>Half of respondents placed “realistic possibility” somewhere between 40% and 75%, and “might happen”, “may happen” and “could happen” were almost as diffuse. If “likely” can mean 40% to one reader and 80% to another, a bare label such as “some concerns” tells the reader of a review little. Risk-of-bias tools narrow this ambiguity in two ways. First, they standardise the <em>process</em>: every assessor answers the same signalling questions, and a published algorithm maps the answers to a judgement, so two assessors are more likely to agree. Second, they make the <em>reasoning</em> visible: the answers and the supporting text from the study report are recorded, so a reader can see why a result was judged “high risk” and disagree with a specific step rather than with an opaque label. The second matters as much as the first, which is why a judgement reported without its reasons cannot be checked.</p>
 </section>
 <section id="sec-bias-sources" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="sec-bias-sources"><span class="header-section-number">5.2</span> Where bias enters a trial</h2>
-<p>Bias can enter at each stage of a randomised trial:</p>
+<p>Bias can enter at each stage of a randomised or non-experimental study. While the potential for bias in observational studies is generally well appreciated, the following gives examples of how bias can influence each stage of even randomised studies:</p>
 <ul>
 <li><strong>Design.</strong> Inadequate generation of the random sequence or concealment of allocation lets investigators influence who receives which treatment, producing groups that differ at baseline (<em>selection bias</em>).</li>
 <li><strong>Conduct.</strong> If participants or personnel know the allocation, they may behave differently, for example by adding co-interventions (<em>performance bias</em>). If outcome assessors know it, they may measure or classify outcomes differently (<em>detection bias</em>). Losses to follow-up that differ between groups, or are related to the outcome, break the comparability created by randomisation (<em>attrition bias</em>).</li>
-<li><strong>Analysis.</strong> Analysing participants other than as randomised, choosing among several analyses after seeing the data, or using an analysis vulnerable to chance baseline imbalance (<a href="#sec-bias-rtm" class="quarto-xref"><span>Section 5.6.1</span></a>).</li>
-<li><strong>Reporting.</strong> Reporting only some outcomes or analyses, or not publishing at all, depending on the results (<a href="#sec-bias-nonreporting" class="quarto-xref"><span>Section 5.4</span></a>).</li>
+<li><strong>Analysis.</strong> Excluding randomised participants, or analysing them in the group they ended up in rather than the one they were assigned to, reintroduces the confounding that randomisation removed (<em>exclusion bias</em>, sometimes called <em>per-protocol</em> or <em>as-treated bias</em>). Running several analyses, outcome definitions or subgroups and presenting the most favourable (<em>selective analysis</em>, or “p-hacking”), or presenting a hypothesis suggested by the data as if it had been specified in advance (<em>HARKing</em>, hypothesising after the results are known), produces results that are favourable by selection. Stopping a trial early because an interim analysis looks favourable selects an extreme result (<em>truncation bias</em>, <a href="#sec-bias-evidence" class="quarto-xref"><span>Section 5.3</span></a>). Finally, an analysis can be unbiased on average yet misleading in the trial at hand, as when change scores over-correct a chance baseline imbalance (<em>regression to the mean</em>, <a href="#sec-bias-rtm" class="quarto-xref"><span>Section 5.6.1</span></a>).</li>
+<li><strong>Reporting.</strong> Reporting only some outcomes or analyses depending on the results (<em>selective outcome reporting bias</em>), or not publishing the study at all (<em>publication bias</em>); these and related problems are grouped as <em>non-reporting biases</em> (<a href="#sec-bias-nonreporting" class="quarto-xref"><span>Section 5.4</span></a>).</li>
+<li><strong>Across all stages.</strong> Financial and other <strong>conflicts of interest</strong> are not a separate mechanism: they can act through any of the four stages, for example in the choice of comparator, outcome, analysis or what is published (<em>sponsorship</em> or <em>funding bias</em>, <a href="#sec-bias-evidence" class="quarto-xref"><span>Section 5.3</span></a>).</li>
 </ul>
 <p><a href="#fig-bias-stages" class="quarto-xref">Figure&nbsp;<span>5.2</span></a> summarises these entry points and the tools that address each.</p>
 <div class="cell" data-layout-align="center">
@@ -560,7 +561,7 @@ Figure&nbsp;5.1: Probability assigned to 19 verbal phrases by more than 5000 res
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">stage =</span> <span class="fu">c</span>(<span class="st">"Design"</span>, <span class="st">"Conduct"</span>, <span class="st">"Analysis"</span>, <span class="st">"Reporting"</span>),</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">what  =</span> <span class="fu">c</span>(<span class="st">"sequence generation</span><span class="sc">\n</span><span class="st">allocation concealment"</span>,</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">"blinding, co-interventions</span><span class="sc">\n</span><span class="st">losses to follow-up"</span>,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"not as randomised</span><span class="sc">\n</span><span class="st">choice among analyses"</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"not as randomised, p-hacking</span><span class="sc">\n</span><span class="st">stopping early"</span>,</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">"selective outcomes</span><span class="sc">\n</span><span class="st">non-publication"</span>),</span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">tool  =</span> <span class="fu">c</span>(<span class="st">"RoB 2 domain 1"</span>, <span class="st">"RoB 2 domains 2-4"</span>,</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"RoB 2 domains 2 and 5"</span>, <span class="st">"RoB 2 domain 5; ROB-ME;</span><span class="sc">\n</span><span class="st">registers, funnel plots"</span>))</span>
@@ -588,7 +589,7 @@ Figure&nbsp;5.2: Where bias enters a trial, and the main tools that detect it.
 </div>
 </div>
 </div>
-<p>Other recognised sources are <strong>stopping a trial early for benefit</strong>, which selects an extreme interim result; <strong>multiple testing without pre-specification</strong> (“p-hacking”) and hypothesising after the results are known; and <strong>conflicts of interest</strong>, which can operate through any of the mechanisms above.</p>
+<p>The tools named in the figure are described in <a href="#sec-bias-tools" class="quarto-xref"><span>Section 5.5</span></a>; the evidence that sponsorship and early stopping distort results is in <a href="#sec-bias-evidence" class="quarto-xref"><span>Section 5.3</span></a>.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -606,7 +607,7 @@ Poor reporting is not the same as poor conduct
 <section id="sec-bias-evidence" class="level2" data-number="5.3">
 <h2 data-number="5.3" class="anchored" data-anchor-id="sec-bias-evidence"><span class="header-section-number">5.3</span> Empirical evidence that bias matters</h2>
 <p>Meta-epidemiological studies compare trials with and without a given methodological flaw <em>within</em> the same meta-analyses, so that differences in clinical question do not explain the results. The result is a <strong>ratio of odds ratios</strong> (ROR): the odds ratio in flawed trials divided by that in sound trials. For outcomes coded so that an odds ratio below 1 favours the intervention, a ratio below 1 means that flawed trials show more benefit.</p>
-<p>The first large study of this kind examined 250 trials from 33 meta-analyses in pregnancy and childbirth <span class="citation" data-cites="schulz1995">(<a href="references.html#ref-schulz1995" role="doc-biblioref">4</a>)</span>. Trials with inadequate allocation concealment had odds ratios 41% lower, that is, more beneficial, than adequately concealed trials (ROR 0.59), and trials that were not double blind 17% lower (ROR 0.83). Later and larger studies found smaller average biases but confirmed the direction, and showed that the bias is concentrated in trials with <strong>subjectively assessed outcomes</strong> <span class="citation" data-cites="wood2008 savovic2012">(<a href="references.html#ref-wood2008" role="doc-biblioref">5</a>,<a href="references.html#ref-savovic2012" role="doc-biblioref">6</a>)</span>. Combining seven meta-epidemiological studies (1973 trials in 234 meta-analyses), <span class="citation" data-cites="savovic2012">(<a href="references.html#ref-savovic2012" role="doc-biblioref">6</a>)</span> estimated RORs of 0.89 for inadequate or unclear sequence generation, 0.93 for allocation concealment and 0.87 for lack of double blinding. <a href="#fig-meta-epi" class="quarto-xref">Figure&nbsp;<span>5.3</span></a> shows these estimates together.</p>
+<p>An early large study of this kind examined 250 trials from 33 meta-analyses in pregnancy and childbirth <span class="citation" data-cites="schulz1995">(<a href="references.html#ref-schulz1995" role="doc-biblioref">4</a>)</span>. Trials with inadequate allocation concealment had odds ratios 41% lower, that is, more beneficial, than adequately concealed trials (ROR 0.59), and trials that were not double blind 17% lower (ROR 0.83). Later and larger studies found smaller average biases but confirmed the direction, and showed that the bias is concentrated in trials with <strong>subjectively assessed outcomes</strong> <span class="citation" data-cites="wood2008 savovic2012">(<a href="references.html#ref-wood2008" role="doc-biblioref">5</a>,<a href="references.html#ref-savovic2012" role="doc-biblioref">6</a>)</span>. Combining seven meta-epidemiological studies (1973 trials in 234 meta-analyses), <span class="citation" data-cites="savovic2012">(<a href="references.html#ref-savovic2012" role="doc-biblioref">6</a>)</span> estimated RORs of 0.89 for inadequate or unclear sequence generation, 0.93 for allocation concealment and 0.87 for lack of double blinding. <a href="#fig-meta-epi" class="quarto-xref">Figure&nbsp;<span>5.3</span></a> shows these estimates together.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -679,48 +680,88 @@ Figure&nbsp;5.4: Association between industry sponsorship and favourable results
 </div>
 </div>
 </div>
-<p><strong>Stopping early for benefit.</strong> Comparing 91 trials stopped early for benefit with 424 trials of the same questions that were not, <span class="citation" data-cites="bassler2010">(<a href="references.html#ref-bassler2010" role="doc-biblioref">9</a>)</span> found a pooled ratio of relative risks of 0.71 (95% CI 0.65 to 0.77): stopped trials reported effects roughly 30% more extreme. The difference was largest when fewer than 500 events had accrued, and it was present whether or not a formal stopping rule had been used. The mechanism is selection. A trial is stopped when an interim estimate crosses a boundary, and interim estimates cross it most easily when chance has pushed them towards benefit. A simulation reproduces the pattern (<a href="#fig-early-stop" class="quarto-xref">Figure&nbsp;<span>5.5</span></a>).</p>
+<p><strong>Stopping early for benefit.</strong> <span class="citation" data-cites="bassler2010">(<a href="references.html#ref-bassler2010" role="doc-biblioref">9</a>)</span> identified 91 trials stopped early for benefit (<em>truncated</em> trials) and, from the same systematic reviews, 424 trials of the same questions that ran to completion (<em>non-truncated</em> trials). For each question they divided the relative risk (RR) in the truncated trial by the pooled RR of the non-truncated trials. The pooled <strong>ratio of relative risks</strong> was 0.71 (95% CI 0.65 to 0.77). In words: for the same clinical question, a trial that stopped early reported an RR about 29% lower, that is, a more favourable effect, than trials that ran their full course. If completed trials found RR = 0.80, a typical truncated trial would report about 0.71 × 0.80 ≈ 0.57. The difference was largest when fewer than 200 events had accrued at stopping, and it was present whether or not a formal stopping rule had been used.</p>
+<p>The mechanism is selection. A trial is stopped when an interim estimate crosses a boundary, and an interim estimate crosses it most easily when chance has pushed it towards benefit. A simulation shows that this selection alone, in trials that are otherwise flawless, reproduces Bassler’s pattern.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The simulation set-up
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Truth.</strong> Every simulated trial compares two treatments whose <em>true</em> relative risk is <strong>0.80</strong> (a 20% relative reduction).</li>
+<li><strong>Design.</strong> An interim analysis is done after every 50 events, up to a planned maximum of 1000 events (20 looks).</li>
+<li><strong>Stopping rule.</strong> The trial stops for benefit at the first look where the test statistic is Z &lt; −2.96 (two-sided P &lt; 0.003), a conservative Haybittle–Peto-type boundary. If the boundary is never crossed, the trial runs to 1000 events.</li>
+<li><strong>Estimate.</strong> At the stopping point we record the estimated RR and the number of events. We use the usual large-sample approximation in which the variance of log RR is about 4 / (number of events).</li>
+<li>We simulate 5000 such trials and group them by when they stopped.</li>
+</ul>
+<p>Two comparisons are of interest: each group’s estimated RR against the <strong>truth</strong> (0.80), which we can only know in a simulation; and the stopped trials against the trials that <strong>ran to completion</strong>, which is the comparison Bassler made with real trials.</p>
+</div>
+</div>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Normal approximation on the log RR scale: with D events, var(log RR) is about 4 / D</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>one_sequential_trial <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">true_rr =</span> <span class="fl">0.8</span>, <span class="at">looks =</span> <span class="fu">seq</span>(<span class="dv">50</span>, <span class="dv">1000</span>, <span class="at">by =</span> <span class="dv">50</span>),</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">z_stop =</span> <span class="sc">-</span><span class="fl">2.96</span>) {</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  info  <span class="ot">&lt;-</span> looks <span class="sc">/</span> <span class="dv">4</span>                                   <span class="co"># statistical information</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  inc   <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="fu">length</span>(looks), <span class="fu">log</span>(true_rr) <span class="sc">*</span> <span class="fu">diff</span>(<span class="fu">c</span>(<span class="dv">0</span>, info)), <span class="fu">sqrt</span>(<span class="fu">diff</span>(<span class="fu">c</span>(<span class="dv">0</span>, info))))</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  score <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(inc)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  z     <span class="ot">&lt;-</span> score <span class="sc">/</span> <span class="fu">sqrt</span>(info)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  k     <span class="ot">&lt;-</span> <span class="fu">which</span>(z <span class="sc">&lt;</span> z_stop)[<span class="dv">1</span>]                       <span class="co"># first look crossing the boundary</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  stopped <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(k)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>stopped) k <span class="ot">&lt;-</span> <span class="fu">length</span>(looks)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">events =</span> looks[k], <span class="at">stopped =</span> stopped, <span class="at">rr_hat =</span> <span class="fu">exp</span>(score[k] <span class="sc">/</span> info[k]))</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2010</span>)</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>seq_trials <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">one_sequential_trial</span>()))) <span class="sc">|&gt;</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">ratio =</span> rr_hat <span class="sc">/</span> <span class="fl">0.8</span>,</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>         <span class="at">group =</span> <span class="fu">case_when</span>(<span class="sc">!</span>stopped <span class="sc">~</span> <span class="st">"Ran to 1000 events"</span>,</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>                           events <span class="sc">&lt;</span> <span class="dv">200</span> <span class="sc">~</span> <span class="st">"Stopped, &lt; 200 events"</span>,</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>                           events <span class="sc">&lt;</span> <span class="dv">500</span> <span class="sc">~</span> <span class="st">"Stopped, 200-499 events"</span>,</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>                           <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Stopped, 500+ events"</span>),</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">group =</span> <span class="fu">factor</span>(group, <span class="fu">c</span>(<span class="st">"Stopped, &lt; 200 events"</span>, <span class="st">"Stopped, 200-499 events"</span>,</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Stopped, 500+ events"</span>, <span class="st">"Ran to 1000 events"</span>)))</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(seq_trials, <span class="fu">aes</span>(group, ratio)) <span class="sc">+</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">xmax =</span> <span class="cn">Inf</span>, <span class="at">ymin =</span> <span class="fl">0.65</span>, <span class="at">ymax =</span> <span class="fl">0.77</span>,</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#C8102E"</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.alpha =</span> <span class="fl">0.2</span>, <span class="at">fill =</span> <span class="st">"#B9C6DE"</span>) <span class="sc">+</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>() <span class="sc">+</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Estimated / true relative risk (log scale)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One trial, analysed sequentially. We simulate the cumulative "score" (sum of</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># log RR x information) as a random walk: with D events, information = D / 4,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># and each new block of information adds Normal(log(true_rr) * dI, dI).</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>one_sequential_trial <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">true_rr =</span> <span class="fl">0.80</span>,                  <span class="co"># the truth</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">looks   =</span> <span class="fu">seq</span>(<span class="dv">50</span>, <span class="dv">1000</span>, <span class="at">by =</span> <span class="dv">50</span>), <span class="co"># events at each look</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">z_stop  =</span> <span class="sc">-</span><span class="fl">2.96</span>) {                <span class="co"># stopping boundary</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  info  <span class="ot">&lt;-</span> looks <span class="sc">/</span> <span class="dv">4</span>                                   <span class="co"># information at each look</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  d_inf <span class="ot">&lt;-</span> <span class="fu">diff</span>(<span class="fu">c</span>(<span class="dv">0</span>, info))                            <span class="co"># information added between looks</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  score <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(<span class="fu">rnorm</span>(<span class="fu">length</span>(looks), <span class="fu">log</span>(true_rr) <span class="sc">*</span> d_inf, <span class="fu">sqrt</span>(d_inf)))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  z     <span class="ot">&lt;-</span> score <span class="sc">/</span> <span class="fu">sqrt</span>(info)                          <span class="co"># Z statistic at each look</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  k     <span class="ot">&lt;-</span> <span class="fu">which</span>(z <span class="sc">&lt;</span> z_stop)[<span class="dv">1</span>]                        <span class="co"># first look crossing the boundary</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  stopped <span class="ot">&lt;-</span> <span class="sc">!</span><span class="fu">is.na</span>(k)</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>stopped) k <span class="ot">&lt;-</span> <span class="fu">length</span>(looks)                     <span class="co"># never crossed: run to the end</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">events  =</span> looks[k],                                <span class="co"># events when the trial ended</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">stopped =</span> stopped,                                 <span class="co"># 1 = stopped early for benefit</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">rr_hat  =</span> <span class="fu">exp</span>(score[k] <span class="sc">/</span> info[k]))                 <span class="co"># estimated RR at that point</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2010</span>)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>true_rr <span class="ot">&lt;-</span> <span class="fl">0.80</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>seq_trials <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">one_sequential_trial</span>(true_rr)))) <span class="sc">|&gt;</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">group =</span> <span class="fu">case_when</span>(<span class="sc">!</span>stopped <span class="sc">~</span> <span class="st">"Ran to 1000 events"</span>,</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>                           events <span class="sc">&lt;</span> <span class="dv">200</span> <span class="sc">~</span> <span class="st">"Stopped, &lt; 200 events"</span>,</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>                           events <span class="sc">&lt;</span> <span class="dv">500</span> <span class="sc">~</span> <span class="st">"Stopped, 200-499 events"</span>,</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>                           <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Stopped, 500+ events"</span>),</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">group =</span> <span class="fu">factor</span>(group, <span class="fu">c</span>(<span class="st">"Stopped, &lt; 200 events"</span>, <span class="st">"Stopped, 200-499 events"</span>,</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Stopped, 500+ events"</span>, <span class="st">"Ran to 1000 events"</span>)))</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Bassler's comparator: the (geometric) mean RR of trials that ran to completion</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>rr_completed <span class="ot">&lt;-</span> <span class="fu">with</span>(seq_trials, <span class="fu">exp</span>(<span class="fu">mean</span>(<span class="fu">log</span>(rr_hat[<span class="sc">!</span>stopped]))))</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(seq_trials, <span class="fu">aes</span>(group, rr_hat)) <span class="sc">+</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">xmax =</span> <span class="cn">Inf</span>,                    <span class="co"># Bassler band</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>           <span class="at">ymin =</span> <span class="fl">0.65</span> <span class="sc">*</span> rr_completed, <span class="at">ymax =</span> <span class="fl">0.77</span> <span class="sc">*</span> rr_completed,</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>           <span class="at">fill =</span> <span class="st">"#C8102E"</span>, <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> true_rr, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> rr_completed, <span class="at">linetype =</span> <span class="st">"dotted"</span>) <span class="sc">+</span></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">outlier.alpha =</span> <span class="fl">0.2</span>, <span class="at">fill =</span> <span class="st">"#B9C6DE"</span>) <span class="sc">+</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.5</span>, <span class="at">y =</span> true_rr, <span class="at">label =</span> <span class="st">"true RR 0.80"</span>,</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>           <span class="at">vjust =</span> <span class="fl">1.4</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.2</span>) <span class="sc">+</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.5</span>, <span class="at">y =</span> rr_completed,</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"completed trials %.2f"</span>, rr_completed),</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>           <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.6</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">3.2</span>) <span class="sc">+</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">3.5</span>, <span class="at">y =</span> <span class="fl">0.71</span> <span class="sc">*</span> rr_completed,</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="st">"Bassler 2010: truncated / completed</span><span class="sc">\n</span><span class="st">= 0.71 (0.65 to 0.77)"</span>,</span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>           <span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">"#C8102E"</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span>, <span class="fl">0.9</span>, <span class="dv">1</span>, <span class="fl">1.2</span>)) <span class="sc">+</span></span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Estimated relative risk (log scale)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-early-stop" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Box plots of the ratio of estimated to true relative risk by number of events when the trial stopped: trials stopped with few events overestimate the benefit most; trials run to completion are close to unbiased.">
+<div id="fig-early-stop" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Box plots of estimated relative risk by stopping group. Trials stopped with fewer than 200 events have estimated RRs around 0.5, well below the true 0.80 and at or below the shaded Bassler band; later-stopped trials are closer to 0.80; trials run to completion are slightly above 0.80, at about 0.87.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-early-stop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-bias-grading_files/figure-html/fig-early-stop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Box plots of the ratio of estimated to true relative risk by number of events when the trial stopped: trials stopped with few events overestimate the benefit most; trials run to completion are close to unbiased.">
+<img src="05-bias-grading_files/figure-html/fig-early-stop-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Box plots of estimated relative risk by stopping group. Trials stopped with fewer than 200 events have estimated RRs around 0.5, well below the true 0.80 and at or below the shaded Bassler band; later-stopped trials are closer to 0.80; trials run to completion are slightly above 0.80, at about 0.87.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-early-stop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5.5: Simulated trials with a true relative risk of 0.80, analysed after every 50 events and stopped for benefit if Z &lt; -2.96 (two-sided P &lt; 0.003), with a maximum of 1000 events. Each box shows the ratio of the estimated to the true relative risk. The shaded band is the pooled ratio (95% CI) reported by <span class="citation" data-cites="bassler2010">(<a href="references.html#ref-bassler2010" role="doc-biblioref">9</a>)</span> for truncated trials.
+Figure&nbsp;5.5: Estimated relative risk in 5000 simulated trials with a true RR of 0.80 (dashed line), grouped by when they stopped. The dotted line is the average RR of the trials that ran to 1000 events, the comparator used by <span class="citation" data-cites="bassler2010">(<a href="references.html#ref-bassler2010" role="doc-biblioref">9</a>)</span>. The shaded band is where Bassler’s ratio of relative risks (0.71, 95% CI 0.65 to 0.77) would place truncated trials relative to that comparator.
 </figcaption>
 </figure>
 </div>
@@ -729,45 +770,84 @@ Figure&nbsp;5.5: Simulated trials with a true relative risk of 0.80, analysed af
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>early_gm <span class="ot">&lt;-</span> seq_trials <span class="sc">|&gt;</span> <span class="fu">group_by</span>(group) <span class="sc">|&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n =</span> <span class="fu">n</span>(), <span class="at">geo_mean_ratio =</span> <span class="fu">exp</span>(<span class="fu">mean</span>(<span class="fu">log</span>(ratio))))</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>early_gm <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"Trials"</span>, <span class="st">"Geometric mean ratio"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>early_gm <span class="ot">&lt;-</span> seq_trials <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(group) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">n       =</span> <span class="fu">n</span>(),</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">rr      =</span> <span class="fu">exp</span>(<span class="fu">mean</span>(<span class="fu">log</span>(rr_hat))),          <span class="co"># average estimated RR</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">vs_true =</span> rr <span class="sc">/</span> true_rr,                    <span class="co"># ratio to the true RR (0.80)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">vs_comp =</span> rr <span class="sc">/</span> rr_completed)               <span class="co"># Bassler-style ratio of RRs</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>early_gm <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">"Trials"</span>, <span class="st">"Average estimated RR"</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                                  <span class="st">"Ratio to true RR"</span>, <span class="st">"Ratio to completed trials"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
+<div id="tbl-early-stop" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-early-stop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5.1: Simulated trials grouped by when they stopped: average estimated RR, compared with the truth and with trials that ran to completion (geometric means).
+</figcaption>
+<div aria-describedby="tbl-early-stop-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 7%">
+<col style="width: 22%">
+<col style="width: 17%">
+<col style="width: 27%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;"></th>
 <th style="text-align: right;">Trials</th>
-<th style="text-align: right;">Geometric mean ratio</th>
+<th style="text-align: right;">Average estimated RR</th>
+<th style="text-align: right;">Ratio to true RR</th>
+<th style="text-align: right;">Ratio to completed trials</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Stopped, &lt; 200 events</td>
 <td style="text-align: right;">393</td>
+<td style="text-align: right;">0.51</td>
 <td style="text-align: right;">0.64</td>
+<td style="text-align: right;">0.59</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Stopped, 200-499 events</td>
 <td style="text-align: right;">1399</td>
+<td style="text-align: right;">0.70</td>
 <td style="text-align: right;">0.87</td>
+<td style="text-align: right;">0.80</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Stopped, 500+ events</td>
 <td style="text-align: right;">2134</td>
+<td style="text-align: right;">0.79</td>
 <td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.91</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Ran to 1000 events</td>
 <td style="text-align: right;">1074</td>
+<td style="text-align: right;">0.87</td>
 <td style="text-align: right;">1.08</td>
+<td style="text-align: right;">1.00</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Trials stopped with fewer than 200 events overestimated the benefit by about 36% on average, close to the empirical estimate, while trials stopped late were nearly unbiased. Note that every trial in the simulation was impeccably randomised and blinded: the bias is produced by the stopping decision alone. Trials that continue to their planned end are slightly <em>less</em> favourable than the truth, because the most favourable sequences were removed by stopping; pooled with weights proportional to their information, as a fixed-effect meta-analysis does, all 5000 simulated trials give a ratio of 0.999. This is one reason not to exclude stopped trials from a meta-analysis, but to check whether they dominate it.</p>
+</figure>
+</div>
+</div>
+<p>Reading <a href="#fig-early-stop" class="quarto-xref">Figure&nbsp;<span>5.5</span></a> and <a href="#tbl-early-stop" class="quarto-xref">Table&nbsp;<span>5.1</span></a> from left to right:</p>
+<ul>
+<li><strong>Trials stopped with fewer than 200 events</strong> report an average RR of about 0.51 when the truth is 0.80. Compared with the trials that ran to completion, their ratio of RRs is 0.59; for trials stopped with 200 to 499 events it is 0.80. Bassler’s empirical 0.71, which pools real trials stopped at many different points, lies between the two, and Bassler too found the largest differences in trials stopped with fewer than 200 events. Small, early-stopped trials exaggerate benefit the most, because only an estimate that chance has pushed far towards benefit can cross a strict boundary with so little information.</li>
+<li><strong>Trials stopped later</strong> are progressively less biased; with 500 or more events their estimate is close to the truth.</li>
+<li><strong>Trials that ran to 1000 events</strong> report an average RR of about 0.87, slightly <em>above</em> the true 0.80, so their ratio to the truth is greater than 1. This is the mirror image of the selection: the sequences in which chance happened to favour treatment were removed by stopping, so those left behind are, on average, those in which chance happened to work against it. Completed trials therefore understate the benefit a little.</li>
+</ul>
+<p>Two consequences follow. First, Bassler’s ratio of 0.71 compares two groups that are biased in <em>opposite</em> directions, so it somewhat overstates how far truncated trials are from the truth, although they remain the more biased of the two. Second, every trial in the simulation was impeccably randomised and blinded: the bias is produced by the stopping decision alone, which is why no risk-of-bias domain detects it. Pooling all 5000 trials with weights proportional to their information, as a fixed-effect meta-analysis does, gives a ratio to the truth of 0.999, close to 1. This is one reason not to exclude stopped trials from a meta-analysis, but to check whether they dominate it.</p>
+<p>These objections were raised as soon as Bassler’s analysis appeared, in four letters to <em>JAMA</em> from trial statisticians <span class="citation" data-cites="berry2010letter goodman2010letter korn2010letter ellenberg2010letter">(<a href="references.html#ref-berry2010letter" role="doc-biblioref">10</a>–<a href="references.html#ref-ellenberg2010letter" role="doc-biblioref">13</a>)</span>. Their main points were that membership of the “truncated” and “non-truncated” groups is determined by the trials’ own results, so the comparison has selection built into it; that the trials most likely to stop early are those with large <em>true</em> effects, so part of the difference is not bias at all; and that, as in our simulation, stopped and completed trials together give a nearly unbiased estimate, so excluding or down-weighting the stopped trials would itself bias a meta-analysis. Ellenberg and colleagues accepted that stopped trials overestimate effects modestly but argued that existing methods can adjust for it. In their reply, Bassler’s group maintained that truncated trials substantially overestimate effects, while noting that against <em>all</em> trials of the same question the ratio of relative risks was 0.85 rather than 0.71; they recommended shrinking truncated results towards the overall evidence rather than excluding them <span class="citation" data-cites="guyatt2010reply">(<a href="references.html#ref-guyatt2010reply" role="doc-biblioref">14</a>)</span>. Shrinkage is exactly what a Bayesian or random-effects synthesis provides (<a href="13-bayesian-meta-analysis.html" class="quarto-xref"><span>Chapter 13</span></a>). The practical lessons for a reviewer are to scrutinise truncated trials, to check by sensitivity analysis whether they drive the pooled result, and not to read 0.71 as the size of the bias relative to the truth.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -784,11 +864,11 @@ Key point
 </section>
 <section id="sec-bias-nonreporting" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="sec-bias-nonreporting"><span class="header-section-number">5.4</span> Non-reporting biases</h2>
-<p>A second layer of bias acts before any study is appraised: the selective availability of results. <a href="#tbl-nonreporting" class="quarto-xref">Table&nbsp;<span>5.1</span></a> summarises the main types <span class="citation" data-cites="page_ch13">(<a href="references.html#ref-page_ch13" role="doc-biblioref">10</a>)</span>.</p>
+<p>A second layer of bias acts before any study is appraised: the selective availability of results. <a href="#tbl-nonreporting" class="quarto-xref">Table&nbsp;<span>5.2</span></a> summarises the main types <span class="citation" data-cites="page_ch13">(<a href="references.html#ref-page_ch13" role="doc-biblioref">15</a>)</span>.</p>
 <div id="tbl-nonreporting" class="striped quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-nonreporting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5.1: Non-reporting biases.
+Table&nbsp;5.2: Non-reporting biases.
 </figcaption>
 <div aria-describedby="tbl-nonreporting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="table-striped caption-top table">
@@ -845,13 +925,13 @@ Table&nbsp;5.1: Non-reporting biases.
 </div>
 </figure>
 </div>
-<p>These biases distort the evidence base independently of how well the included studies were conducted. Comprehensive searching (<a href="02-finding-evidence.html" class="quarto-xref"><span>Chapter 2</span></a>) is the main defence; the ROB-ME tool provides a structured way to assess the risk of bias due to missing evidence in a synthesis <span class="citation" data-cites="page2023robme">(<a href="references.html#ref-page2023robme" role="doc-biblioref">11</a>)</span>.</p>
+<p>These biases distort the evidence base independently of how well the included studies were conducted. Comprehensive searching (<a href="02-finding-evidence.html" class="quarto-xref"><span>Chapter 2</span></a>) is the main defence; the <a href="https://www.riskofbias.info/welcome/rob-me-tool">ROB-ME</a> tool provides a structured way to assess the risk of bias due to missing evidence in a synthesis <span class="citation" data-cites="page2023robme">(<a href="references.html#ref-page2023robme" role="doc-biblioref">16</a>)</span>.</p>
 </section>
 <section id="sec-bias-tools" class="level2" data-number="5.5">
 <h2 data-number="5.5" class="anchored" data-anchor-id="sec-bias-tools"><span class="header-section-number">5.5</span> Assessing risk of bias</h2>
 <section id="sec-bias-rob2" class="level3" data-number="5.5.1">
 <h3 data-number="5.5.1" class="anchored" data-anchor-id="sec-bias-rob2"><span class="header-section-number">5.5.1</span> RoB 2 for randomised trials</h3>
-<p>The Cochrane risk-of-bias tool for randomised trials, RoB 2, assesses bias in five domains <span class="citation" data-cites="sterne2019rob2 higgins_ch8">(<a href="references.html#ref-sterne2019rob2" role="doc-biblioref">12</a>,<a href="references.html#ref-higgins_ch8" role="doc-biblioref">13</a>)</span>:</p>
+<p>The Cochrane risk-of-bias tool for randomised trials, <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a>, assesses bias in five domains <span class="citation" data-cites="sterne2019rob2 higgins_ch8">(<a href="references.html#ref-sterne2019rob2" role="doc-biblioref">17</a>,<a href="references.html#ref-higgins_ch8" role="doc-biblioref">18</a>)</span>:</p>
 <ol type="1">
 <li><strong>bias arising from the randomisation process</strong> (sequence generation, allocation concealment, baseline imbalances);</li>
 <li><strong>bias due to deviations from intended interventions</strong> (blinding, co-interventions, and whether an appropriate analysis was used to estimate the effect of assignment);</li>
@@ -860,7 +940,7 @@ Table&nbsp;5.1: Non-reporting biases.
 <li><strong>bias in selection of the reported result</strong> (from multiple outcome measurements or analyses).</li>
 </ol>
 <p>Each domain contains signalling questions (answered yes, probably yes, probably no, no or no information) that lead, through an algorithm, to a judgement of <strong>low risk</strong>, <strong>some concerns</strong> or <strong>high risk</strong>. The overall judgement is low only if every domain is low; it is high if any domain is high, or if several domains raise some concerns that together substantially lower confidence in the result.</p>
-<p>Three features of RoB 2 are easy to forget:</p>
+<p>Three features of <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> are easy to forget:</p>
 <ul>
 <li>It assesses a <strong>result</strong>, not a study. The same trial can be at low risk of bias for mortality and high risk for a patient-reported outcome.</li>
 <li>It requires the reviewer to state the <strong>effect of interest</strong>: the effect of <em>assignment</em> to the intervention (intention to treat) or of <em>adhering</em> to it. The appropriate analyses differ.</li>
@@ -869,11 +949,12 @@ Table&nbsp;5.1: Non-reporting biases.
 </section>
 <section id="sec-bias-robins" class="level3" data-number="5.5.2">
 <h3 data-number="5.5.2" class="anchored" data-anchor-id="sec-bias-robins"><span class="header-section-number">5.5.2</span> ROBINS-I for non-randomised studies</h3>
-<p>For non-randomised studies of interventions, ROBINS-I compares each study with a hypothetical target trial (<a href="03-question-to-data.html#sec-data-tte" class="quarto-xref"><span>Section 3.2.1</span></a>) across seven domains: confounding, selection of participants, classification of interventions, deviations from intended interventions, missing data, measurement of outcomes and selection of the reported result <span class="citation" data-cites="sterne2016robins">(<a href="references.html#ref-sterne2016robins" role="doc-biblioref">14</a>)</span>. Judgements are low, moderate, serious or critical risk of bias. ROBINS-I is not simply RoB 2 for observational studies: confounding has its own domain because, without randomisation, it is the main threat to validity, and misaligned time zero is assessed under the selection and classification domains.</p>
+<p>For non-randomised studies of interventions, <a href="https://www.riskofbias.info/welcome/robins-i-v2">ROBINS-I</a> compares each study with a hypothetical target trial (<a href="03-question-to-data.html#sec-data-tte" class="quarto-xref"><span>Section 3.2.1</span></a>) across seven domains: <strong>confounding, selection of participants, classification of interventions, deviations from intended interventions, missing data, measurement of outcomes and selection of the reported result</strong> <span class="citation" data-cites="sterne2016robins">(<a href="references.html#ref-sterne2016robins" role="doc-biblioref">19</a>)</span>. Judgements are low, moderate, serious or critical risk of bias. <a href="https://www.riskofbias.info/welcome/robins-i-v2">ROBINS-I</a> is not simply <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> for observational studies: confounding has its own domain because, without randomisation, it is the main threat to validity, and misaligned time zero is assessed under the selection and classification domains.</p>
+<p>Like <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a>, ROBINS-I assesses a <strong>result</strong>, not a study: the assessor first specifies the outcome, time point and analysis being judged, and the judgement applies to that result only <span class="citation" data-cites="robinsi_v2">(<a href="references.html#ref-robinsi_v2" role="doc-biblioref">20</a>)</span>. The same cohort study can therefore be at moderate risk of bias for all-cause mortality and at serious risk for a self-reported outcome, or for an outcome whose important confounders were not measured; the list of confounders that must be controlled is itself specific to the outcome. Version 2 of the tool (2025) keeps the seven domains, adds algorithms that map the signalling-question answers to domain judgements, and explicitly addresses immortal time bias, which the 2016 version did not <span class="citation" data-cites="robinsi_v2">(<a href="references.html#ref-robinsi_v2" role="doc-biblioref">20</a>)</span>.</p>
 </section>
 <section id="sec-bias-robvis" class="level3" data-number="5.5.3">
 <h3 data-number="5.5.3" class="anchored" data-anchor-id="sec-bias-robvis"><span class="header-section-number">5.5.3</span> Displaying the judgements in R</h3>
-<p>The <code>robvis</code> package draws the standard displays from a data frame with one row per study and one column per domain <span class="citation" data-cites="mcguinness2021robvis">(<a href="references.html#ref-mcguinness2021robvis" role="doc-biblioref">15</a>)</span>. It includes example data for both tools. <a href="#fig-rob2-traffic" class="quarto-xref">Figure&nbsp;<span>5.6</span></a> shows the “traffic-light” plot of individual judgements and <a href="#fig-rob2-summary" class="quarto-xref">Figure&nbsp;<span>5.7</span></a> the summary across studies, in which each bar shows the proportion of studies (optionally weighted) at each level of risk.</p>
+<p>The <a href="https://www.riskofbias.info/welcome/robvis-visualization-tool"><code>robvis</code></a> package draws the standard displays from a data frame with one row per study and one column per domain <span class="citation" data-cites="mcguinness2021robvis">(<a href="references.html#ref-mcguinness2021robvis" role="doc-biblioref">21</a>)</span>. It includes example data for both tools. <a href="#fig-rob2-traffic" class="quarto-xref">Figure&nbsp;<span>5.6</span></a> shows the “traffic-light” plot of individual judgements and <a href="#fig-rob2-summary" class="quarto-xref">Figure&nbsp;<span>5.7</span></a> the summary across studies, in which each bar shows the proportion of studies (optionally weighted) at each level of risk.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -910,7 +991,7 @@ Figure&nbsp;5.7: Summary of RoB 2 judgements across the example trials.
 </div>
 </div>
 </div>
-<p>The same functions work for ROBINS-I with <code>tool = "ROBINS-I"</code> and the seven ROBINS-I domains (<a href="#fig-robins" class="quarto-xref">Figure&nbsp;<span>5.8</span></a>).</p>
+<p>The same functions work for <a href="https://www.riskofbias.info/welcome/robins-i-v2">ROBINS-I</a> with <code>tool = "ROBINS-I"</code> and the seven ROBINS-I domains (<a href="#fig-robins" class="quarto-xref">Figure&nbsp;<span>5.8</span></a>).</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -936,7 +1017,7 @@ Figure&nbsp;5.8: ROBINS-I judgements for three example non-randomised studies.
 </section>
 <section id="sec-bias-stride" class="level2" data-number="5.6">
 <h2 data-number="5.6" class="anchored" data-anchor-id="sec-bias-stride"><span class="header-section-number">5.6</span> Case study: the STRIDE trial</h2>
-<p>STRIDE randomised 792 adults with type 2 diabetes and symptomatic peripheral artery disease (intermittent claudication) to weekly semaglutide or placebo for 52 weeks <span class="citation" data-cites="bonaca2025stride">(<a href="references.html#ref-bonaca2025stride" role="doc-biblioref">16</a>)</span>. The primary outcome was the ratio of maximum walking distance on a treadmill at week 52 to its value at baseline. The trial was double blind, funded by the manufacturer, and reported as positive (<a href="#tbl-stride" class="quarto-xref">Table&nbsp;<span>5.2</span></a>).</p>
+<p>STRIDE randomised 792 adults with type 2 diabetes and symptomatic peripheral artery disease (intermittent claudication) to weekly semaglutide or placebo for 52 weeks <span class="citation" data-cites="bonaca2025stride">(<a href="references.html#ref-bonaca2025stride" role="doc-biblioref">22</a>)</span>. The primary outcome was the ratio of maximum walking distance on a treadmill at week 52 to its value at baseline. The trial was double blind, funded by the manufacturer, and reported as positive, specifically “Semaglutide increased walking distance in patients with symptomatic peripheral artery disease and type 2 diabetes<span class="citation" data-cites="bonaca2025stride">(<a href="references.html#ref-bonaca2025stride" role="doc-biblioref">22</a>)</span>.” (<a href="#tbl-stride" class="quarto-xref">Table&nbsp;<span>5.3</span></a>).</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -951,7 +1032,7 @@ Figure&nbsp;5.8: ROBINS-I judgements for three example non-randomised studies.
 <div id="tbl-stride" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-stride-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5.2: STRIDE primary endpoint. Adapted from Table 2 of <span class="citation" data-cites="bonaca2025stride">(<a href="references.html#ref-bonaca2025stride" role="doc-biblioref">16</a>)</span>. Medians (IQR) are observed; the estimated treatment ratio (ETR) is from the trial’s model.
+Table&nbsp;5.3: STRIDE primary endpoint. Adapted from Table 2 of <span class="citation" data-cites="bonaca2025stride">(<a href="references.html#ref-bonaca2025stride" role="doc-biblioref">22</a>)</span>. Medians (IQR) are observed; the estimated treatment ratio (ETR) is from the trial’s model.
 </figcaption>
 <div aria-describedby="tbl-stride-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -990,34 +1071,58 @@ Table&nbsp;5.2: STRIDE primary endpoint. Adapted from Table 2 of <span class="ci
 <p>Two features deserve a closer look: an outcome expressed relative to each participant’s baseline, and the participants who are missing from the table (396 were randomised to each arm).</p>
 <section id="sec-bias-rtm" class="level3" data-number="5.6.1">
 <h3 data-number="5.6.1" class="anchored" data-anchor-id="sec-bias-rtm"><span class="header-section-number">5.6.1</span> Change from baseline and regression to the mean</h3>
-<p>Any measurement made once contains measurement error and day-to-day variation. Participants whose baseline value happened to be unusually low will, on average, score higher when measured again even if nothing has changed: <strong>regression to the mean</strong> <span class="citation" data-cites="bland1994rtm">(<a href="references.html#ref-bland1994rtm" role="doc-biblioref">17</a>)</span>. In a randomised trial this matters through <em>chance baseline imbalance</em>. Randomisation makes the arms comparable on average, but in any one trial their baseline means differ a little. <span class="citation" data-cites="vickers2001">(<a href="references.html#ref-vickers2001" role="doc-biblioref">18</a>)</span> show what follows:</p>
+<p>Any measurement made once contains measurement error and day-to-day variation. Participants whose baseline value happened to be unusually low will, on average, score higher when measured again even if nothing has changed: <strong>regression to the mean</strong> <span class="citation" data-cites="bland1994rtm">(<a href="references.html#ref-bland1994rtm" role="doc-biblioref">23</a>)</span>. In a randomised trial this matters through <em>chance baseline imbalance</em>. Randomisation makes the arms comparable on average, but in any one trial their baseline means differ a little. <span class="citation" data-cites="vickers2001">(<a href="references.html#ref-vickers2001" role="doc-biblioref">24</a>)</span> show what follows:</p>
 <ul>
 <li>An analysis of <strong>follow-up values only</strong> ignores the imbalance. If the treated arm happened to start worse, the treatment effect is <em>underestimated</em>.</li>
 <li>An analysis of <strong>change from baseline</strong> (or of a ratio to baseline) over-corrects. The arm that started worse is expected to improve more by regression to the mean alone, so the treatment effect is <em>overestimated</em>. Analysing change does not control for baseline imbalance, <em>because of</em> regression to the mean.</li>
 <li><strong>Analysis of covariance (ANCOVA)</strong>, which regresses the follow-up value on treatment and baseline, adjusts by the amount the data indicate and is unaffected by the imbalance. It is also the most precise of the three.</li>
 </ul>
-<p>Each analysis is unbiased when averaged over all possible randomisations; the difference is in how each behaves <em>given the imbalance that actually occurred</em>, which is the trial that readers see. <span class="citation" data-cites="harrell_bbr_change">(<a href="references.html#ref-harrell_bbr_change" role="doc-biblioref">19</a>)</span> gives further reasons to avoid change scores: subtracting the baseline assumes that follow-up and baseline are on the same scale with a slope of exactly 1, that the change is unrelated to the baseline value, and that there are no floor or ceiling effects.</p>
-<p>A simulation shows all three behaviours. We generate many trials with a true treatment effect of 10 m on walking distance, with baseline and follow-up both measured with error, and analyse each trial three ways.</p>
+<p>Each analysis is unbiased when averaged over all possible randomisations; the difference is in how each behaves <em>given the imbalance that actually occurred</em>, which is the trial that readers see. Harrell<span class="citation" data-cites="harrell_bbr_change">(<a href="references.html#ref-harrell_bbr_change" role="doc-biblioref">25</a>)</span> gives further reasons to avoid change scores as subtracting the baseline assumes that i) follow-up and baseline are on the same scale with a slope of exactly 1, ii) the change is unrelated to the baseline value, and iii) there are no floor or ceiling effects.</p>
+<p>A simulation makes the first of these assumptions, and its connection with regression to the mean, concrete.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The simulation set-up
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Participants.</strong> Each simulated trial has 396 participants per arm, as in STRIDE. Each participant has a <em>true</em> walking capacity drawn from a normal distribution with mean 185 m and SD 40 m.</li>
+<li><strong>Measurement.</strong> Walking distance is measured with error, SD 30 m, at both baseline and follow-up. The observed baseline is therefore the true capacity plus error.</li>
+<li><strong>Treatment.</strong> The true treatment effect is <strong>10 m</strong>: treated participants’ follow-up is 10 m above their true capacity, controls’ is not. This is the <code>effect = 10</code> argument of <code>one_trial()</code>.</li>
+<li><strong>Analyses.</strong> Each trial is analysed three ways: difference in mean follow-up values; difference in mean change from baseline; and ANCOVA (follow-up regressed on treatment and observed baseline). We also record the <strong>chance baseline imbalance</strong>: the treated arm’s mean observed baseline minus the control arm’s.</li>
+<li>We repeat this 2000 times.</li>
+</ul>
+<p>Because the truth is known (10 m), we can see how far each analysis strays, and whether its errors depend on the baseline imbalance.</p>
+</div>
+</div>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>one_trial <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">n =</span> <span class="dv">396</span>, <span class="at">effect =</span> <span class="dv">10</span>) {</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  true_bl  <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n, <span class="at">mean =</span> <span class="dv">185</span>, <span class="at">sd =</span> <span class="dv">40</span>)       <span class="co"># true walking capacity</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  obs_bl   <span class="ot">&lt;-</span> true_bl <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n, <span class="at">sd =</span> <span class="dv">30</span>)         <span class="co"># baseline measured with error</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  treat    <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">each =</span> n)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  followup <span class="ot">&lt;-</span> true_bl <span class="sc">+</span> effect <span class="sc">*</span> treat <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n, <span class="at">sd =</span> <span class="dv">30</span>)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  change   <span class="ot">&lt;-</span> followup <span class="sc">-</span> obs_bl</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">followup  =</span> <span class="fu">unname</span>(<span class="fu">diff</span>(<span class="fu">tapply</span>(followup, treat, mean))),</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">change    =</span> <span class="fu">unname</span>(<span class="fu">diff</span>(<span class="fu">tapply</span>(change, treat, mean))),</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ancova    =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(followup <span class="sc">~</span> treat <span class="sc">+</span> obs_bl))[<span class="st">"treat"</span>]),</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">imbalance =</span> <span class="fu">unname</span>(<span class="fu">diff</span>(<span class="fu">tapply</span>(obs_bl, treat, mean))))   <span class="co"># treated - control baseline</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2027</span>)</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">2000</span>, <span class="fu">one_trial</span>())))</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>sims <span class="sc">|&gt;</span></span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(followup, change, ancova), <span class="fu">list</span>(<span class="at">mean =</span> mean, <span class="at">sd =</span> sd))) <span class="sc">|&gt;</span></span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Simulate one trial and return the three effect estimates and the baseline imbalance</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>one_trial <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">n =</span> <span class="dv">396</span>,        <span class="co"># participants per arm</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                      <span class="at">effect =</span> <span class="dv">10</span>) {  <span class="co"># TRUE treatment effect on walking distance (m)</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  true_bl  <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n, <span class="at">mean =</span> <span class="dv">185</span>, <span class="at">sd =</span> <span class="dv">40</span>)       <span class="co"># true walking capacity</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  obs_bl   <span class="ot">&lt;-</span> true_bl <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n, <span class="at">sd =</span> <span class="dv">30</span>)         <span class="co"># baseline = truth + measurement error</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  treat    <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">each =</span> n)                      <span class="co"># 0 = control, 1 = treated</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  followup <span class="ot">&lt;-</span> true_bl <span class="sc">+</span> effect <span class="sc">*</span> treat <span class="sc">+</span>              <span class="co"># follow-up = truth + effect (treated only)</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>              <span class="fu">rnorm</span>(<span class="dv">2</span> <span class="sc">*</span> n, <span class="at">sd =</span> <span class="dv">30</span>)                   <span class="co">#             + new measurement error</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  change   <span class="ot">&lt;-</span> followup <span class="sc">-</span> obs_bl                       <span class="co"># change from baseline</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">followup  =</span> <span class="fu">unname</span>(<span class="fu">diff</span>(<span class="fu">tapply</span>(followup, treat, mean))),   <span class="co"># treated - control, follow-up</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">change    =</span> <span class="fu">unname</span>(<span class="fu">diff</span>(<span class="fu">tapply</span>(change, treat, mean))),     <span class="co"># treated - control, change</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">ancova    =</span> <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(followup <span class="sc">~</span> treat <span class="sc">+</span> obs_bl))[<span class="st">"treat"</span>]),  <span class="co"># ANCOVA estimate</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">imbalance =</span> <span class="fu">unname</span>(<span class="fu">diff</span>(<span class="fu">tapply</span>(obs_bl, treat, mean))))     <span class="co"># treated - control baseline</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2027</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(<span class="fu">replicate</span>(<span class="dv">2000</span>, <span class="fu">one_trial</span>())))   <span class="co"># 2000 trials, one row each</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Mean and SD of each estimator across the 2000 trials (truth = 10 m)</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>sims <span class="sc">|&gt;</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">c</span>(followup, change, ancova), <span class="fu">list</span>(<span class="at">mean =</span> mean, <span class="at">sd =</span> sd))) <span class="sc">|&gt;</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div class="kable-table">
@@ -1064,10 +1169,10 @@ Table&nbsp;5.2: STRIDE primary endpoint. Adapted from Table 2 of <span class="ci
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>                           <span class="fu">c</span>(<span class="st">"Follow-up only"</span>, <span class="st">"Change from baseline"</span>, <span class="st">"ANCOVA"</span>))) <span class="sc">|&gt;</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(imbalance, estimate)) <span class="sc">+</span></span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.15</span>, <span class="at">size =</span> <span class="fl">0.8</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"#C8102E"</span>) <span class="sc">+</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">10</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"#C8102E"</span>) <span class="sc">+</span>   <span class="co"># the slope discussed below</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">10</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span>              <span class="co"># true effect</span></span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> analysis) <span class="sc">+</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Chance baseline imbalance (m)"</span>, <span class="at">y =</span> <span class="st">"Estimated effect (m)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Chance baseline imbalance, treated - control (m)"</span>, <span class="at">y =</span> <span class="st">"Estimated effect (m)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-rtm" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -1076,30 +1181,39 @@ Table&nbsp;5.2: STRIDE primary endpoint. Adapted from Table 2 of <span class="ci
 <img src="05-bias-grading_files/figure-html/fig-rtm-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rtm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5.9: Estimated treatment effect against the chance difference in observed baseline means (treated minus control), in 2000 simulated trials with a true effect of 10 m (dashed line). Follow-up-only estimates rise and change-score estimates fall as the treated arm’s baseline rises; ANCOVA estimates do not depend on it.
+Figure&nbsp;5.9: Estimated treatment effect against the chance difference in observed baseline means (treated minus control), in 2000 simulated trials with a true effect of 10 m (dashed line). The red line is the least-squares fit in each panel. Follow-up-only estimates rise and change-score estimates fall as the treated arm’s baseline rises; ANCOVA estimates do not depend on it.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
+<p>How strongly does each estimate depend on the imbalance? The slope of each red line in <a href="#fig-rtm" class="quarto-xref">Figure&nbsp;<span>5.9</span></a> answers this: it is the number of metres by which the estimated effect shifts for each metre of chance baseline imbalance. The next chunk computes the three slopes by regressing the 2000 estimates on the 2000 imbalances, and compares them with the <strong>reliability</strong> of the baseline measurement, the share of the observed between-person variance that is real: <span class="math inline">\(40^2 / (40^2 + 30^2) = 0.64\)</span>.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>slopes <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="at">followup =</span> <span class="st">"followup"</span>, <span class="at">change =</span> <span class="st">"change"</span>, <span class="at">ancova =</span> <span class="st">"ancova"</span>),</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>                 <span class="cf">function</span>(a) <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(sims[[a]] <span class="sc">~</span> sims<span class="sc">$</span>imbalance))[<span class="dv">2</span>]))</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>reliability <span class="ot">&lt;-</span> <span class="dv">40</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">40</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">30</span><span class="sc">^</span><span class="dv">2</span>)   <span class="co"># var(true baseline) / var(observed baseline)</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(slopes, <span class="at">reliability =</span> reliability), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Slope of each estimator on the baseline imbalance, across the 2000 simulated trials</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>slopes <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">c</span>(<span class="at">followup =</span> <span class="st">"followup"</span>, <span class="at">change =</span> <span class="st">"change"</span>, <span class="at">ancova =</span> <span class="st">"ancova"</span>),</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>                 <span class="cf">function</span>(a) <span class="fu">unname</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(sims[[a]] <span class="sc">~</span> sims<span class="sc">$</span>imbalance))[<span class="dv">2</span>]))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>reliability <span class="ot">&lt;-</span> <span class="dv">40</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> (<span class="dv">40</span><span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> <span class="dv">30</span><span class="sc">^</span><span class="dv">2</span>)   <span class="co"># var(true baseline) / var(observed baseline)</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(slopes, <span class="at">reliability =</span> reliability), <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>   followup      change      ancova reliability 
        0.65       -0.35        0.01        0.64 </code></pre>
 </div>
 </div>
-<p>The slopes have a simple explanation. Follow-up values depend on <em>true</em> baseline, and only a fraction of an observed baseline difference is real: the reliability of the baseline measurement, here 0.64. The follow-up-only analysis ignores the baseline (it implicitly multiplies it by 0) and so inherits a slope of about 0.65. The change-score analysis subtracts the whole observed baseline (it multiplies it by 1), over-correcting by the unreliable part, and inherits a slope of about -0.35: in a trial whose treated arm happened to start 5 m lower, it overstates the effect by about 1.8 m. ANCOVA estimates the multiplier from the data, close to the reliability, and its estimates do not drift with the imbalance. The over-correction of the change score <em>is</em> regression to the mean: the arm with the lower observed baseline regresses upwards.</p>
+<p>The slopes follow directly from the reliability:</p>
+<ul>
+<li><strong>Follow-up only: slope ≈ 0.65 (= reliability).</strong> If the treated arm’s observed baseline is 1 m higher by chance, only about 0.64 m of that is a real difference in walking capacity; the rest is measurement error. The real part carries through to follow-up, so the estimate is inflated by about 0.64 m. Ignoring the baseline <em>under</em>-corrects.</li>
+<li><strong>Change from baseline: slope ≈ -0.35 (= reliability − 1).</strong> Subtracting the whole observed baseline removes the real 0.64 m <em>and</em> the 0.36 m of measurement error, which will not recur at follow-up. Subtracting it <em>over</em>-corrects by that amount. The sign is negative: when the treated arm starts <em>lower</em> by chance, the change-score estimate is too <em>high</em>.</li>
+<li><strong>ANCOVA: slope ≈ 0.01.</strong> ANCOVA estimates the coefficient on baseline from the data (here close to the reliability, 0.64), so it removes the real part of the imbalance and nothing more.</li>
+</ul>
+<p>A worked example: in these simulated trials the chance imbalance has a standard deviation of about 3.6 m, so an imbalance of 5 m is unremarkable. Suppose the treated arm happened to start 5 m lower. The change-score estimate would then be, on average, 10 + 5 × 0.35 ≈ 11.8 m, overstating the true effect by about 1.8 m, or 18%. The follow-up-only estimate would be about 6.8 m (an understatement), and the ANCOVA estimate would still be about 10 m. The over-correction of the change score <em>is</em> regression to the mean: the arm whose observed baseline was low partly because of measurement error drifts back up at follow-up, and the change score counts that drift as treatment effect.</p>
 </section>
 <section id="sec-bias-stride-analysis" class="level3" data-number="5.6.2">
-<h3 data-number="5.6.2" class="anchored" data-anchor-id="sec-bias-stride-analysis"><span class="header-section-number">5.6.2</span> Did STRIDE analyse change?</h3>
-<p>A ratio to baseline sounds like a change score, so one might conclude that STRIDE’s result is vulnerable to regression to the mean. The protocol and the paper say otherwise. Walking distances were log-transformed and analysed with a mixed model for repeated measures that included the log baseline distance as a covariate <span class="citation" data-cites="stride_protocol bonaca2025stride">(<a href="references.html#ref-bonaca2025stride" role="doc-biblioref">16</a>,<a href="references.html#ref-stride_protocol" role="doc-biblioref">20</a>)</span>. On the log scale a ratio to baseline is a difference, <span class="math inline">\(\log(Y/B) = \log Y - \log B\)</span>, and once <span class="math inline">\(\log B\)</span> is in the model as a covariate, analysing <span class="math inline">\(\log(Y/B)\)</span> or <span class="math inline">\(\log Y\)</span> gives <em>the same</em> treatment estimate; only the coefficient of <span class="math inline">\(\log B\)</span> changes, by exactly 1. The estimated treatment ratio is therefore an ANCOVA-type, baseline-adjusted estimate. We can check the identity on one simulated trial:</p>
+<h3 data-number="5.6.2" class="anchored" data-anchor-id="sec-bias-stride-analysis"><span class="header-section-number">5.6.2</span> STRIDE’s ratio to baseline was a baseline-adjusted analysis</h3>
+<p><strong>In brief:</strong> change scores are, in general, vulnerable to regression to the mean (<a href="#sec-bias-rtm" class="quarto-xref"><span>Section 5.6.1</span></a>), but STRIDE’s result is not, because of <em>how</em> its ratio-to-baseline outcome was analysed.</p>
+<p>A ratio to baseline sounds like a change score, so one might conclude that STRIDE’s result is vulnerable to regression to the mean. The protocol and the paper say otherwise. Walking distances were log-transformed and analysed with a mixed model for repeated measures that included the log baseline distance as a covariate <span class="citation" data-cites="stride_protocol bonaca2025stride">(<a href="references.html#ref-bonaca2025stride" role="doc-biblioref">22</a>,<a href="references.html#ref-stride_protocol" role="doc-biblioref">26</a>)</span>. On the log scale a ratio to baseline is a difference, <span class="math inline">\(\log(Y/B) = \log Y - \log B\)</span>, and once <span class="math inline">\(\log B\)</span> is in the model as a covariate, analysing <span class="math inline">\(\log(Y/B)\)</span> or <span class="math inline">\(\log Y\)</span> gives <em>the same</em> treatment estimate; only the coefficient of <span class="math inline">\(\log B\)</span> changes, by exactly 1. The estimated treatment ratio is therefore an ANCOVA-type, baseline-adjusted estimate. We can check the identity on one simulated trial:</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -1121,11 +1235,11 @@ ratio_outcome      1.0712 0.132       -0.2071
 level_outcome      1.0712 0.132        0.7929</code></pre>
 </div>
 </div>
-<p>The treatment coefficients are identical (exponentiated, an estimated ratio of 1.14); only the baseline coefficients differ, by 1. The medians in <a href="#tbl-stride" class="quarto-xref">Table&nbsp;<span>5.2</span></a>, by contrast, are unadjusted summaries of each arm and should not be compared directly. The lesson is general: <strong>the label of an outcome does not tell you how it was analysed</strong>. Before judging an analysis, read the statistical methods and, where available, the protocol and analysis plan.</p>
+<p>The treatment coefficients are identical (exponentiated, an estimated ratio of 1.14); only the baseline coefficients differ, by 1. The medians in <a href="#tbl-stride" class="quarto-xref">Table&nbsp;<span>5.3</span></a>, by contrast, are unadjusted summaries of each arm and should not be compared directly. The lesson is general: <strong>the label of an outcome does not tell you how it was analysed</strong>. Before judging an analysis, read the statistical methods and, where available, the protocol and analysis plan.</p>
 </section>
 <section id="sec-bias-missing" class="level3" data-number="5.6.3">
 <h3 data-number="5.6.3" class="anchored" data-anchor-id="sec-bias-missing"><span class="header-section-number">5.6.3</span> Missing outcome data</h3>
-<p>The primary outcome at week 52 was available for 338 of 396 participants (85%) in the semaglutide arm and 345 of 396 (87%) in the placebo arm (<a href="#tbl-stride" class="quarto-xref">Table&nbsp;<span>5.2</span></a>). Losses of this size are common, but they matter if the reasons for missing data are related to the outcome, for example if participants whose claudication worsened, or who could not tolerate the drug, were less likely to attend the final treadmill test.</p>
+<p>The primary outcome at week 52 was available for 338 of 396 participants (85%) in the semaglutide arm and 345 of 396 (87%) in the placebo arm (<a href="#tbl-stride" class="quarto-xref">Table&nbsp;<span>5.3</span></a>). Losses of this size are common, but they matter if the reasons for missing data are related to the outcome, for example if participants whose claudication worsened, or who could not tolerate the drug, were less likely to attend the final treadmill test.</p>
 <p>How much could that change the result? A simple sensitivity analysis removes the 15% of participants with the <em>least favourable</em> results in one arm and the <em>most favourable</em> in the other, the worst pattern for an honest comparison.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
@@ -1153,11 +1267,11 @@ level_outcome      1.0712 0.132        0.7929</code></pre>
                        8.2                       27.8 </code></pre>
 </div>
 </div>
-<p>With complete data the estimate is close to the true 10 m. If 15% of each arm were lost in the most unfavourable way, the estimate would be 28 m. This extreme scenario is not a claim about what happened in STRIDE; it is a bound on what <em>could</em> have happened, and it shows why RoB 2 asks whether missingness could depend on the true value of the outcome. Methods for handling missing data are developed in Chapter 14.</p>
+<p>With complete data the estimate is close to the true 10 m. If 15% of each arm were lost in the most unfavourable way, the estimate would be 28 m. This extreme scenario is not a claim about what happened in STRIDE; it is a bound on what <em>could</em> have happened, and it shows why <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> asks whether missingness could depend on the true value of the outcome. Methods for handling missing data are developed in <a href="14-missing-data.html" class="quarto-xref"><span>Chapter 14</span></a>.</p>
 </section>
 <section id="sec-bias-stride-rob" class="level3" data-number="5.6.4">
 <h3 data-number="5.6.4" class="anchored" data-anchor-id="sec-bias-stride-rob"><span class="header-section-number">5.6.4</span> A RoB 2 assessment</h3>
-<p><a href="#fig-stride-rob" class="quarto-xref">Figure&nbsp;<span>5.10</span></a> summarises one reviewer’s RoB 2 assessment of the primary outcome. Randomisation was well conducted and the trial was double blind, so neither participants nor those supervising the treadmill test knew the allocation (domains 1, 2 and 4 at low risk). About 15% of outcome data were missing, and withdrawal could plausibly be related to walking capacity (domain 3, high risk). A reviewer persuaded by the trial’s sensitivity analyses for missing data could reasonably judge this domain “some concerns” instead; the reasons matter more than the label. The primary outcome and its baseline-adjusted analysis were pre-specified in the protocol, but walking distance was analysed under several estimands and time points (domain 5, some concerns).</p>
+<p><a href="#fig-stride-rob" class="quarto-xref">Figure&nbsp;<span>5.10</span></a> summarises one reviewer’s <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> assessment of the primary outcome. Randomisation was well conducted and the trial was double blind, so neither participants nor those supervising the treadmill test knew the allocation (domains 1, 2 and 4 at low risk). About 15% of outcome data were missing, and withdrawal could plausibly be related to walking capacity (domain 3, high risk). A reviewer persuaded by the trial’s sensitivity analyses for missing data could reasonably judge this domain “some concerns” instead; the reasons matter more than the label. The primary outcome and its baseline-adjusted analysis were pre-specified in the protocol, but walking distance was analysed under several estimands and time points (domain 5, some concerns).</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -1180,7 +1294,7 @@ Figure&nbsp;5.10: An illustrative RoB 2 assessment of STRIDE’s primary outcome
 </div>
 </div>
 </div>
-<p>Note what the assessment does <em>not</em> capture. Had STRIDE analysed unadjusted change scores, the resulting sensitivity to chance baseline imbalance (<a href="#sec-bias-rtm" class="quarto-xref"><span>Section 5.6.1</span></a>) would not fit neatly into any RoB 2 domain (it is a matter of precision and conditional bias rather than systematic error); it would be raised under domain 5 only if a baseline-adjusted analysis had been performed and not reported. Otherwise it is a weakness the reviewer must flag in the text. STRIDE avoided it by adjusting for baseline (<a href="#sec-bias-stride-analysis" class="quarto-xref"><span>Section 5.6.2</span></a>). Risk-of-bias tools structure judgement; they do not replace it.</p>
+<p>Note what the assessment does <em>not</em> capture. Had STRIDE analysed unadjusted change scores, the resulting sensitivity to chance baseline imbalance (<a href="#sec-bias-rtm" class="quarto-xref"><span>Section 5.6.1</span></a>) would not fit neatly into any <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> domain (it is a matter of precision and conditional bias rather than systematic error); it would be raised under domain 5 only if a baseline-adjusted analysis had been performed and not reported. Otherwise it is a weakness the reviewer must flag in the text. STRIDE avoided it by adjusting for baseline (<a href="#sec-bias-stride-analysis" class="quarto-xref"><span>Section 5.6.2</span></a>). Risk-of-bias tools structure judgement; they do not replace it.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1200,11 +1314,11 @@ Key point
 <h2 data-number="5.7" class="anchored" data-anchor-id="sec-bias-grade"><span class="header-section-number">5.7</span> Introduction to GRADE</h2>
 <section id="sec-bias-grade-what" class="level3" data-number="5.7.1">
 <h3 data-number="5.7.1" class="anchored" data-anchor-id="sec-bias-grade-what"><span class="header-section-number">5.7.1</span> From study-level bias to outcome-level certainty</h3>
-<p>Risk-of-bias tools judge individual results. Decisions need a judgement about a <strong>body of evidence</strong>: how confident can we be in the pooled effect on a given outcome? The GRADE approach (Grading of Recommendations Assessment, Development and Evaluation) provides that judgement in a structured, transparent way, and is used by Cochrane, the WHO and most guideline developers <span class="citation" data-cites="guyatt2008grade schunemann_ch14">(<a href="references.html#ref-guyatt2008grade" role="doc-biblioref">21</a>,<a href="references.html#ref-schunemann_ch14" role="doc-biblioref">22</a>)</span>.</p>
+<p>Risk-of-bias tools judge individual results. Decisions need a judgement about a <strong>body of evidence</strong>: how confident can we be in the pooled effect on a given outcome? The <a href="https://www.gradeworkinggroup.org/">GRADE</a> approach (Grading of Recommendations Assessment, Development and Evaluation) provides that judgement in a structured, transparent way, and is used by Cochrane, the WHO and most guideline developers <span class="citation" data-cites="guyatt2008grade schunemann_ch14">(<a href="references.html#ref-guyatt2008grade" role="doc-biblioref">27</a>,<a href="references.html#ref-schunemann_ch14" role="doc-biblioref">28</a>)</span>.</p>
 <div id="tbl-rob-grade" class="striped quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rob-grade-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5.3: Risk-of-bias tools and GRADE.
+Table&nbsp;5.4: Risk-of-bias tools and GRADE.
 </figcaption>
 <div aria-describedby="tbl-rob-grade-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="table-striped caption-top table">
@@ -1246,15 +1360,15 @@ Table&nbsp;5.3: Risk-of-bias tools and GRADE.
 </div>
 </figure>
 </div>
-<p>The two are complementary, not alternatives: risk-of-bias judgements are the input to the first GRADE domain. In a culinary analogy, the risk-of-bias tool inspects each ingredient; GRADE judges whether the finished dish can be trusted.</p>
+<p>The two are complementary, not alternatives: risk-of-bias judgements are the input to the first <a href="https://www.gradeworkinggroup.org/">GRADE</a> domain. In a culinary analogy, the risk-of-bias tool inspects each ingredient; <a href="https://www.gradeworkinggroup.org/">GRADE</a> judges whether the finished dish can be trusted.</p>
 </section>
 <section id="sec-bias-grade-levels" class="level3" data-number="5.7.2">
 <h3 data-number="5.7.2" class="anchored" data-anchor-id="sec-bias-grade-levels"><span class="header-section-number">5.7.2</span> Certainty levels and the GRADE workflow</h3>
-<p>GRADE rates certainty at four levels <span class="citation" data-cites="balshem2011">(<a href="references.html#ref-balshem2011" role="doc-biblioref">23</a>)</span>:</p>
+<p><a href="https://www.gradeworkinggroup.org/">GRADE</a> rates certainty at four levels <span class="citation" data-cites="balshem2011">(<a href="references.html#ref-balshem2011" role="doc-biblioref">29</a>)</span>:</p>
 <div id="tbl-grade-levels" class="striped quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-grade-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;5.4: GRADE certainty levels.
+Table&nbsp;5.5: GRADE certainty levels.
 </figcaption>
 <div aria-describedby="tbl-grade-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="table-striped caption-top table">
@@ -1296,13 +1410,79 @@ Table&nbsp;5.4: GRADE certainty levels.
 </div>
 </figure>
 </div>
+<p>GRADE’s judgements are organised around <strong>five reasons to rate certainty down</strong> and <strong>three reasons to rate it up</strong> (<a href="#tbl-grade-domains" class="quarto-xref">Table&nbsp;<span>5.6</span></a>). These eight considerations are the core of the approach.</p>
+<div id="tbl-grade-domains" class="striped quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-grade-domains-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;5.6: The GRADE domains. Each “rate down” domain can lower certainty by one level (serious concern) or two (very serious). The “rate up” factors apply mainly to observational evidence with no serious reason to rate down.
+</figcaption>
+<div aria-describedby="tbl-grade-domains-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="table-striped caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Direction</th>
+<th>Domain</th>
+<th>The question it asks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>⬇ Rate down</td>
+<td><strong>1. Risk of bias</strong></td>
+<td>Do limitations in the design or conduct of the studies (RoB 2 or ROBINS-I judgements) cast doubt on the pooled result?</td>
+</tr>
+<tr class="even">
+<td>⬇ Rate down</td>
+<td><strong>2. Inconsistency</strong></td>
+<td>Do the study results differ more than chance would explain, without a credible explanation?</td>
+</tr>
+<tr class="odd">
+<td>⬇ Rate down</td>
+<td><strong>3. Indirectness</strong></td>
+<td>Do the populations, interventions, comparators or outcomes studied differ from those of the question?</td>
+</tr>
+<tr class="even">
+<td>⬇ Rate down</td>
+<td><strong>4. Imprecision</strong></td>
+<td>Is the confidence interval wide enough to include effects that would lead to different decisions, or is the information small?</td>
+</tr>
+<tr class="odd">
+<td>⬇ Rate down</td>
+<td><strong>5. Publication bias</strong></td>
+<td>Is the body of evidence likely to be missing studies or results, because of non-reporting?</td>
+</tr>
+<tr class="even">
+<td>⬆ Rate up</td>
+<td><strong>Large effect</strong></td>
+<td>Is the effect so large that bias alone is unlikely to explain it?</td>
+</tr>
+<tr class="odd">
+<td>⬆ Rate up</td>
+<td><strong>Dose–response</strong></td>
+<td>Does a larger exposure produce a larger effect?</td>
+</tr>
+<tr class="even">
+<td>⬆ Rate up</td>
+<td><strong>Opposing residual confounding</strong></td>
+<td>Would plausible residual confounding have <em>reduced</em> the observed effect?</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
 <p>The workflow, for each outcome:</p>
 <ol type="1">
-<li>Assess risk of bias in each study’s result (RoB 2 or ROBINS-I).</li>
+<li>Assess risk of bias in each study’s result (<a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> or <a href="https://www.riskofbias.info/welcome/robins-i-v2">ROBINS-I</a>).</li>
 <li>Synthesise the results (meta-analysis or structured narrative synthesis).</li>
 <li><strong>Start</strong> at high certainty for randomised trials, low for observational studies.</li>
-<li><strong>Rate down</strong> by one level (serious concern) or two (very serious) for each of five domains: risk of bias, inconsistency, indirectness, imprecision and publication bias.</li>
-<li><strong>Rate up</strong> observational evidence, if no reason to rate down remains, for a large effect, a dose–response gradient, or plausible residual confounding that would have reduced the observed effect.</li>
+<li><strong>Rate down</strong> by one or two levels for each of the five domains in <a href="#tbl-grade-domains" class="quarto-xref">Table&nbsp;<span>5.6</span></a> that raises serious or very serious concern.</li>
+<li><strong>Rate up</strong> observational evidence, if no reason to rate down remains, for any of the three factors in <a href="#tbl-grade-domains" class="quarto-xref">Table&nbsp;<span>5.6</span></a>.</li>
 <li>Report the final certainty with an explicit reason for every change.</li>
 </ol>
 <p>Ratings are made per outcome: the same review can provide high-certainty evidence for mortality and very low certainty for quality of life. Downgrades in different domains accumulate, but the same problem should not be counted twice. <a href="06-certainty-reporting.html" class="quarto-xref"><span>Chapter 6</span></a> works through each domain with real data and shows how the results are presented in a summary-of-findings table.</p>
@@ -1316,10 +1496,10 @@ Study design is a starting point, not a verdict
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Starting randomised trials at high certainty does not mean that every trial result is trustworthy, and starting observational studies at low does not mean they are uninformative. The rest of GRADE exists to move the rating to where the evidence actually belongs.</p>
+<p>Starting randomised trials at high certainty does not mean that every trial result is trustworthy, and starting observational studies at low does not mean they are uninformative. The rest of <a href="https://www.gradeworkinggroup.org/">GRADE</a> exists to move the rating to where the evidence actually belongs.</p>
 </div>
 </div>
-<p>The traditional “evidence pyramid” ranks study designs from expert opinion at the bottom to systematic reviews and meta-analyses at the top (<a href="#fig-pyramids" class="quarto-xref">Figure&nbsp;<span>5.11</span></a>, left). It is a useful mnemonic for where GRADE <em>starts</em>, but it is a poor guide to where it ends. <span class="citation" data-cites="murad2016pyramid">(<a href="references.html#ref-murad2016pyramid" role="doc-biblioref">24</a>)</span> proposed redrawing it with wavy boundaries between designs, to show that a design’s position can move with its risk of bias, inconsistency, indirectness and imprecision, and with systematic reviews removed from the top and used as a lens through which the other designs are viewed. Others have been blunter (<a href="#fig-pyramids" class="quarto-xref">Figure&nbsp;<span>5.11</span></a>, right).</p>
+<p>The traditional “evidence pyramid” ranks study designs from expert opinion at the bottom to systematic reviews and meta-analyses at the top (<a href="#fig-pyramids" class="quarto-xref">Figure&nbsp;<span>5.11</span></a>, left). It is a useful mnemonic for where <a href="https://www.gradeworkinggroup.org/">GRADE</a> <em>starts</em>, but it is a poor guide to where it ends. <span class="citation" data-cites="murad2016pyramid">(<a href="references.html#ref-murad2016pyramid" role="doc-biblioref">30</a>)</span> proposed redrawing it with wavy boundaries between designs, to show that a design’s position can move with its risk of bias, inconsistency, indirectness and imprecision, and with systematic reviews removed from the top and used as a lens through which the other designs are viewed. Others have been blunter (<a href="#fig-pyramids" class="quarto-xref">Figure&nbsp;<span>5.11</span></a>, right).</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -1372,7 +1552,7 @@ Study design is a starting point, not a verdict
 <img src="05-bias-grading_files/figure-html/fig-pyramids-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two triangles. Left: seven horizontal bands from expert opinion at the base to systematic reviews and meta-analyses at the apex. Right: a small blue apex labelled thoughtful, well-conducted studies of any design, above a large red base labelled the other garbage.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pyramids-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;5.11: Left: a traditional hierarchy of evidence by study design. Right: an alternative pyramid, adapted from a post by Darren Dahly <span class="citation" data-cites="dahly2017pyramid">(<a href="references.html#ref-dahly2017pyramid" role="doc-biblioref">25</a>)</span>. GRADE sits between the two: design sets the starting point, and the quality of the specific studies decides the rating.
+Figure&nbsp;5.11: Left: a traditional hierarchy of evidence by study design. Right: an alternative pyramid, adapted from a post by Darren Dahly <span class="citation" data-cites="dahly2017pyramid">(<a href="references.html#ref-dahly2017pyramid" role="doc-biblioref">31</a>)</span>. GRADE sits between the two: design sets the starting point, and the quality of the specific studies decides the rating.
 </figcaption>
 </figure>
 </div>
@@ -1386,29 +1566,30 @@ Figure&nbsp;5.11: Left: a traditional hierarchy of evidence by study design. Rig
 <li>Bias is systematic error: more data narrow the confidence interval around the wrong value.</li>
 <li>Inadequate randomisation, allocation concealment and blinding exaggerate treatment effects, especially for subjective outcomes; industry funding and early stopping are also associated with more favourable results, and early stopping does so even in impeccably conducted trials.</li>
 <li>Non-reporting biases shape the evidence base before any study is appraised.</li>
-<li>RoB 2 and ROBINS-I assess the risk of bias in each result, domain by domain, with explicit reasons; <code>robvis</code> displays the judgements.</li>
+<li><a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> and <a href="https://www.riskofbias.info/welcome/robins-i-v2">ROBINS-I</a> assess the risk of bias in each result, domain by domain, with explicit reasons; <a href="https://www.riskofbias.info/welcome/robvis-visualization-tool"><code>robvis</code></a> displays the judgements.</li>
 <li>Analyses of change from baseline over-correct for chance baseline imbalance, because of regression to the mean; analyses of follow-up alone under-correct. ANCOVA adjusts correctly and is the most precise. Check how a trial actually analysed its outcome before judging it: STRIDE’s ratio to baseline was analysed with baseline adjustment.</li>
-<li>GRADE rates the certainty of a body of evidence for each outcome, using risk-of-bias judgements as one of five domains.</li>
+<li><a href="https://www.gradeworkinggroup.org/">GRADE</a> rates the certainty of a body of evidence for each outcome, using risk-of-bias judgements as one of five domains.</li>
 </ol>
 </section>
 <section id="exercises" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
 <ol type="1">
-<li>Using the RoB 2 signalling questions <span class="citation" data-cites="sterne2019rob2">(<a href="references.html#ref-sterne2019rob2" role="doc-biblioref">12</a>)</span>, assess the risk of bias in the primary outcome of EMPEROR-Reduced <span class="citation" data-cites="packer2020emperor">(<a href="references.html#ref-packer2020emperor" role="doc-biblioref">26</a>)</span> (registration NCT03057977). Record a reason for each domain judgement. A worked answer is given in <a href="06-certainty-reporting.html#sec-certainty-emperor" class="quarto-xref"><span>Section 6.1</span></a>.</li>
+<li>Using the <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> signalling questions <span class="citation" data-cites="sterne2019rob2">(<a href="references.html#ref-sterne2019rob2" role="doc-biblioref">17</a>)</span>, assess the risk of bias in the primary outcome of EMPEROR-Reduced <span class="citation" data-cites="packer2020emperor">(<a href="references.html#ref-packer2020emperor" role="doc-biblioref">32</a>)</span> (registration NCT03057977). Record a reason for each domain judgement. A worked answer is given in <a href="06-certainty-reporting.html#sec-certainty-emperor" class="quarto-xref"><span>Section 6.1</span></a>.</li>
 <li>Change the measurement error in <code>one_trial()</code> (the <code>sd</code> of the baseline error) to 0, then to 60. How do the precision of the three analyses and the slopes in <a href="#fig-rtm" class="quarto-xref">Figure&nbsp;<span>5.9</span></a> change? Relate your answer to the reliability of the baseline measurement.</li>
 <li>In <code>stride-identity</code>, drop <code>log(baseline)</code> from both models. Do the treatment estimates still agree? Which analysis does each model now correspond to?</li>
 <li>In the missing-data example, how large would the losses have to be for the estimated effect to disappear?</li>
-<li>Find a published trial with a subjective primary outcome that was not blinded. Which RoB 2 domains are affected, and how would you judge them?</li>
+<li>Find a published trial with a subjective primary outcome that was not blinded. Which <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> domains are affected, and how would you judge them?</li>
 </ol>
 </section>
 <section id="further-reading" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
 <ul>
-<li><span class="citation" data-cites="boutron_ch7">(<a href="references.html#ref-boutron_ch7" role="doc-biblioref">2</a>)</span> and <span class="citation" data-cites="higgins_ch8">(<a href="references.html#ref-higgins_ch8" role="doc-biblioref">13</a>)</span>: Chapters 7 and 8 of the <em>Cochrane Handbook</em>, on bias and on RoB 2.</li>
-<li><span class="citation" data-cites="sterne2019rob2">(<a href="references.html#ref-sterne2019rob2" role="doc-biblioref">12</a>)</span> and <span class="citation" data-cites="sterne2016robins">(<a href="references.html#ref-sterne2016robins" role="doc-biblioref">14</a>)</span> for RoB 2 and ROBINS-I.</li>
+<li><span class="citation" data-cites="boutron_ch7">(<a href="references.html#ref-boutron_ch7" role="doc-biblioref">2</a>)</span> and <span class="citation" data-cites="higgins_ch8">(<a href="references.html#ref-higgins_ch8" role="doc-biblioref">18</a>)</span>: Chapters 7 and 8 of the <em>Cochrane Handbook</em>, on bias and on <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a>.</li>
+<li><span class="citation" data-cites="sterne2019rob2">(<a href="references.html#ref-sterne2019rob2" role="doc-biblioref">17</a>)</span> and <span class="citation" data-cites="sterne2016robins">(<a href="references.html#ref-sterne2016robins" role="doc-biblioref">19</a>)</span> for <a href="https://www.riskofbias.info/welcome/rob-2-0-tool">RoB 2</a> and <a href="https://www.riskofbias.info/welcome/robins-i-v2">ROBINS-I</a>.</li>
 <li><span class="citation" data-cites="savovic2012">(<a href="references.html#ref-savovic2012" role="doc-biblioref">6</a>)</span> for the meta-epidemiological evidence.</li>
-<li><span class="citation" data-cites="vickers2001">(<a href="references.html#ref-vickers2001" role="doc-biblioref">18</a>)</span> on analysing trials with baseline and follow-up measurements, <span class="citation" data-cites="bland1994rtm">(<a href="references.html#ref-bland1994rtm" role="doc-biblioref">17</a>)</span> on regression to the mean, and <span class="citation" data-cites="harrell_bbr_change">(<a href="references.html#ref-harrell_bbr_change" role="doc-biblioref">19</a>)</span> on the assumptions behind change scores.</li>
-<li><span class="citation" data-cites="guyatt2008grade">(<a href="references.html#ref-guyatt2008grade" role="doc-biblioref">21</a>)</span> and <span class="citation" data-cites="schunemann_ch14">(<a href="references.html#ref-schunemann_ch14" role="doc-biblioref">22</a>)</span> for an introduction to GRADE.</li>
+<li><span class="citation" data-cites="bassler2010">(<a href="references.html#ref-bassler2010" role="doc-biblioref">9</a>)</span> on trials stopped early for benefit, read together with the letters it provoked <span class="citation" data-cites="berry2010letter goodman2010letter korn2010letter ellenberg2010letter">(<a href="references.html#ref-berry2010letter" role="doc-biblioref">10</a>–<a href="references.html#ref-ellenberg2010letter" role="doc-biblioref">13</a>)</span> and the authors’ reply <span class="citation" data-cites="guyatt2010reply">(<a href="references.html#ref-guyatt2010reply" role="doc-biblioref">14</a>)</span>.</li>
+<li><span class="citation" data-cites="vickers2001">(<a href="references.html#ref-vickers2001" role="doc-biblioref">24</a>)</span> on analysing trials with baseline and follow-up measurements, <span class="citation" data-cites="bland1994rtm">(<a href="references.html#ref-bland1994rtm" role="doc-biblioref">23</a>)</span> on regression to the mean, and <span class="citation" data-cites="harrell_bbr_change">(<a href="references.html#ref-harrell_bbr_change" role="doc-biblioref">25</a>)</span> on the assumptions behind change scores.</li>
+<li><span class="citation" data-cites="guyatt2008grade">(<a href="references.html#ref-guyatt2008grade" role="doc-biblioref">27</a>)</span> and <span class="citation" data-cites="schunemann_ch14">(<a href="references.html#ref-schunemann_ch14" role="doc-biblioref">28</a>)</span> for an introduction to <a href="https://www.gradeworkinggroup.org/">GRADE</a>.</li>
 </ul>
 
 
@@ -1440,56 +1621,74 @@ Figure&nbsp;5.11: Left: a traditional hierarchy of evidence by study design. Rig
 <div id="ref-bassler2010" class="csl-entry" role="listitem">
 <div class="csl-left-margin">9. </div><div class="csl-right-inline">Bassler D, Briel M, Montori VM, et al. <a href="https://doi.org/10.1001/jama.2010.310">Stopping randomized trials early for benefit and estimation of treatment effects: Systematic review and meta-regression analysis</a>. JAMA. 2010;303:1180–7. </div>
 </div>
+<div id="ref-berry2010letter" class="csl-entry" role="listitem">
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Berry SM, Carlin BP, Connor J. <a href="https://doi.org/10.1001/jama.2010.930">Bias and trials stopped early for benefit</a>. JAMA. 2010;304(2):156. </div>
+</div>
+<div id="ref-goodman2010letter" class="csl-entry" role="listitem">
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Goodman S, Berry D, Wittes J. <a href="https://doi.org/10.1001/jama.2010.931">Bias and trials stopped early for benefit</a>. JAMA. 2010;304(2):157. </div>
+</div>
+<div id="ref-korn2010letter" class="csl-entry" role="listitem">
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">Korn EL, Freidlin B, Mooney M. <a href="https://doi.org/10.1001/jama.2010.932">Bias and trials stopped early for benefit</a>. JAMA. 2010;304(2):157–8. </div>
+</div>
+<div id="ref-ellenberg2010letter" class="csl-entry" role="listitem">
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">Ellenberg SS, DeMets DL, Fleming TR. <a href="https://doi.org/10.1001/jama.2010.933">Bias and trials stopped early for benefit</a>. JAMA. 2010;304(2):158. </div>
+</div>
+<div id="ref-guyatt2010reply" class="csl-entry" role="listitem">
+<div class="csl-left-margin">14. </div><div class="csl-right-inline">Guyatt GH, Bassler D, Montori VM. <a href="https://doi.org/10.1001/jama.2010.934">Bias and trials stopped early for benefit—reply</a>. JAMA. 2010;304(2):158–9. </div>
+</div>
 <div id="ref-page_ch13" class="csl-entry" role="listitem">
-<div class="csl-left-margin">10. </div><div class="csl-right-inline">Page MJ, Higgins JPT, Sterne JAC. Chapter 13: Assessing risk of bias due to missing evidence in a meta-analysis. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-13">https://training.cochrane.org/handbook/current/chapter-13</a></div>
+<div class="csl-left-margin">15. </div><div class="csl-right-inline">Page MJ, Higgins JPT, Sterne JAC. Chapter 13: Assessing risk of bias due to missing evidence in a meta-analysis. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-13">https://training.cochrane.org/handbook/current/chapter-13</a></div>
 </div>
 <div id="ref-page2023robme" class="csl-entry" role="listitem">
-<div class="csl-left-margin">11. </div><div class="csl-right-inline">Page MJ, Sterne JAC, Boutron I, et al. <a href="https://doi.org/10.1136/bmj-2023-076754"><span>ROB-ME</span>: A tool for assessing risk of bias due to missing evidence in systematic reviews with meta-analysis</a>. BMJ. 2023;383:e076754. </div>
+<div class="csl-left-margin">16. </div><div class="csl-right-inline">Page MJ, Sterne JAC, Boutron I, et al. <a href="https://doi.org/10.1136/bmj-2023-076754"><span>ROB-ME</span>: A tool for assessing risk of bias due to missing evidence in systematic reviews with meta-analysis</a>. BMJ. 2023;383:e076754. </div>
 </div>
 <div id="ref-sterne2019rob2" class="csl-entry" role="listitem">
-<div class="csl-left-margin">12. </div><div class="csl-right-inline">Sterne JAC, Savović J, Page MJ, et al. <a href="https://doi.org/10.1136/bmj.l4898"><span>RoB 2</span>: A revised tool for assessing risk of bias in randomised trials</a>. BMJ. 2019;366:l4898. </div>
+<div class="csl-left-margin">17. </div><div class="csl-right-inline">Sterne JAC, Savović J, Page MJ, et al. <a href="https://doi.org/10.1136/bmj.l4898"><span>RoB 2</span>: A revised tool for assessing risk of bias in randomised trials</a>. BMJ. 2019;366:l4898. </div>
 </div>
 <div id="ref-higgins_ch8" class="csl-entry" role="listitem">
-<div class="csl-left-margin">13. </div><div class="csl-right-inline">Higgins JPT, Savović J, Page MJ, Elbers RG, Sterne JAC. Chapter 8: Assessing risk of bias in a randomized trial. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-08">https://training.cochrane.org/handbook/current/chapter-08</a></div>
+<div class="csl-left-margin">18. </div><div class="csl-right-inline">Higgins JPT, Savović J, Page MJ, Elbers RG, Sterne JAC. Chapter 8: Assessing risk of bias in a randomized trial. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-08">https://training.cochrane.org/handbook/current/chapter-08</a></div>
 </div>
 <div id="ref-sterne2016robins" class="csl-entry" role="listitem">
-<div class="csl-left-margin">14. </div><div class="csl-right-inline">Sterne JAC, Hernán MA, Reeves BC, et al. <a href="https://doi.org/10.1136/bmj.i4919"><span>ROBINS-I</span>: A tool for assessing risk of bias in non-randomised studies of interventions</a>. BMJ. 2016;355:i4919. </div>
+<div class="csl-left-margin">19. </div><div class="csl-right-inline">Sterne JAC, Hernán MA, Reeves BC, et al. <a href="https://doi.org/10.1136/bmj.i4919"><span>ROBINS-I</span>: A tool for assessing risk of bias in non-randomised studies of interventions</a>. BMJ. 2016;355:i4919. </div>
+</div>
+<div id="ref-robinsi_v2" class="csl-entry" role="listitem">
+<div class="csl-left-margin">20. </div><div class="csl-right-inline">ROBINS-I V2 development group. Risk of bias in non-randomized studies of interventions, version 2 (<span>ROBINS-I V2</span>) assessment tool (for follow-up studies) [Internet]. Version of 20 November 2025; 2025. Available from: <a href="https://www.riskofbias.info">https://www.riskofbias.info</a></div>
 </div>
 <div id="ref-mcguinness2021robvis" class="csl-entry" role="listitem">
-<div class="csl-left-margin">15. </div><div class="csl-right-inline">McGuinness LA, Higgins JPT. <a href="https://doi.org/10.1002/jrsm.1411">Risk-of-bias <span>VISualization</span> (robvis): An <span>R</span> package and <span>Shiny</span> web app for visualizing risk-of-bias assessments</a>. Res Synth Methods. 2021;12:55–61. </div>
+<div class="csl-left-margin">21. </div><div class="csl-right-inline">McGuinness LA, Higgins JPT. <a href="https://doi.org/10.1002/jrsm.1411">Risk-of-bias <span>VISualization</span> (robvis): An <span>R</span> package and <span>Shiny</span> web app for visualizing risk-of-bias assessments</a>. Res Synth Methods. 2021;12:55–61. </div>
 </div>
 <div id="ref-bonaca2025stride" class="csl-entry" role="listitem">
-<div class="csl-left-margin">16. </div><div class="csl-right-inline">Bonaca MP, Catarig AM, Houlind K, et al. <a href="https://doi.org/10.1016/S0140-6736(25)00509-4">Semaglutide and walking capacity in people with symptomatic peripheral artery disease and type 2 diabetes (<span>STRIDE</span>): A phase 3b, double-blind, randomised, placebo-controlled trial</a>. Lancet. 2025;405:1580–93. </div>
+<div class="csl-left-margin">22. </div><div class="csl-right-inline">Bonaca MP, Catarig AM, Houlind K, et al. <a href="https://doi.org/10.1016/S0140-6736(25)00509-4">Semaglutide and walking capacity in people with symptomatic peripheral artery disease and type 2 diabetes (<span>STRIDE</span>): A phase 3b, double-blind, randomised, placebo-controlled trial</a>. Lancet. 2025;405:1580–93. </div>
 </div>
 <div id="ref-bland1994rtm" class="csl-entry" role="listitem">
-<div class="csl-left-margin">17. </div><div class="csl-right-inline">Bland JM, Altman DG. <a href="https://doi.org/10.1136/bmj.308.6942.1499">Regression towards the mean</a>. BMJ. 1994;308:1499. </div>
+<div class="csl-left-margin">23. </div><div class="csl-right-inline">Bland JM, Altman DG. <a href="https://doi.org/10.1136/bmj.308.6942.1499">Regression towards the mean</a>. BMJ. 1994;308:1499. </div>
 </div>
 <div id="ref-vickers2001" class="csl-entry" role="listitem">
-<div class="csl-left-margin">18. </div><div class="csl-right-inline">Vickers AJ, Altman DG. <a href="https://doi.org/10.1136/bmj.323.7321.1123">Analysing controlled trials with baseline and follow up measurements</a>. BMJ. 2001;323:1123–4. </div>
+<div class="csl-left-margin">24. </div><div class="csl-right-inline">Vickers AJ, Altman DG. <a href="https://doi.org/10.1136/bmj.323.7321.1123">Analysing controlled trials with baseline and follow up measurements</a>. BMJ. 2001;323:1123–4. </div>
 </div>
 <div id="ref-harrell_bbr_change" class="csl-entry" role="listitem">
-<div class="csl-left-margin">19. </div><div class="csl-right-inline">Harrell FEJ. Transformations, measuring change, and regression to the mean [Internet]. Chapter 14 in <em>Biostatistics for Biomedical Research</em>; 2025. Available from: <a href="https://hbiostat.org/bbr/change">https://hbiostat.org/bbr/change</a></div>
+<div class="csl-left-margin">25. </div><div class="csl-right-inline">Harrell FEJ. Transformations, measuring change, and regression to the mean [Internet]. Chapter 14 in <em>Biostatistics for Biomedical Research</em>; 2025. Available from: <a href="https://hbiostat.org/bbr/change">https://hbiostat.org/bbr/change</a></div>
 </div>
 <div id="ref-stride_protocol" class="csl-entry" role="listitem">
-<div class="csl-left-margin">20. </div><div class="csl-right-inline">Novo Nordisk. A research study to compare a medicine called semaglutide against placebo in people with peripheral arterial disease and type 2 diabetes (<span>STRIDE</span>): protocol [Internet]. ClinicalTrials.gov NCT04560998; 2020. Available from: <a href="https://cdn.clinicaltrials.gov/large-docs/98/NCT04560998/Prot_000.pdf">https://cdn.clinicaltrials.gov/large-docs/98/NCT04560998/Prot_000.pdf</a></div>
+<div class="csl-left-margin">26. </div><div class="csl-right-inline">Novo Nordisk. A research study to compare a medicine called semaglutide against placebo in people with peripheral arterial disease and type 2 diabetes (<span>STRIDE</span>): protocol [Internet]. ClinicalTrials.gov NCT04560998; 2020. Available from: <a href="https://cdn.clinicaltrials.gov/large-docs/98/NCT04560998/Prot_000.pdf">https://cdn.clinicaltrials.gov/large-docs/98/NCT04560998/Prot_000.pdf</a></div>
 </div>
 <div id="ref-guyatt2008grade" class="csl-entry" role="listitem">
-<div class="csl-left-margin">21. </div><div class="csl-right-inline">Guyatt GH, Oxman AD, Vist GE, et al. <a href="https://doi.org/10.1136/bmj.39489.470347.AD"><span>GRADE</span>: An emerging consensus on rating quality of evidence and strength of recommendations</a>. BMJ. 2008;336:924–6. </div>
+<div class="csl-left-margin">27. </div><div class="csl-right-inline">Guyatt GH, Oxman AD, Vist GE, et al. <a href="https://doi.org/10.1136/bmj.39489.470347.AD"><span>GRADE</span>: An emerging consensus on rating quality of evidence and strength of recommendations</a>. BMJ. 2008;336:924–6. </div>
 </div>
 <div id="ref-schunemann_ch14" class="csl-entry" role="listitem">
-<div class="csl-left-margin">22. </div><div class="csl-right-inline">Schünemann HJ, Higgins JPT, Vist GE, Glasziou P, Akl EA, Skoetz N, et al. Chapter 14: Completing <span>“summary of findings”</span> tables and grading the certainty of the evidence. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-14">https://training.cochrane.org/handbook/current/chapter-14</a></div>
+<div class="csl-left-margin">28. </div><div class="csl-right-inline">Schünemann HJ, Higgins JPT, Vist GE, Glasziou P, Akl EA, Skoetz N, et al. Chapter 14: Completing <span>“summary of findings”</span> tables and grading the certainty of the evidence. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-14">https://training.cochrane.org/handbook/current/chapter-14</a></div>
 </div>
 <div id="ref-balshem2011" class="csl-entry" role="listitem">
-<div class="csl-left-margin">23. </div><div class="csl-right-inline">Balshem H, Helfand M, Schünemann HJ, et al. <a href="https://doi.org/10.1016/j.jclinepi.2010.07.015"><span>GRADE</span> guidelines: 3. Rating the quality of evidence</a>. J Clin Epidemiol. 2011;64:401–6. </div>
+<div class="csl-left-margin">29. </div><div class="csl-right-inline">Balshem H, Helfand M, Schünemann HJ, et al. <a href="https://doi.org/10.1016/j.jclinepi.2010.07.015"><span>GRADE</span> guidelines: 3. Rating the quality of evidence</a>. J Clin Epidemiol. 2011;64:401–6. </div>
 </div>
 <div id="ref-murad2016pyramid" class="csl-entry" role="listitem">
-<div class="csl-left-margin">24. </div><div class="csl-right-inline">Murad MH, Asi N, Alsawas M, Alahdab F. <a href="https://doi.org/10.1136/ebmed-2016-110401">New evidence pyramid</a>. Evidence-Based Medicine. 2016;21(4):125–7. </div>
+<div class="csl-left-margin">30. </div><div class="csl-right-inline">Murad MH, Asi N, Alsawas M, Alahdab F. <a href="https://doi.org/10.1136/ebmed-2016-110401">New evidence pyramid</a>. Evidence-Based Medicine. 2016;21(4):125–7. </div>
 </div>
 <div id="ref-dahly2017pyramid" class="csl-entry" role="listitem">
-<div class="csl-left-margin">25. </div><div class="csl-right-inline">Dahly DL. An alternative evidence pyramid: Thoughtful, well-conducted studies of any design [Internet]. Post on Twitter (@statsepi); 2017. Available from: <a href="https://twitter.com/statsepi/status/895012576714731520">https://twitter.com/statsepi/status/895012576714731520</a></div>
+<div class="csl-left-margin">31. </div><div class="csl-right-inline">Dahly DL. An alternative evidence pyramid: Thoughtful, well-conducted studies of any design [Internet]. Post on Twitter (@statsepi); 2017. Available from: <a href="https://twitter.com/statsepi/status/895012576714731520">https://twitter.com/statsepi/status/895012576714731520</a></div>
 </div>
 <div id="ref-packer2020emperor" class="csl-entry" role="listitem">
-<div class="csl-left-margin">26. </div><div class="csl-right-inline">Packer M, Anker SD, Butler J, et al. <a href="https://doi.org/10.1056/NEJMoa2022190">Cardiovascular and renal outcomes with empagliflozin in heart failure</a>. New England Journal of Medicine. 2020;383(15):1413–24. </div>
+<div class="csl-left-margin">32. </div><div class="csl-right-inline">Packer M, Anker SD, Butler J, et al. <a href="https://doi.org/10.1056/NEJMoa2022190">Cardiovascular and renal outcomes with empagliflozin in heart failure</a>. New England Journal of Medicine. 2020;383(15):1413–24. </div>
 </div>
 </div>
 </section>

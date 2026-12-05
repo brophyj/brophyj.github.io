@@ -105,7 +105,9 @@ irr::kappa2(cbind(reviewer1, reviewer2))
 #           AND (2022/01/01:2024/12/31[PDAT])'
 # 
 # # 1. Count the matching records (retmax = 0 returns the count only)
-# entrez_search(db = "pubmed", term = query, retmax = 0)$count
+# res <- entrez_search(db = "pubmed", term = query, retmax = 0)
+# res$count               # total number of records matching the query
+# res$QueryTranslation    # the query as PubMed actually interpreted it
 # 
 # # 2. Retrieve the PMIDs
 # pmids <- entrez_search(db = "pubmed", term = query,
@@ -146,25 +148,41 @@ parse_article <- function(node) {
 
 ## -----------------------------------------------------------------------------
 #| label: fetch-rcts
-fetch_rcts <- function(mesh_terms, start, end, journals = NULL,
-                       retmax = 5000, out_csv = NULL) {
-  # 1. Build the query
+# Assemble a PubMed query from its parts
+build_query <- function(mesh_terms, start, end, journals = NULL) {
   pop_clause <- paste0("(", paste(sprintf('"%s"[MeSH Terms]', mesh_terms),
                                   collapse = " OR "), ")")
   journal_clause <- if (is.null(journals)) "" else
     paste0(" AND (", paste(sprintf('"%s"[TA]', journals), collapse = " OR "), ")")
-  query <- paste0(
+  paste0(
     pop_clause, journal_clause,
     ' AND "randomized controlled trial"[Publication Type]',
     ' AND "humans"[MeSH Terms]',
     sprintf(" AND (%s:%s[PDAT])", start, end),
     ' NOT ("case reports"[Publication Type] OR "letter"[Publication Type])'
   )
+}
 
-  # 2. Retrieve the PMIDs
-  n_total <- rentrez::entrez_search(db = "pubmed", term = query, retmax = 0)$count
+# Write a one-line record of what was searched, when, and how much was found
+write_search_log <- function(query, count, n_fetched, log_csv) {
+  log <- data.frame(database  = "MEDLINE (PubMed, via rentrez)",
+                    date      = as.character(Sys.Date()),
+                    query     = query,
+                    count     = count,       # what PubMed reported
+                    n_fetched = n_fetched)   # what we actually downloaded
+  write.csv(log, log_csv, row.names = FALSE)
+  invisible(log)
+}
+
+fetch_rcts <- function(mesh_terms, start, end, journals = NULL,
+                       retmax = 5000, out_csv = NULL) {
+  # 1. Build the query
+  query <- build_query(mesh_terms, start, end, journals)
+
+  # 2. Count the records, then retrieve the PMIDs
+  res <- rentrez::entrez_search(db = "pubmed", term = query, retmax = 0)
   ids <- rentrez::entrez_search(db = "pubmed", term = query,
-                                retmax = min(n_total, retmax),
+                                retmax = min(res$count, retmax),
                                 sort = "pub date")$ids
 
   # 3. Fetch and parse in batches of 200
@@ -178,10 +196,12 @@ fetch_rcts <- function(mesh_terms, start, end, journals = NULL,
   })
   df <- do.call(rbind, results)
 
-  # 4. Save a dated copy
+  # 4. Save the records and the search log (data/x.csv -> data/x_log.csv)
   if (!is.null(out_csv)) {
     dir.create(dirname(out_csv), recursive = TRUE, showWarnings = FALSE)
     write.csv(df, out_csv, row.names = FALSE)
+    write_search_log(query, res$count, nrow(df),
+                     sub("\\.csv$", "_log.csv", out_csv))
   }
   df
 }
@@ -189,7 +209,9 @@ fetch_rcts <- function(mesh_terms, start, end, journals = NULL,
 
 ## -----------------------------------------------------------------------------
 #| label: run-search
-if (!file.exists("data/cv_rcts_demo.csv")) {
+# Rerun the search only if either saved file is missing
+if (!file.exists("data/cv_rcts_demo.csv") ||
+    !file.exists("data/cv_rcts_demo_log.csv")) {
   cv_rcts <- fetch_rcts(
     mesh_terms = c("heart failure", "atrial fibrillation",
                    "coronary artery disease", "hypertension", "stroke"),
@@ -201,6 +223,14 @@ if (!file.exists("data/cv_rcts_demo.csv")) {
 }
 cv_rcts <- read.csv("data/cv_rcts_demo.csv", stringsAsFactors = FALSE)
 nrow(cv_rcts)
+
+
+## -----------------------------------------------------------------------------
+#| label: search-log
+search_log <- read.csv("data/cv_rcts_demo_log.csv", stringsAsFactors = FALSE)
+search_log |>
+  select(database, date, count, n_fetched) |>
+  kable(col.names = c("Database", "Date searched", "Records reported", "Records downloaded"))
 
 
 ## -----------------------------------------------------------------------------
@@ -245,31 +275,129 @@ epmc_hf |>
 
 
 ## -----------------------------------------------------------------------------
+#| label: count-medline
+medline_n <- nrow(cv_rcts)        # records downloaded = records entering screening
+if (medline_n < search_log$count) {
+  warning("Fewer records downloaded than PubMed reported: check retmax")
+}
+medline_n
+
+
+## -----------------------------------------------------------------------------
+#| label: count-exports
+#| eval: false
+# library(synthesisr)
+# 
+# # All export files for each database (several files if the export was split)
+# central_files <- list.files("data/raw", pattern = "^central_.*\\.ris$", full.names = TRUE)
+# embase_files  <- list.files("data/raw", pattern = "^embase_.*\\.ris$",  full.names = TRUE)
+# 
+# # Read them into data frames, one row per record
+# central_refs <- read_refs(central_files)
+# embase_refs  <- read_refs(embase_files)
+# central_n <- nrow(central_refs)
+# embase_n  <- nrow(embase_refs)
+# 
+# # The same count without any package: one "TY  - " line per record
+# count_ris <- function(files) {
+#   sum(vapply(files, function(f) sum(grepl("^TY  - ", readLines(f, warn = FALSE))),
+#              numeric(1)))
+# }
+# count_ris(central_files)
+
+
+## -----------------------------------------------------------------------------
 #| label: counts
-# Stand-ins for objects your own pipeline would create
-central_search <- list(count = 841)       # e.g. from a CENTRAL export
-medline_search <- list(count = 1923)      # e.g. rentrez::entrez_search()
-embase_search  <- list(count = 2417)
-registers_n    <- 142
-greylit_n      <- 37
-deduped_df     <- data.frame(id = 1:3961)  # after deduplication
-passed_ta_df   <- data.frame(id = 1:420)   # passed title/abstract screening
-included_df    <- data.frame(id = 1:42,
-                             in_meta_analysis = c(rep(TRUE, 38), rep(FALSE, 4)))
+# Placeholders for sources searched by hand (in a real review, from the
+# export files, as in the count-exports chunk above)
+central_n   <- 841
+embase_n    <- 2417
+registers_n <- 142
+greylit_n   <- 37
+
+# Placeholders for the screening results
+n_duplicates <- 1004                        # removed by deduplication
+passed_ta_df <- data.frame(id = 1:420)      # passed title/abstract screening
+included_df  <- data.frame(id = 1:42,       # included after full-text review
+                           in_meta_analysis = c(rep(TRUE, 38), rep(FALSE, 4)))
+ft_reasons   <- c("Wrong population"   = 189,   # reasons for full-text exclusion
+                  "Wrong intervention" = 97,
+                  "Wrong outcome"      = 62,
+                  "Duplicate study"    = 30)
 
 # One object holding every number in the flow diagram
-counts <- list(
-  central      = central_search$count,
-  medline      = medline_search$count,
-  embase       = embase_search$count,
-  other        = registers_n + greylit_n,
-  no_dupes     = nrow(deduped_df),
-  ta_excluded  = nrow(deduped_df) - nrow(passed_ta_df),
-  full_text    = nrow(passed_ta_df),
-  ft_excluded  = nrow(passed_ta_df) - nrow(included_df),
-  qualitative  = nrow(included_df),
-  quantitative = sum(included_df$in_meta_analysis))
+counts <- list(central = central_n, medline = medline_n, embase = embase_n,
+               registers = registers_n, greylit = greylit_n)
+counts$identified  <- central_n + medline_n + embase_n + registers_n + greylit_n
+counts$duplicates  <- n_duplicates
+counts$screened    <- counts$identified - n_duplicates
+counts$full_text   <- nrow(passed_ta_df)
+counts$ta_excluded <- counts$screened - counts$full_text
+counts$included    <- nrow(included_df)
+counts$ft_excluded <- counts$full_text - counts$included
+counts$meta        <- sum(included_df$in_meta_analysis)
+
+# Internal consistency check: exclusion reasons must add up
+stopifnot(sum(ft_reasons) == counts$ft_excluded)
 str(counts)
+
+
+## -----------------------------------------------------------------------------
+#| label: prisma-mermaid-auto
+#| output: asis
+library(glue)
+
+# Exclusion reasons, one per line inside the box
+reasons <- paste(glue("{names(ft_reasons)}: {ft_reasons}"), collapse = "<br/>")
+
+mermaid_code <- glue('
+flowchart TD
+  A["Records from databases<br/>CENTRAL = {counts$central}<br/>MEDLINE = {counts$medline}<br/>Embase = {counts$embase}"] --> B
+  A2["Other sources<br/>Registers = {counts$registers}<br/>Grey literature = {counts$greylit}"] --> B
+  B["Records identified: n = {counts$identified}<br/>Duplicates removed: n = {counts$duplicates}"] --> C
+  C["Titles and abstracts screened<br/>n = {counts$screened}"] --> D
+  C --> E["Excluded<br/>n = {counts$ta_excluded}"]
+  D["Full texts assessed<br/>n = {counts$full_text}"] --> F
+  D --> G["Excluded, with reasons<br/>{reasons}<br/>n = {counts$ft_excluded}"]
+  F["Studies included in the review<br/>n = {counts$included}"] --> H
+  H["Studies included in the meta-analysis<br/>n = {counts$meta}"]
+')
+
+cat("```{mermaid}", mermaid_code, "```", sep = "\n")
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-prisma2020-auto
+#| fig-cap: "The official PRISMA 2020 flow diagram, drawn from the `counts` object."
+#| out-width: "100%"
+#| out-height: "850px"
+library(PRISMA2020)
+
+set_n <- function(df, field, n) { df$n[df$data == field] <- n; df }
+csv_file <- system.file("extdata", "PRISMA.csv", package = "PRISMA2020")
+
+flow_input <- read.csv(csv_file) |>
+  set_n("database_results",  counts$central + counts$medline + counts$embase) |>
+  set_n("register_results",  counts$registers) |>
+  set_n("duplicates",        counts$duplicates) |>
+  set_n("records_screened",  counts$screened) |>
+  set_n("records_excluded",  counts$ta_excluded) |>
+  set_n("dbr_sought_reports",       counts$full_text) |>
+  set_n("dbr_notretrieved_reports", 0) |>
+  set_n("dbr_assessed",      counts$full_text) |>
+  set_n("dbr_excluded",      counts$ft_excluded) |>
+  set_n("new_studies",       counts$included) |>
+  set_n("new_reports",       counts$included) |>
+  set_n("total_studies",     counts$included) |>
+  set_n("total_reports",     counts$included) |>
+  set_n("total_studies_ma",  counts$meta) |>
+  set_n("total_reports_ma",  counts$meta)
+
+# Grey literature is folded into the screened total here; PRISMA 2020 can
+# show it in its own "other methods" arm with other = TRUE
+PRISMA_flowdiagram(PRISMA_data(flow_input),
+                   interactive = TRUE, previous = FALSE,
+                   other = FALSE, meta_analysis = TRUE)
 
 
 ## -----------------------------------------------------------------------------

@@ -65,6 +65,35 @@ glp1$first_page |>
 
 
 ## -----------------------------------------------------------------------------
+#| label: tbl-glp1-ambiguous
+#| tbl-cap: "Records from the GLP-1 RA search that test the eligibility criteria. The last column shows whether the saved query retrieves the trial's main report."
+landmark <- tibble::tribble(
+  ~Trial,                               ~PMID,      ~Drug,              ~Population,                              ~Issue,
+  "LEADER [@marso2016leader]",          "27295427", "Liraglutide",      "Type 2 diabetes, high CV risk",          "Dedicated outcome trial: clearly eligible",
+  "SUSTAIN-6 [@marso2016sustain6]",     "27633186", "Semaglutide",      "Type 2 diabetes",                        "Clearly eligible",
+  "EXSCEL [@holman2017exscel]",         "28910237", "Exenatide",        "Type 2 diabetes",                        "Clearly eligible",
+  "REWIND [@gerstein2019rewind]",       "31189511", "Dulaglutide",      "Type 2 diabetes, broader CV risk",       "Lower-risk population: does it change the estimand?",
+  "PIONEER 6 [@husain2019pioneer6]",    "31185157", "Oral semaglutide", "Type 2 diabetes",                        "Designed to show cardiovascular *safety* (non-inferiority), not benefit",
+  "SELECT [@lincoff2023select]",        "37952131", "Semaglutide",      "Overweight or obesity, **no diabetes**", "Does a population without diabetes fit the question?")
+
+# Which of the landmark trials does the saved query retrieve? (one request, saved)
+check_file <- "data/glp1_landmark_check.rds"
+if (!file.exists(check_file)) {
+  check_query <- paste0("(", glp1$query, ") AND (",
+                        paste0(landmark$PMID, "[pmid]", collapse = " OR "), ")")
+  found <- rentrez::entrez_search(db = "pubmed", term = check_query, retmax = 20)
+  saveRDS(list(date = Sys.Date(), ids = found$ids), check_file)
+}
+check <- readRDS(check_file)
+
+landmark |>
+  mutate(PMID = sprintf("[%s](https://pubmed.ncbi.nlm.nih.gov/%s/)", PMID, PMID),
+         Retrieved = ifelse(landmark$PMID %in% check$ids, "Yes", "**No**")) |>
+  kable(col.names = c("Trial", "PMID", "Drug", "Population",
+                      "Why it is hard to classify", "Retrieved?"))
+
+
+## -----------------------------------------------------------------------------
 #| label: itb-function
 # One simulated cohort, analysed three ways. The drug has NO effect on survival.
 simulate_itb <- function(n = 5000,           # patients per cohort
@@ -105,6 +134,7 @@ simulate_itb <- function(n = 5000,           # patients per cohort
 
 ## -----------------------------------------------------------------------------
 #| label: itb-run
+library(survival)
 set.seed(2026)
 scenarios <- c(6, 18, 36)
 itb <- do.call(rbind, lapply(scenarios, function(m) {
@@ -116,7 +146,7 @@ itb_summary <- itb |>
   group_by(delay) |>
   summarise(across(c(paper, landmark, aligned), median))
 kable(itb_summary, digits = 2,
-      col.names = c("Median delay to 1st Rx (months)",
+      col.names = c("Median delay from diagnosis to 1st Rx (months)",
                     "As in the paper", "Landmark", "Time zero aligned"))
 
 
@@ -142,6 +172,34 @@ itb |>
 
 
 ## -----------------------------------------------------------------------------
+#| label: itb-followup
+# Share of exposed person-time that is immortal (index date to 2nd prescription)
+immortal_share <- function(max_fu, median_start = 6, median_surv = 240, n = 1e5) {
+  t_death <- rexp(n, log(2) / median_surv)
+  t_rx2   <- rexp(n, log(2) / median_start) + runif(n, 1, 3)
+  time    <- pmin(t_death, max_fu)
+  exposed <- t_rx2 < time
+  sum(t_rx2[exposed]) / sum(time[exposed])
+}
+
+set.seed(2027)
+fu_scenarios <- c(24, 48, 96)           # months of follow-up
+itb_fu <- do.call(rbind, lapply(fu_scenarios, function(fu) {
+  r <- t(replicate(200, simulate_itb(median_start = 6, median_surv = 240,
+                                     max_fu = fu)))
+  data.frame(max_fu = fu, immortal = immortal_share(fu), r)
+}))
+
+itb_fu_summary <- itb_fu |>
+  group_by(max_fu) |>
+  summarise(immortal = 100 * first(immortal),
+            across(c(paper, aligned), median))
+kable(itb_fu_summary, digits = c(0, 0, 2, 2),
+      col.names = c("Follow-up (months)", "Immortal share of exposed person-time (%)",
+                    "HR as in the paper", "HR time zero aligned"))
+
+
+## -----------------------------------------------------------------------------
 #| label: inception-bayes
 set.seed(123)
 n_draws <- 200000
@@ -161,7 +219,7 @@ round(inception, 2)
 
 ## -----------------------------------------------------------------------------
 #| label: fig-inception
-#| fig-cap: "Posterior distribution of the odds ratio for a favourable outcome with extracorporeal versus conventional CPR in the INCEPTION trial (flat priors). The vertical lines bound a range of practical equivalence (0.9 to 1.1); the shaded areas show the probability of meaningful harm (left) and meaningful benefit (right)."
+#| fig-cap: "Posterior distribution of the odds ratio for a favourable outcome with extracorporeal versus conventional CPR in the INCEPTION trial (flat priors). The vertical lines bound a range of practical equivalence (0.9 to 1.1); the shaded areas show the probability of meaningful harm (pink) and meaningful benefit (teal)."
 #| fig-width: 7
 #| fig-height: 4
 dens <- density(or_post, from = 0, to = 6, n = 2048)
@@ -172,7 +230,8 @@ ggplot(dd, aes(x, y)) +
   geom_line(colour = "grey20") +
   geom_vline(xintercept = c(0.9, 1.1)) +
   coord_cartesian(xlim = c(0, 5)) +
-  labs(x = "Odds ratio (extracorporeal vs conventional CPR)", y = "Density")
+  labs(x = "Odds ratio of a successful outcome (extracorporeal vs conventional CPR)",
+       y = "Density")
 
 
 ## -----------------------------------------------------------------------------
@@ -311,6 +370,16 @@ escalc(measure = "SMD",
        m1i = m1i, sd1i = sd1i, n1i = n1i,
        m2i = m2i, sd2i = sd2i, n2i = n2i,
        data = cont_dat)
+
+
+## -----------------------------------------------------------------------------
+#| label: hedges-g
+with(cont_dat, {
+  s_p <- sqrt(((n1i - 1) * sd1i^2 + (n2i - 1) * sd2i^2) / (n1i + n2i - 2))
+  d   <- (m1i - m2i) / s_p
+  J   <- 1 - 3 / (4 * (n1i + n2i) - 9)
+  round(c(pooled_sd = s_p, d = d, J = J, hedges_g = J * d), 3)
+})
 
 
 ## -----------------------------------------------------------------------------

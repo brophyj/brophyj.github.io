@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="James M. Brophy MD PhD">
-<meta name="dcterms.date" content="2026-11-18">
+<meta name="dcterms.date" content="2026-12-04">
 
 <title>Knowledge Synthesis in Health Research</title>
 <style>
@@ -386,13 +386,14 @@ div.csl-indent {
   <li><a href="#preface" id="toc-preface" class="nav-link active" data-scroll-target="#preface">Preface</a>
   <ul class="collapse">
   <li><a href="#who-this-book-is-for" id="toc-who-this-book-is-for" class="nav-link" data-scroll-target="#who-this-book-is-for">Who this book is for</a></li>
-  <li><a href="#how-the-book-is-organised" id="toc-how-the-book-is-organised" class="nav-link" data-scroll-target="#how-the-book-is-organised">How the book is organised</a></li>
-  <li><a href="#how-to-use-the-code" id="toc-how-to-use-the-code" class="nav-link" data-scroll-target="#how-to-use-the-code">How to use the code</a>
+  <li><a href="#how-the-book-is-organised" id="toc-how-the-book-is-organised" class="nav-link" data-scroll-target="#how-the-book-is-organised">How the book is organised</a>
   <ul class="collapse">
   <li><a href="#conventions" id="toc-conventions" class="nav-link" data-scroll-target="#conventions">Conventions</a></li>
   </ul></li>
+  <li><a href="#how-to-use-the-code" id="toc-how-to-use-the-code" class="nav-link" data-scroll-target="#how-to-use-the-code">How to use the code</a></li>
   <li><a href="#software" id="toc-software" class="nav-link" data-scroll-target="#software">Software</a></li>
   <li><a href="#acknowledgements" id="toc-acknowledgements" class="nav-link" data-scroll-target="#acknowledgements">Acknowledgements</a></li>
+  <li><a href="#how-to-cite-this-book" id="toc-how-to-cite-this-book" class="nav-link" data-scroll-target="#how-to-cite-this-book">How to cite this book</a></li>
   <li><a href="#licence" id="toc-licence" class="nav-link" data-scroll-target="#licence">Licence</a></li>
   </ul></li>
   </ul>
@@ -421,7 +422,7 @@ div.csl-indent {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 18, 2026</p>
+      <p class="date">December 4, 2026</p>
     </div>
   </div>
   
@@ -489,12 +490,6 @@ div.csl-indent {
 </tr>
 </tbody>
 </table>
-</section>
-<section id="how-to-use-the-code" class="level2 unnumbered">
-<h2 class="unnumbered anchored" data-anchor-id="how-to-use-the-code">How to use the code</h2>
-<p>Code is not an appendix to this book; it is how the ideas are made concrete. Every analysis is shown in full, at the point in the text where it is discussed, so that you can read the argument and the code together. Each code block is preceded by a sentence or two saying what it does and followed by an interpretation of the output, so readers who prefer not to read the code can still follow the argument.</p>
-<p>If you prefer to read only the text, choose <strong>Hide All Code</strong> from the <strong>&lt;/&gt; Code</strong> menu at the top right of any chapter; each code block can also be collapsed or expanded individually by clicking its <strong>Code</strong> label. The interpretation that follows each block is written to stand on its own.</p>
-<p>You do not need to copy code from the page. For every chapter, all of its R code is also available as a single script, <code>code/&lt;chapter&gt;.R</code>, which runs from top to bottom in RStudio. Examples that query online databases also come with a saved copy of the results in <code>data/</code>, so every chapter can be rebuilt without an internet connection and gives the same numbers each time.</p>
 <section id="conventions" class="level3 unnumbered">
 <h3 class="unnumbered anchored" data-anchor-id="conventions">Conventions</h3>
 <p>Four kinds of boxes appear throughout:</p>
@@ -552,6 +547,26 @@ Pitfalls
 </div>
 </section>
 </section>
+<section id="how-to-use-the-code" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="how-to-use-the-code">How to use the code</h2>
+<p>Code is not an appendix to this book; it is how the ideas are made concrete. Every analysis is shown in full, at the point in the text where it is discussed, so that you can read the argument and the code together. Each code block is preceded by a sentence or two saying what it does and followed by an interpretation of the output, so readers who prefer not to read the code can still follow the argument.</p>
+<p>If you prefer to read only the text, choose <strong>Hide All Code</strong> from the <strong>&lt;/&gt; Code</strong> menu at the top right of any chapter; each code block can also be collapsed or expanded individually by clicking its <strong>Code</strong> label. The interpretation that follows each block is written to stand on its own.</p>
+<p>You do not need to copy code from the page. For every chapter, all of its R code is also available as a single script, <code>code/&lt;chapter&gt;.R</code>, which runs from top to bottom in RStudio. Examples that query online databases also come with a saved copy of the results in <code>data/</code>, so every chapter can be rebuilt without an internet connection and gives the same numbers each time.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Notes on coding
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Going back to my days as an engineer using Fortran and Cobalt, I have always enjoyed and appreciated the power of coding. During my PhD, my Bayesian analyzes were coded using Bugs, the precursor to Winbugs. More recently for this course and others, I have written my code within the R ecosystem. However, for the adaption of these lectures into this e-book, all my earlier, sometimes very “buggy”, code has been rewritten and optimized using AI (Claude Opus 5.5).<br>
+This AI code has been personally verified on a line-by-line basis, although I now realize, after the fact, that with the proper prompts, skills, and checks that this is now largely, if not completely, unnecessary. The plain fact is that the coding skills of the current AI agents have now totally surpassed my own coding skills. This in no way diminishes the need to code, for example to test hypotheses via simulations, or to understand code to enhance our overall comprehension of sometimes difficult concepts. More details about the use of AI and the role of humans in the loop are presented in chapter 24.</p>
+</div>
+</div>
+</section>
 <section id="software" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="software">Software</h2>
 <p>All analyses use <a href="https://www.r-project.org">R</a> and, for writing, <a href="https://quarto.org">Quarto</a>; <a href="https://posit.co/download/rstudio-desktop/">RStudio</a> is a convenient way to use both. Each chapter lists the packages it needs at its start. The main ones are:</p>
@@ -607,6 +622,19 @@ Pitfalls
 <section id="acknowledgements" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
 <p>I have had the opportunity to learn from many esteemed colleagues as well as students and at the risk of offending anyone by leaving them out, I will simply say a <strong>big thank you to all</strong>. Importantly this work would not have been possible without the supportive and harmonious environment I share with Lynda.</p>
+</section>
+<section id="how-to-cite-this-book" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="how-to-cite-this-book">How to cite this book</h2>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>Brophy JM. <em>Knowledge Synthesis in Health Research: Systematic reviews and meta-analysis with R and Bayesian reasoning</em>. Version 2026.1. Montreal: McGill University; 2026. doi:<a href="https://doi.org/10.5281/zenodo.24847996">10.5281/zenodo.24847996</a>. Available from <a href="https://brophyj.com/knowledge-synthesis/" class="uri">https://brophyj.com/knowledge-synthesis/</a>. Source code: <a href="https://github.com/brophyj/knowledge-synthesis" class="uri">https://github.com/brophyj/knowledge-synthesis</a>.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="licence" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="licence">Licence</h2>

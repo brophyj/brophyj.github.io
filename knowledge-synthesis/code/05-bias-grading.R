@@ -67,7 +67,7 @@ stages <- tibble::tibble(
   stage = c("Design", "Conduct", "Analysis", "Reporting"),
   what  = c("sequence generation\nallocation concealment",
             "blinding, co-interventions\nlosses to follow-up",
-            "not as randomised\nchoice among analyses",
+            "not as randomised, p-hacking\nstopping early",
             "selective outcomes\nnon-publication"),
   tool  = c("RoB 2 domain 1", "RoB 2 domains 2-4",
             "RoB 2 domains 2 and 5", "RoB 2 domain 5; ROB-ME;\nregisters, funnel plots"))
@@ -137,46 +137,72 @@ ggplot(sponsor, aes(est, label)) +
 
 ## -----------------------------------------------------------------------------
 #| label: fig-early-stop
-#| fig-cap: "Simulated trials with a true relative risk of 0.80, analysed after every 50 events and stopped for benefit if Z < -2.96 (two-sided P < 0.003), with a maximum of 1000 events. Each box shows the ratio of the estimated to the true relative risk. The shaded band is the pooled ratio (95% CI) reported by @bassler2010 for truncated trials."
+#| fig-cap: "Estimated relative risk in 5000 simulated trials with a true RR of 0.80 (dashed line), grouped by when they stopped. The dotted line is the average RR of the trials that ran to 1000 events, the comparator used by @bassler2010. The shaded band is where Bassler's ratio of relative risks (0.71, 95% CI 0.65 to 0.77) would place truncated trials relative to that comparator."
 #| fig-width: 8
-#| fig-height: 4
-#| fig-alt: "Box plots of the ratio of estimated to true relative risk by number of events when the trial stopped: trials stopped with few events overestimate the benefit most; trials run to completion are close to unbiased."
-# Normal approximation on the log RR scale: with D events, var(log RR) is about 4 / D
-one_sequential_trial <- function(true_rr = 0.8, looks = seq(50, 1000, by = 50),
-                                 z_stop = -2.96) {
-  info  <- looks / 4                                   # statistical information
-  inc   <- rnorm(length(looks), log(true_rr) * diff(c(0, info)), sqrt(diff(c(0, info))))
-  score <- cumsum(inc)
-  z     <- score / sqrt(info)
-  k     <- which(z < z_stop)[1]                       # first look crossing the boundary
+#| fig-height: 4.2
+#| fig-alt: "Box plots of estimated relative risk by stopping group. Trials stopped with fewer than 200 events have estimated RRs around 0.5, well below the true 0.80 and at or below the shaded Bassler band; later-stopped trials are closer to 0.80; trials run to completion are slightly above 0.80, at about 0.87."
+# One trial, analysed sequentially. We simulate the cumulative "score" (sum of
+# log RR x information) as a random walk: with D events, information = D / 4,
+# and each new block of information adds Normal(log(true_rr) * dI, dI).
+one_sequential_trial <- function(true_rr = 0.80,                  # the truth
+                                 looks   = seq(50, 1000, by = 50), # events at each look
+                                 z_stop  = -2.96) {                # stopping boundary
+  info  <- looks / 4                                   # information at each look
+  d_inf <- diff(c(0, info))                            # information added between looks
+  score <- cumsum(rnorm(length(looks), log(true_rr) * d_inf, sqrt(d_inf)))
+  z     <- score / sqrt(info)                          # Z statistic at each look
+  k     <- which(z < z_stop)[1]                        # first look crossing the boundary
   stopped <- !is.na(k)
-  if (!stopped) k <- length(looks)
-  c(events = looks[k], stopped = stopped, rr_hat = exp(score[k] / info[k]))
+  if (!stopped) k <- length(looks)                     # never crossed: run to the end
+  c(events  = looks[k],                                # events when the trial ended
+    stopped = stopped,                                 # 1 = stopped early for benefit
+    rr_hat  = exp(score[k] / info[k]))                 # estimated RR at that point
 }
+
 set.seed(2010)
-seq_trials <- as.data.frame(t(replicate(5000, one_sequential_trial()))) |>
-  mutate(ratio = rr_hat / 0.8,
-         group = case_when(!stopped ~ "Ran to 1000 events",
+true_rr <- 0.80
+seq_trials <- as.data.frame(t(replicate(5000, one_sequential_trial(true_rr)))) |>
+  mutate(group = case_when(!stopped ~ "Ran to 1000 events",
                            events < 200 ~ "Stopped, < 200 events",
                            events < 500 ~ "Stopped, 200-499 events",
                            TRUE ~ "Stopped, 500+ events"),
          group = factor(group, c("Stopped, < 200 events", "Stopped, 200-499 events",
                                  "Stopped, 500+ events", "Ran to 1000 events")))
 
-ggplot(seq_trials, aes(group, ratio)) +
-  annotate("rect", xmin = -Inf, xmax = Inf, ymin = 0.65, ymax = 0.77,
+# Bassler's comparator: the (geometric) mean RR of trials that ran to completion
+rr_completed <- with(seq_trials, exp(mean(log(rr_hat[!stopped]))))
+
+ggplot(seq_trials, aes(group, rr_hat)) +
+  annotate("rect", xmin = -Inf, xmax = Inf,                    # Bassler band
+           ymin = 0.65 * rr_completed, ymax = 0.77 * rr_completed,
            fill = "#C8102E", alpha = 0.15) +
-  geom_hline(yintercept = 1, linetype = "dashed") +
+  geom_hline(yintercept = true_rr, linetype = "dashed") +
+  geom_hline(yintercept = rr_completed, linetype = "dotted") +
   geom_boxplot(outlier.alpha = 0.2, fill = "#B9C6DE") +
-  scale_y_log10() +
-  labs(x = NULL, y = "Estimated / true relative risk (log scale)")
+  annotate("text", x = 0.5, y = true_rr, label = "true RR 0.80",
+           vjust = 1.4, hjust = 0, size = 3.2) +
+  annotate("text", x = 0.5, y = rr_completed,
+           label = sprintf("completed trials %.2f", rr_completed),
+           vjust = -0.6, hjust = 0, size = 3.2) +
+  annotate("text", x = 3.5, y = 0.71 * rr_completed,
+           label = "Bassler 2010: truncated / completed\n= 0.71 (0.65 to 0.77)",
+           size = 3, colour = "#C8102E", lineheight = 0.9) +
+  scale_y_log10(breaks = c(0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.2)) +
+  labs(x = NULL, y = "Estimated relative risk (log scale)")
 
 
 ## -----------------------------------------------------------------------------
-#| label: early-stop-summary
-early_gm <- seq_trials |> group_by(group) |>
-  summarise(n = n(), geo_mean_ratio = exp(mean(log(ratio))))
-early_gm |> kable(digits = 2, col.names = c("", "Trials", "Geometric mean ratio"))
+#| label: tbl-early-stop
+#| tbl-cap: "Simulated trials grouped by when they stopped: average estimated RR, compared with the truth and with trials that ran to completion (geometric means)."
+early_gm <- seq_trials |>
+  group_by(group) |>
+  summarise(n       = n(),
+            rr      = exp(mean(log(rr_hat))),          # average estimated RR
+            vs_true = rr / true_rr,                    # ratio to the true RR (0.80)
+            vs_comp = rr / rr_completed)               # Bassler-style ratio of RRs
+early_gm |>
+  kable(digits = 2, col.names = c("", "Trials", "Average estimated RR",
+                                  "Ratio to true RR", "Ratio to completed trials"))
 
 
 ## -----------------------------------------------------------------------------
@@ -221,20 +247,24 @@ kable(stride_tab)
 
 ## -----------------------------------------------------------------------------
 #| label: rtm-sim
-one_trial <- function(n = 396, effect = 10) {
+# Simulate one trial and return the three effect estimates and the baseline imbalance
+one_trial <- function(n = 396,        # participants per arm
+                      effect = 10) {  # TRUE treatment effect on walking distance (m)
   true_bl  <- rnorm(2 * n, mean = 185, sd = 40)       # true walking capacity
-  obs_bl   <- true_bl + rnorm(2 * n, sd = 30)         # baseline measured with error
-  treat    <- rep(0:1, each = n)
-  followup <- true_bl + effect * treat + rnorm(2 * n, sd = 30)
-  change   <- followup - obs_bl
-  c(followup  = unname(diff(tapply(followup, treat, mean))),
-    change    = unname(diff(tapply(change, treat, mean))),
-    ancova    = unname(coef(lm(followup ~ treat + obs_bl))["treat"]),
-    imbalance = unname(diff(tapply(obs_bl, treat, mean))))   # treated - control baseline
+  obs_bl   <- true_bl + rnorm(2 * n, sd = 30)         # baseline = truth + measurement error
+  treat    <- rep(0:1, each = n)                      # 0 = control, 1 = treated
+  followup <- true_bl + effect * treat +              # follow-up = truth + effect (treated only)
+              rnorm(2 * n, sd = 30)                   #             + new measurement error
+  change   <- followup - obs_bl                       # change from baseline
+  c(followup  = unname(diff(tapply(followup, treat, mean))),   # treated - control, follow-up
+    change    = unname(diff(tapply(change, treat, mean))),     # treated - control, change
+    ancova    = unname(coef(lm(followup ~ treat + obs_bl))["treat"]),  # ANCOVA estimate
+    imbalance = unname(diff(tapply(obs_bl, treat, mean))))     # treated - control baseline
 }
 set.seed(2027)
-sims <- as.data.frame(t(replicate(2000, one_trial())))
+sims <- as.data.frame(t(replicate(2000, one_trial())))   # 2000 trials, one row each
 
+# Mean and SD of each estimator across the 2000 trials (truth = 10 m)
 sims |>
   summarise(across(c(followup, change, ancova), list(mean = mean, sd = sd))) |>
   round(1)
@@ -242,7 +272,7 @@ sims |>
 
 ## -----------------------------------------------------------------------------
 #| label: fig-rtm
-#| fig-cap: "Estimated treatment effect against the chance difference in observed baseline means (treated minus control), in 2000 simulated trials with a true effect of 10 m (dashed line). Follow-up-only estimates rise and change-score estimates fall as the treated arm's baseline rises; ANCOVA estimates do not depend on it."
+#| fig-cap: "Estimated treatment effect against the chance difference in observed baseline means (treated minus control), in 2000 simulated trials with a true effect of 10 m (dashed line). The red line is the least-squares fit in each panel. Follow-up-only estimates rise and change-score estimates fall as the treated arm's baseline rises; ANCOVA estimates do not depend on it."
 #| fig-width: 9
 #| fig-height: 3.8
 sims |>
@@ -251,14 +281,15 @@ sims |>
                            c("Follow-up only", "Change from baseline", "ANCOVA"))) |>
   ggplot(aes(imbalance, estimate)) +
   geom_point(alpha = 0.15, size = 0.8, colour = "#041E42") +
-  geom_smooth(method = "lm", se = FALSE, colour = "#C8102E") +
-  geom_hline(yintercept = 10, linetype = "dashed") +
+  geom_smooth(method = "lm", se = FALSE, colour = "#C8102E") +   # the slope discussed below
+  geom_hline(yintercept = 10, linetype = "dashed") +              # true effect
   facet_wrap(~ analysis) +
-  labs(x = "Chance baseline imbalance (m)", y = "Estimated effect (m)")
+  labs(x = "Chance baseline imbalance, treated - control (m)", y = "Estimated effect (m)")
 
 
 ## -----------------------------------------------------------------------------
 #| label: rtm-slope
+# Slope of each estimator on the baseline imbalance, across the 2000 simulated trials
 slopes <- sapply(c(followup = "followup", change = "change", ancova = "ancova"),
                  function(a) unname(coef(lm(sims[[a]] ~ sims$imbalance))[2]))
 reliability <- 40^2 / (40^2 + 30^2)   # var(true baseline) / var(observed baseline)

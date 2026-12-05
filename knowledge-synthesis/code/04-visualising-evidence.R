@@ -163,6 +163,19 @@ blom_max
 
 
 ## -----------------------------------------------------------------------------
+#| label: tbl-blom
+#| tbl-cap: "Expected order statistics of 400 standard normal values: naive plotting position, Blom's formula and simulation."
+k_show  <- c(1, 2, 10, 200, 391, 399, 400)
+sorted  <- replicate(5000, sort(rnorm(n))[k_show])   # 7 x 5000 matrix
+kable(data.frame(k = k_show,
+                 naive = qnorm(k_show / n),
+                 blom  = qnorm((k_show - 0.375) / (n + 0.25)),
+                 simulated = rowMeans(sorted)),
+      digits = 2,
+      col.names = c("Rank k", "Naive: Φ⁻¹(k/n)", "Blom", "Simulated mean"))
+
+
+## -----------------------------------------------------------------------------
 #| label: monte-carlo
 maxima <- replicate(5000, max(rnorm(n)))
 mc <- c(mean = mean(maxima), quantile(maxima, c(0.025, 0.975)))
@@ -244,50 +257,180 @@ pvals |>
 
 
 ## -----------------------------------------------------------------------------
+#| label: tbl-power
+#| tbl-cap: "380 null and 20 real effects (expected z = 3.5), 1000 simulations: average numbers of true and false positives at α = 0.05."
+power_sim <- replicate(1000, {
+  real <- rep(c(TRUE, FALSE), c(20, 380))
+  z    <- rnorm(400, mean = ifelse(real, 3.5, 0))
+  p    <- 2 * pnorm(abs(z), lower.tail = FALSE)
+  sapply(c(Uncorrected = "none", Bonferroni = "bonferroni", Holm = "holm",
+           `Benjamini-Hochberg` = "BH"), function(method) {
+    sig <- p.adjust(p, method) < 0.05
+    c(true_pos = sum(sig & real), false_pos = sum(sig & !real))
+  })
+})
+power_tab <- apply(power_sim, c(2, 1), mean)
+power_tab |>
+  kable(digits = 1, col.names = c("True positives (of 20)", "False positives (of 380)"))
+
+
+## -----------------------------------------------------------------------------
 #| label: funnel-sim
 set.seed(42)
 n_studies <- 30
 se_s  <- runif(n_studies, 0.05, 0.5)
 eff_s <- rnorm(n_studies, mean = -0.25, sd = se_s)
 published <- !(eff_s > 0 & se_s > 0.25)        # small studies showing harm vanish
-df_funnel <- tibble(yi = eff_s[published], sei = se_s[published])
+df_all <- tibble(yi = eff_s, sei = se_s,
+                 status = ifelse(published, "Published", "Unpublished (lost)"))
+df_funnel <- filter(df_all, status == "Published")
 
-res_f <- rma(yi, sei = sei, data = df_funnel, method = "REML")
-egger <- regtest(res_f, model = "lm")
-begg  <- ranktest(res_f)
+res_f   <- rma(yi, sei = sei, data = df_funnel, method = "REML")   # what a reviewer sees
+res_all <- rma(yi, sei = sei, data = df_all, method = "REML")      # what was actually done
+
+# Pseudo-95% confidence limits around the pooled estimate of the published studies
+se_grid <- seq(0, 0.52, length.out = 100)
+funnel_lines <- tibble(se = c(se_grid, rev(se_grid)),
+                       x  = c(coef(res_f) - 1.96 * se_grid,
+                              rev(coef(res_f) + 1.96 * se_grid)))
+ref_lines <- tibble(
+  x     = c(-0.25, coef(res_all), coef(res_f)),
+  which = factor(c("True effect", "Pooled, all 30 studies", "Pooled, published only"),
+                 levels = c("True effect", "Pooled, all 30 studies", "Pooled, published only")))
 
 
 ## -----------------------------------------------------------------------------
 #| label: fig-funnel
-#| fig-cap: "Funnel plot of the published studies. Small studies with unfavourable results are missing from the lower right."
-#| fig-width: 6
+#| fig-cap: "Funnel plot of the simulated studies. Filled circles: published. Open circles: the 'ghost' studies that were done but never published. Dotted funnel: pseudo-95% limits around the pooled estimate of the published studies. Vertical lines: the true effect and the two pooled estimates."
+#| fig-width: 7
+#| fig-height: 5
+ggplot(df_all, aes(yi, sei)) +
+  geom_path(data = funnel_lines, aes(x, se), linetype = "dotted", colour = "grey40") +
+  geom_vline(data = ref_lines, aes(xintercept = x, colour = which, linetype = which),
+             linewidth = 0.8) +
+  geom_point(aes(shape = status), size = 2.5, colour = "#041E42", stroke = 1) +
+  scale_shape_manual(values = c(Published = 16, `Unpublished (lost)` = 1), name = NULL) +
+  scale_colour_manual(values = c("grey20", "#2E7D32", "#C8102E"), name = NULL) +
+  scale_linetype_manual(values = c("dashed", "solid", "solid"), name = NULL) +
+  scale_y_reverse() +
+  labs(x = "log(risk ratio)", y = "Standard error") +
+  theme(legend.position = "right")
+
+
+## -----------------------------------------------------------------------------
+#| label: egger
+egger <- regtest(res_f, model = "lm")
+egger
+
+# The classical form: z statistic against precision
+egger_df  <- mutate(df_funnel, z = yi / sei, precision = 1 / sei)
+egger_fit <- lm(z ~ precision, data = egger_df)
+coef(summary(egger_fit))["(Intercept)", ]
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-egger
+#| fig-cap: "Egger's test drawn as a regression. Each point is a published study. Without small-study effects the fitted line would pass through the origin (dotted lines); its intercept is the measure of asymmetry."
+#| fig-width: 6.5
 #| fig-height: 4.5
-#| out-width: "70%"
-funnel(res_f, xlab = "log(risk ratio)", back = "grey95")
+#| out-width: "75%"
+ggplot(egger_df, aes(precision, z)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_vline(xintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_abline(intercept = coef(egger_fit)[1], slope = coef(egger_fit)[2],
+              colour = "#C8102E", linewidth = 0.9) +
+  geom_point(size = 2.5, colour = "#041E42") +
+  annotate("point", x = 0, y = coef(egger_fit)[1], colour = "#C8102E", size = 3.5, shape = 18) +
+  annotate("text", x = 0.5, y = coef(egger_fit)[1],
+           label = sprintf("intercept = %.2f, P = %.3f", coef(egger_fit)[1], egger$pval),
+           hjust = 0, vjust = -0.6, colour = "#C8102E") +
+  expand_limits(x = 0) +
+  labs(x = "Precision (1 / SE)", y = "Standardised effect (log RR / SE)")
+
+
+## -----------------------------------------------------------------------------
+#| label: begg
+begg <- ranktest(res_f)
+begg
+
+# The quantities being correlated
+fe <- rma(yi, sei = sei, data = df_funnel, method = "EE")
+begg_df <- mutate(df_funnel,
+                  vi = sei^2,
+                  deviate = (yi - coef(fe)) / sqrt(vi - fe$se^2))
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-begg
+#| fig-cap: "Begg's test: standardised deviation of each published study from the fixed-effect estimate, against its variance. The test asks whether the ranks of the two are correlated."
+#| fig-width: 6.5
+#| fig-height: 4.5
+#| out-width: "75%"
+ggplot(begg_df, aes(vi, deviate)) +
+  geom_hline(yintercept = 0, linetype = "dotted", colour = "grey50") +
+  geom_point(size = 2.5, colour = "#041E42") +
+  annotate("text", x = max(begg_df$vi), y = max(begg_df$deviate),
+           label = sprintf("Kendall's tau = %.2f, P = %.3f", begg$tau, begg$pval),
+           hjust = 1, colour = "#C8102E") +
+  labs(x = "Variance of the log risk ratio", y = "Standardised deviate")
 
 
 ## -----------------------------------------------------------------------------
 #| label: fig-funnel-contour
-#| fig-cap: "Contour-enhanced funnel plot. Studies in the white region are not statistically significant (P > 0.10)."
-#| fig-width: 6
-#| fig-height: 4.5
-#| out-width: "70%"
-funnel(res_f, level = c(90, 95, 99), shade = c("white", "grey75", "grey55"),
-       refline = 0, legend = TRUE, xlab = "log(risk ratio)")
+#| fig-cap: "Contour-enhanced funnel plot, centred on no effect. White: not statistically significant (P > 0.10); shading: 0.10 > P > 0.05, 0.05 > P > 0.01 and P < 0.01. Open circles: the unpublished studies."
+#| fig-width: 7
+#| fig-height: 5
+z_cut <- qnorm(c(0.95, 0.975, 0.995))            # two-sided P = 0.10, 0.05, 0.01
+band <- function(z1, z2, side, label) {
+  tibble(se = c(se_grid, rev(se_grid)),
+         x  = side * c(z1 * se_grid, rev(z2 * se_grid)), region = label)
+}
+regions <- bind_rows(
+  lapply(c(-1, 1), function(s) bind_rows(
+    band(z_cut[1], z_cut[2], s, "0.10 > P > 0.05"),
+    band(z_cut[2], z_cut[3], s, "0.05 > P > 0.01"),
+    band(z_cut[3], 10,       s, "P < 0.01")) |>
+      mutate(group = paste(region, s)))) |>
+  mutate(region = factor(region, c("0.10 > P > 0.05", "0.05 > P > 0.01", "P < 0.01")))
+
+ggplot(df_all, aes(yi, sei)) +
+  geom_polygon(data = regions, aes(x, se, fill = region, group = group)) +
+  geom_vline(xintercept = 0, colour = "grey30") +
+  geom_point(aes(shape = status), size = 2.5, colour = "#041E42", stroke = 1) +
+  scale_fill_manual(values = c("grey85", "grey70", "grey55"), name = NULL) +
+  scale_shape_manual(values = c(Published = 16, `Unpublished (lost)` = 1), name = NULL) +
+  scale_y_reverse() +
+  coord_cartesian(xlim = c(-1.3, 1.3)) +
+  labs(x = "log(risk ratio)", y = "Standard error")
+
+
+## -----------------------------------------------------------------------------
+#| label: lost-sig
+lost_p <- with(filter(df_all, status != "Published"), 2 * pnorm(-abs(yi / sei)))
 
 
 ## -----------------------------------------------------------------------------
 #| label: trimfill
 tf <- trimfill(res_f)
+tf_df <- tibble(yi = as.numeric(tf$yi), sei = sqrt(tf$vi),
+                status = ifelse(tf$fill, "Imputed by trim and fill", "Published")) |>
+  bind_rows(filter(df_all, status != "Published"))
 
 
 ## -----------------------------------------------------------------------------
 #| label: fig-trimfill
-#| fig-cap: "Trim and fill. Open circles are imputed studies, not data."
-#| fig-width: 6
-#| fig-height: 4.5
-#| out-width: "70%"
-funnel(tf, xlab = "log(risk ratio)", back = "grey95")
+#| fig-cap: "Trim and fill. Open triangles are the studies imputed by the method; open circles are the studies that were really lost. Imputed studies are assumptions, not data."
+#| fig-width: 7
+#| fig-height: 5
+ggplot(tf_df, aes(yi, sei, shape = status)) +
+  geom_vline(xintercept = c(-0.25, coef(tf)), linetype = c("dashed", "solid"),
+             colour = c("grey20", "#E69F00"), linewidth = 0.8) +
+  geom_point(size = 2.5, colour = "#041E42", stroke = 1) +
+  scale_shape_manual(values = c(Published = 16, `Imputed by trim and fill` = 2,
+                                `Unpublished (lost)` = 1), name = NULL) +
+  scale_y_reverse() +
+  labs(x = "log(risk ratio)", y = "Standard error",
+       caption = "Dashed: true effect. Orange: trim-and-fill estimate.")
 
 
 ## -----------------------------------------------------------------------------
@@ -301,19 +444,39 @@ labbe(res_bcg, transf = exp, xlab = "Risk in control arm",
 
 
 ## -----------------------------------------------------------------------------
-#| label: fig-radial
-#| fig-cap: "Galbraith (radial) plot of the BCG trials."
-#| fig-width: 6.5
-#| fig-height: 5
-#| out-width: "75%"
+#| label: tbl-radial-resid
+#| tbl-cap: "Standardised residuals of the BCG trials from the common-effect model, largest first. Trials beyond ±1.96 lie outside the 95% bounds of the Galbraith plot."
 res_bcg_ce <- rma(yi, vi, data = bcg, method = "EE")   # common-effect model
-radial(res_bcg_ce)
+# radial(res_bcg_ce)                                   # metafor's one-line version
+
+galb <- tibble(study     = attr(bcg$yi, "slab"),
+               precision = 1 / sqrt(bcg$vi),
+               z         = bcg$yi / sqrt(bcg$vi),
+               resid     = rstandard(res_bcg_ce)$z) |>
+  mutate(outside = abs(resid) > 1.96)
+outside <- galb$study[galb$outside]
+
+galb |>
+  arrange(desc(abs(resid))) |>
+  select(study, resid, outside) |>
+  kable(digits = 2, col.names = c("Trial", "Standardised residual", "Beyond ±1.96?"))
 
 
 ## -----------------------------------------------------------------------------
-#| label: radial-outliers
-z_resid <- rstandard(res_bcg_ce)$z
-outside <- attr(bcg$yi, "slab")[abs(z_resid) > 1.96]
+#| label: fig-radial
+#| fig-cap: "Galbraith (radial) plot of the BCG trials. Solid line: common-effect estimate (its slope); dashed lines: ±1.96 bounds. Red, labelled: trials with standardised residuals beyond ±1.96."
+#| fig-width: 7.5
+#| fig-height: 5.5
+ggplot(galb, aes(precision, z)) +
+  geom_abline(intercept = 0, slope = coef(res_bcg_ce), colour = "#041E42") +
+  geom_abline(intercept = c(-1.96, 1.96), slope = coef(res_bcg_ce),
+              linetype = "dashed", colour = "grey40") +
+  geom_point(aes(colour = outside), size = 2.8) +
+  ggrepel::geom_text_repel(data = filter(galb, outside), aes(label = study),
+                           colour = "#C8102E", size = 3.5, seed = 1) +
+  scale_colour_manual(values = c(`FALSE` = "grey45", `TRUE` = "#C8102E"), guide = "none") +
+  expand_limits(x = 0, y = 0) +
+  labs(x = "Precision (1 / SE)", y = "Standardised effect (log RR / SE)")
 
 
 ## -----------------------------------------------------------------------------
@@ -334,12 +497,140 @@ rob_summary(data_rob2, tool = "ROB2")
 
 
 ## -----------------------------------------------------------------------------
+#| label: obit-data
+library(survival)
+obits <- read.csv("data/cmaj_obituaries.csv", stringsAsFactors = FALSE) |>
+  filter(!is.na(age))
+by_school <- obits |>
+  filter(!is.na(school)) |>
+  group_by(school) |>
+  summarise(n = n(), mean_age = mean(age), sem = sd(age) / sqrt(n)) |>
+  filter(n >= 15) |>
+  mutate(school = ifelse(school == "graduated medical school", "School not named", school),
+         lo = mean_age - qt(0.975, n - 1) * sem,        # mean +/- t(0.975) x SEM
+         hi = mean_age + qt(0.975, n - 1) * sem,
+         label = forcats::fct_reorder(paste0(school, " (", n, ")"), mean_age))
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-obit-forest
+#| fig-cap: "Mean age at death, with 95% confidence interval, of physicians whose obituaries appeared in CMAJ from 2023, by medical school (schools with at least 15 deaths; number of deaths in brackets)."
+#| fig-width: 8.5
+#| fig-height: 6.5
+ggplot(by_school, aes(mean_age, label)) +
+  geom_linerange(aes(xmin = lo, xmax = hi), linewidth = 0.7) +
+  geom_point(size = 2.5, colour = "#041E42") +
+  scale_x_continuous(limits = c(40, 100), breaks = seq(40, 100, 10)) +
+  labs(x = "Mean age at death (years)", y = NULL)
+
+
+## -----------------------------------------------------------------------------
+#| label: obit-sim
+set.seed(2026)
+g0 <- -10.8; g1 <- 0.095          # hazard of death at age a: exp(g0 + g1 * a), same for all
+r_age_death <- function(a0) {     # age at death, given alive at age a0 (inverse CDF)
+  log(exp(g1 * a0) - g1 * log(runif(length(a0))) / exp(g0)) / g1
+}
+groups <- tibble::tribble(
+  ~group,                                    ~first, ~last, ~per_year,
+  "Old school (graduates since 1900)",         1900,  2020,        60,
+  "New school (first graduates 1972)",         1972,  2020,        60,
+  "UK graduates who emigrated 1948–1975",      1948,  1975,        25,
+  "Overseas graduates arriving 1980–2015",     1980,  2015,        25)
+docs <- groups |>
+  rowwise() |>
+  reframe(group, grad_year = rep(first:last, each = per_year)) |>
+  mutate(grad_age   = rnorm(n(), 25, 1.5),
+         death_age  = r_age_death(grad_age),
+         death_year = grad_year - grad_age + death_age,
+         group      = factor(group, levels = groups$group))
+
+window <- filter(docs, death_year >= 2023, death_year < 2026)   # the "obituary" sample
+sim_tab <- window |>
+  group_by(group) |>
+  summarise(n = n(), mean = mean(death_age),
+            lo = mean - qt(0.975, n - 1) * sd(death_age) / sqrt(n),
+            hi = mean + qt(0.975, n - 1) * sd(death_age) / sqrt(n))
+le25 <- mean(r_age_death(rep(25, 1e5)))   # true life expectancy at 25: the same for all
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-obit-sim
+#| fig-cap: "Simulated mean age at death, deaths in 2023 to 2025, when every group has identical mortality. Dashed green line: the true life expectancy at age 25, the same for every group."
+#| fig-width: 8.5
+#| fig-height: 3.2
+ggplot(sim_tab, aes(mean, forcats::fct_reorder(paste0(group, " (", n, ")"), mean))) +
+  geom_vline(xintercept = le25, colour = "#2E7D32", linetype = "dashed", linewidth = 1) +
+  geom_linerange(aes(xmin = lo, xmax = hi), linewidth = 1) +
+  geom_point(size = 3, colour = "#041E42") +
+  coord_cartesian(xlim = c(55, 95)) +
+  labs(x = "Mean age at death (simulated)", y = NULL)
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-obit-km
+#| fig-cap: "Survival of the four simulated groups, followed from graduation with age as the time scale. Where the groups overlap in age, their curves coincide."
+#| fig-width: 8.5
+#| fig-height: 3.5
+end_age <- pmin(docs$death_age, 2025.99 - (docs$grad_year - docs$grad_age))
+cohort  <- docs |>
+  mutate(exit = end_age, died = as.integer(death_age <= end_age)) |>
+  filter(exit > grad_age)                        # alive after graduation, before 2026
+fit_km <- survfit(Surv(grad_age, exit, died) ~ group, data = cohort)
+km <- tibble(age = fit_km$time, surv = fit_km$surv, n_risk = fit_km$n.risk,
+             group = rep(levels(cohort$group), fit_km$strata)) |>
+  filter(n_risk >= 20, age >= 40)
+
+ggplot(km, aes(age, surv, colour = group)) +
+  geom_step(linewidth = 1) +
+  scale_colour_manual(values = c("#041E42", "#C8102E", "#E69F00", "#2E7D32")) +
+  labs(x = "Age (years)", y = "Proportion still alive", colour = NULL) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+
+## -----------------------------------------------------------------------------
+#| label: fig-obit-real
+#| fig-cap: "Age at death against year of graduation, CMAJ obituaries. Grey line: a single regression line for all schools."
+#| fig-width: 8.5
+#| fig-height: 4.5
+obits_gy <- obits |>
+  filter(!is.na(grad_year)) |>
+  mutate(school_group = case_when(
+    school %in% c("McMaster University", "University of Calgary") ~ "New Canadian schools (McMaster, Calgary)",
+    country %in% c("England", "Scotland", "Ireland", "Northern Ireland", "Wales") ~ "UK and Irish schools",
+    country == "Not named" ~ "School not named",
+    TRUE ~ "Other schools"))
+fit_gy    <- lm(age ~ grad_year, data = obits_gy)
+resid_grp <- obits_gy |>
+  mutate(res = resid(fit_gy)) |>
+  group_by(school_group) |>
+  summarise(n = n(), mean_residual = mean(res))
+
+ggplot(obits_gy, aes(grad_year, age, colour = school_group)) +
+  geom_point(alpha = 0.6, size = 1.6) +
+  geom_smooth(aes(group = 1), method = "lm", se = FALSE, colour = "grey30", linewidth = 0.8) +
+  scale_colour_manual(values = c("#041E42", "#C8102E", "#E69F00", "#2E7D32")) +
+  labs(x = "Year of graduation", y = "Age at death", colour = NULL) +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+
+## -----------------------------------------------------------------------------
 #| label: tbl-scurvy-raw
 #| tbl-cap: "Lind's scurvy trial: the raw data."
 scurvy <- medicaldata::scurvy
+
+# Colour each symptom cell by severity: green (none) to red (severe)
+severity_col <- c("0" = "#C8E6C9", "1" = "#FFF59D", "2" = "#FFCC80", "3" = "#EF9A9A")
+fit_col      <- c("0" = "#EF9A9A", "1" = "#C8E6C9")
+colour_cell  <- function(x, pal) {
+  kableExtra::cell_spec(x, background = pal[substr(as.character(x), 1, 1)])
+}
+
 scurvy |>
   select(-dosing_regimen_for_scurvy) |>
-  kable()
+  mutate(across(ends_with("_d6") & !starts_with("fit"), ~ colour_cell(.x, severity_col)),
+         fit_for_duty_d6 = colour_cell(fit_for_duty_d6, fit_col)) |>
+  kable(escape = FALSE)
 
 
 ## -----------------------------------------------------------------------------

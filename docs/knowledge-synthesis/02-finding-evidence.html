@@ -126,6 +126,11 @@ div.csl-indent {
 <script src="site_libs/quarto-diagram/mermaid.min.js"></script>
 <script src="site_libs/quarto-diagram/mermaid-init.js"></script>
 <link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/viz-1.8.2/viz.js"></script>
+<link href="site_libs/DiagrammeR-styles-0.2/styles.css" rel="stylesheet">
+<script src="site_libs/grViz-binding-1.0.12/grViz.js"></script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -449,7 +454,13 @@ window.Quarto = {
   <li><a href="#sec-search-epmc" id="toc-sec-search-epmc" class="nav-link" data-scroll-target="#sec-search-epmc"><span class="header-section-number">2.6.5</span> Europe PMC</a></li>
   </ul></li>
   <li><a href="#sec-search-ai" id="toc-sec-search-ai" class="nav-link" data-scroll-target="#sec-search-ai"><span class="header-section-number">2.7</span> AI-assisted screening</a></li>
-  <li><a href="#sec-search-loop" id="toc-sec-search-loop" class="nav-link" data-scroll-target="#sec-search-loop"><span class="header-section-number">2.8</span> Closing the loop: from search to flow diagram</a></li>
+  <li><a href="#sec-search-loop" id="toc-sec-search-loop" class="nav-link" data-scroll-target="#sec-search-loop"><span class="header-section-number">2.8</span> Closing the loop: from search to flow diagram</a>
+  <ul class="collapse">
+  <li><a href="#medline-counted-by-the-search-code" id="toc-medline-counted-by-the-search-code" class="nav-link" data-scroll-target="#medline-counted-by-the-search-code"><span class="header-section-number">2.8.1</span> MEDLINE: counted by the search code</a></li>
+  <li><a href="#central-and-embase-counted-from-exported-files" id="toc-central-and-embase-counted-from-exported-files" class="nav-link" data-scroll-target="#central-and-embase-counted-from-exported-files"><span class="header-section-number">2.8.2</span> CENTRAL and Embase: counted from exported files</a></li>
+  <li><a href="#assembling-the-counts" id="toc-assembling-the-counts" class="nav-link" data-scroll-target="#assembling-the-counts"><span class="header-section-number">2.8.3</span> Assembling the counts</a></li>
+  <li><a href="#drawing-the-diagrams-from-counts" id="toc-drawing-the-diagrams-from-counts" class="nav-link" data-scroll-target="#drawing-the-diagrams-from-counts"><span class="header-section-number">2.8.4</span> Drawing the diagrams from <code>counts</code></a></li>
+  </ul></li>
   <li><a href="#sec-search-current" id="toc-sec-search-current" class="nav-link" data-scroll-target="#sec-search-current"><span class="header-section-number">2.9</span> Keeping the search current</a></li>
   <li><a href="#sec-search-mistakes" id="toc-sec-search-mistakes" class="nav-link" data-scroll-target="#sec-search-mistakes"><span class="header-section-number">2.10</span> Common mistakes</a></li>
   <li><a href="#key-points" id="toc-key-points" class="nav-link" data-scroll-target="#key-points">Key points</a></li>
@@ -492,8 +503,8 @@ Learning objectives
 <div class="callout-body-container callout-body">
 <p>By the end of this chapter you should be able to:</p>
 <ul>
-<li>explain why the protocol, the team and the search are methodological safeguards against bias;</li>
-<li>list the sources a systematic review must search, and explain why trial registers and clinical study reports matter;</li>
+<li>explain why and how the protocol and its components can serve as methodological safeguards against bias;</li>
+<li>list the potential sources a systematic review should consider, and explain why trial registers and clinical study reports matter;</li>
 <li>build a search strategy from concepts, controlled vocabulary and free text, and explain the trade-off between sensitivity and precision;</li>
 <li>describe the screening process, distinguish studies from reports, and produce a PRISMA 2020 flow diagram;</li>
 <li>run a reproducible PubMed search from R and turn its results into a dataset;</li>
@@ -502,7 +513,7 @@ Learning objectives
 <p><strong>R packages:</strong> <code>rentrez</code>, <code>xml2</code>, <code>europepmc</code>, <code>dplyr</code>, <code>ggplot2</code>, <code>irr</code>, <code>PRISMA2020</code>.</p>
 </div>
 </div>
-<p>Chapter 1 explained why synthesis is needed. This chapter covers its first methodological step: finding all the relevant evidence, without bias. It is harder than it looks. PubMed alone adds more than a million records a year; not all relevant evidence is indexed, or even published; and every choice in a search trades the risk of missing studies against the burden of screening irrelevant ones.</p>
+<p>Chapter 1 explained why synthesis is needed. This chapter covers its first methodological step: finding all the relevant evidence, without bias. This is a very non-trivial activity. PubMed alone adds more than a million records a year; not all relevant evidence is indexed, or even published; and every choice in a search trades the risk of missing studies against the burden of screening irrelevant or flawed ones.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -520,8 +531,8 @@ A biased search produces a biased review
 <h2 data-number="2.1" class="anchored" data-anchor-id="sec-search-start"><span class="header-section-number">2.1</span> Starting right</h2>
 <section id="sec-search-team" class="level3" data-number="2.1.1">
 <h3 data-number="2.1.1" class="anchored" data-anchor-id="sec-search-team"><span class="header-section-number">2.1.1</span> Why, and who</h3>
-<p>A systematic review is worth doing because individual decision-makers cannot process the volume of primary literature, and because pre-specified, transparent methods minimise bias. Ideally, new primary research should be commissioned only after a review has shown that a gap exists <span class="citation" data-cites="cochrane_handbook">(<a href="references.html#ref-cochrane_handbook" role="doc-biblioref">1</a>)</span>.</p>
-<p>A review needs a team. Cochrane will not publish a single-author review, for good reasons: independent duplicate screening reduces selection errors; content expertise and methodological expertise are both needed; involving patients and the public in framing the question improves its relevance; and conflicts of interest must be declared and managed. A diverse team is a methodological safeguard, not only an ethical one.</p>
+<p>A systematic review is worth doing because individual decision-makers cannot process the volume of primary literature, and because pre-specified, transparent methods minimize bias. Ideally, new primary research should be commissioned only after a review has shown that a gap exists <span class="citation" data-cites="cochrane_handbook">(<a href="references.html#ref-cochrane_handbook" role="doc-biblioref">1</a>)</span>. Many public funding agencies are beginning to enforce this dictum.</p>
+<p>A review ideally needs a team. Cochrane will not publish a single-author review, for several reasons: independent duplicate screening reduces selection errors; content expertise and methodological expertise are both needed; involving patients and the public in framing the question can improve its relevance. A diverse team is also a methodological safeguard, as well as an ethical one where conflicts of interest are declared and managed.</p>
 </section>
 <section id="sec-search-protocol" class="level3" data-number="2.1.2">
 <h3 data-number="2.1.2" class="anchored" data-anchor-id="sec-search-protocol"><span class="header-section-number">2.1.2</span> Protocol first, always</h3>
@@ -529,12 +540,13 @@ A biased search produces a biased review
 <ul>
 <li>the question, as PICO and as an estimand (<a href="01-introduction.html#sec-intro-estimand" class="quarto-xref"><span>Section 1.3</span></a>);</li>
 <li>inclusion and exclusion criteria;</li>
-<li>the databases to be searched and a draft search strategy;</li>
+<li>the databases to be searched and a search strategy;</li>
 <li>the screening process: who screens, how many reviewers, how disagreements are resolved;</li>
 <li>the data extraction form and the risk-of-bias tools;</li>
 <li>the planned analyses, including how heterogeneity will be handled, and pre-specified subgroup and sensitivity analyses.</li>
 </ul>
-<p>Register it in <a href="https://www.crd.york.ac.uk/prospero/">PROSPERO</a>, the international register of systematic reviews, which is free, searchable (so it also helps avoid duplicate reviews) and time-stamped (so outcome switching becomes visible). The <a href="https://osf.io">Open Science Framework</a> is an alternative with a broader scope and version control. Many journals now require prospective registration.</p>
+<p>Register it in <a href="https://www.crd.york.ac.uk/prospero/">PROSPERO</a>, the international register of systematic reviews, which is free, searchable (so it also helps avoid duplicate reviews) and time-stamped (so post hoc manipulations become visible). The <a href="https://osf.io">Open Science Framework</a> is an alternative with a broader scope and version control. In late 2026, the Center for Open Science (COS) announced that sustaining OSF’s full infrastructure would require roughly $4–5 million per year. Citing tighter financial constraints OSF it was announced that its general-purpose project and file repository involving the upload of new standalone datasets, code repositories, or collaborative file workspaces has been closed. However OSF registries remain open with a narrowed focused mission on preregistering study protocols, hosting preprints, and linking those records to external repositories (like GitHub) where the underlying data and code live.</p>
+<p>Many journals are now increasingly requiring prospective registration.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -552,7 +564,7 @@ A post-hoc protocol is not a protocol
 </section>
 <section id="sec-search-sources" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="sec-search-sources"><span class="header-section-number">2.2</span> Where to search</h2>
-<p>The <em>Cochrane Handbook</em> sets a minimum standard <span class="citation" data-cites="lefebvre_ch4">(<a href="references.html#ref-lefebvre_ch4" role="doc-biblioref">3</a>)</span>. Searching PubMed alone is almost never sufficient.</p>
+<p>The <em>Cochrane Handbook</em> sets a minimum standard of at least two databases and encourages as an extensive a search as possible. <span class="citation" data-cites="lefebvre_ch4">(<a href="references.html#ref-lefebvre_ch4" role="doc-biblioref">3</a>)</span>. Searching PubMed alone is almost never sufficient to discover all pertinent pbulications.</p>
 <p><strong>Bibliographic databases.</strong></p>
 <ul>
 <li><strong>CENTRAL</strong>, the Cochrane Central Register of Controlled Trials: curated records of trials, many identified by hand-searching; the most precise source for randomised trials.</li>
@@ -564,18 +576,18 @@ A post-hoc protocol is not a protocol
 <ul>
 <li><strong>Trial registers</strong>, for unpublished and ongoing studies: <a href="https://clinicaltrials.gov">ClinicalTrials.gov</a>, the <a href="https://www.who.int/clinical-trials-registry-platform">WHO ICTRP</a> and <a href="https://www.isrctn.com">ISRCTN</a>.</li>
 <li><strong>Regulatory documents</strong>: FDA approval packages, European Public Assessment Reports, and clinical study reports.</li>
-<li><strong>Grey literature</strong>: conference abstracts, dissertations, government reports.</li>
+<li><strong>Grey literature</strong>: conference abstracts, dissertations, government reports. There remains some debate about including the grey literature. Apart from difficulty in identifying the grey literature, there is always the worry that one reasomn it remains unpublished is quality and bias concerns.</li>
 <li><strong>Reference lists</strong> of included studies and of relevant reviews.</li>
 </ul>
 <section id="sec-search-registers" class="level3" data-number="2.2.1">
 <h3 data-number="2.2.1" class="anchored" data-anchor-id="sec-search-registers"><span class="header-section-number">2.2.1</span> Why trial registers and regulatory documents matter</h3>
-<p>Studies with positive results are more likely to be published than those with null results <span class="citation" data-cites="easterbrook1991 dwan2008">(<a href="references.html#ref-easterbrook1991" role="doc-biblioref">4</a>,<a href="references.html#ref-dwan2008" role="doc-biblioref">5</a>)</span>. Registers record the <em>intention</em> to do a study before its results are known, so they provide a denominator: how many trials were started, how many were published, and whether the primary outcomes in the publication match those registered. Outcome switching between registration and publication is detectable, and common.</p>
-<p><strong>Clinical study reports</strong>, the full documents submitted to regulators, often run to thousands of pages per trial. They contain what journal articles leave out: patient-level adverse event narratives, all pre-specified analyses, dated protocol amendments and full statistical analysis plans. The landmark example is oseltamivir (Tamiflu). A Cochrane team that obtained the clinical study reports found that earlier reviews, based on a fraction of the data, had overstated the drug’s benefits <span class="citation" data-cites="jefferson2014">(<a href="references.html#ref-jefferson2014" role="doc-biblioref">6</a>)</span>. Clinical study reports can be requested from the European Medicines Agency, through freedom-of-information requests to the FDA, or through initiatives such as AllTrials.</p>
+<p>Studies with positive results are more likely to be published than those with null results <span class="citation" data-cites="easterbrook1991 dwan2008">(<a href="references.html#ref-easterbrook1991" role="doc-biblioref">4</a>,<a href="references.html#ref-dwan2008" role="doc-biblioref">5</a>)</span>. Registers record the <em>intention</em> to do a study before its results are known, so they provide the necessary denominator: how many trials were started, how many were published, and whether the primary outcomes in the publication match those registered. Outcome switching between registration and publication is therefore detectable, and its presence a red flag for questionable quality.</p>
+<p>It bears underscoring that published reports are only the tip of the data iceberg as the full documents submitted to regulators, often run to thousands of pages per trial. They contain what journal articles only summarize or leave out: patient-level adverse event narratives, all pre-specified analyses, dated protocol amendments and full statistical analysis plans. The seminal example is oseltamivir (Tamiflu). A Cochrane team that obtained the clinical study reports found that earlier reviews, based on a fraction of the data, had overstated the drug’s benefits <span class="citation" data-cites="jefferson2014">(<a href="references.html#ref-jefferson2014" role="doc-biblioref">6</a>)</span>. Clinical study reports can be requested from the European Medicines Agency, through freedom-of-information requests to the FDA, or through initiatives such as AllTrials<span class="citation" data-cites="alltrials">(<a href="references.html#ref-alltrials" role="doc-biblioref">7</a>)</span>, an advocacy campaign for trial registration and summary reporting rather than a complete data repository, although these approaches may be somewhat impractical for most reviews.</p>
 </section>
 </section>
 <section id="sec-search-scope" class="level2" data-number="2.3">
 <h2 data-number="2.3" class="anchored" data-anchor-id="sec-search-scope"><span class="header-section-number">2.3</span> Scope: inclusion and exclusion criteria</h2>
-<p>Before searching you must know what you are searching for. Inclusion criteria are the operational definition of the estimand; the two are two sides of the same coin.</p>
+<p>Before searching you must know what you are searching for. This is perhaps best accomplished by the ability to define and operationalize your research question. Here the PICOS approach with clearly defined estimans can be most helpful.</p>
 <div id="tbl-scope" class="striped quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-scope-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -631,13 +643,13 @@ Table&nbsp;2.1: Scoping errors in both directions.
 </div>
 </figure>
 </div>
-<p>Criteria that are too narrow miss evidence and limit generalisability; criteria that are too broad make the pooled estimate clinically meaningless. Meta-analyses are not immune: when LeLorier and colleagues compared 19 meta-analyses with 12 large trials on the same questions, the meta-analyses failed to predict the trials’ results accurately about 35% of the time <span class="citation" data-cites="lelorier1997">(<a href="references.html#ref-lelorier1997" role="doc-biblioref">7</a>)</span>.</p>
+<p>Criteria that are too narrow miss evidence and limit generalisability; criteria that are too broad make the pooled estimate clinically meaningless. Meta-analyses are not immune to issues of generalizability and validity. For example, in a study comparing 19 meta-analyses with 12 large trials on the same questions, the meta-analyses failed to predict the trials’ results accurately about 35% of the time <span class="citation" data-cites="lelorier1997">(<a href="references.html#ref-lelorier1997" role="doc-biblioref">8</a>)</span>.</p>
 </section>
 <section id="sec-search-strategy" class="level2" data-number="2.4">
 <h2 data-number="2.4" class="anchored" data-anchor-id="sec-search-strategy"><span class="header-section-number">2.4</span> Designing the search strategy</h2>
 <section id="sec-search-google" class="level3" data-number="2.4.1">
 <h3 data-number="2.4.1" class="anchored" data-anchor-id="sec-search-google"><span class="header-section-number">2.4.1</span> Why not just use Google?</h3>
-<p>Google and Google Scholar rank results by opaque, proprietary algorithms. They favour apparent relevance over completeness, return different results on different days, devices and accounts, lack field-specific indexing (no MeSH, no publication-type filters, no date-of-entry control), favour highly cited papers, and leave no audit trail. A systematic review must also find the inconvenient null result on page 12, and its methods must say exactly what was searched, where and when. That requires a bibliographic database with explicit, documented, date-stamped indexing.</p>
+<p>Google and Google Scholar rank results by opaque, proprietary algorithms and occasionally interspaced with purely mercantile issues and are conssequently not fully reproducible. They favour apparent relevance over completeness, return different results on different days, devices and accounts, lack field-specific indexing (no MeSH, no publication-type filters, no date-of-entry control), favour highly cited papers, and leave no audit trail. In contrast, systematic reviews must also find the inconvenient null results and document their methods saying exactly what was searched, where and when. The output is a bibliographic database with explicit, documented, date-stamped indexing.</p>
 </section>
 <section id="sec-search-boolean" class="level3" data-number="2.4.2">
 <h3 data-number="2.4.2" class="anchored" data-anchor-id="sec-search-boolean"><span class="header-section-number">2.4.2</span> Concepts, synonyms and Boolean logic</h3>
@@ -645,10 +657,10 @@ Table&nbsp;2.1: Scoping errors in both directions.
 <ol type="1">
 <li>the <strong>population</strong> (who);</li>
 <li>the <strong>intervention</strong> or exposure (what);</li>
-<li>a <strong>study design</strong> filter (randomised trials, cohort studies, and so on).</li>
+<li>a <strong>study design</strong> filter (how - randomised trials, cohort studies, and so on).</li>
 </ol>
 <p>Synonyms <em>within</em> a concept are joined with <strong>OR</strong>, which expands the search; concepts are joined with <strong>AND</strong>, which restricts it.</p>
-<p>Each concept should use both <strong>controlled vocabulary</strong> (MeSH in MEDLINE, Emtree in Embase: curated, hierarchical subject headings, which can be “exploded” to include narrower terms) and <strong>free text</strong> in titles and abstracts, which catches records not yet indexed, spelling variants and new terminology. For example:</p>
+<p>Each concept should use both controlled vocabulary (MeSH in MEDLINE, Emtree in Embase: curated, hierarchical subject headings, which can be “exploded” to include narrower terms) and free text in titles and abstracts, which catches records not yet indexed, spelling variants and new terminology. For example:</p>
 <pre><code>"myocardial infarction"[MeSH Terms]
   OR "heart attack"[Title/Abstract]
   OR "myocardial infarction"[Title/Abstract]</code></pre>
@@ -661,7 +673,7 @@ Table&nbsp;2.1: Scoping errors in both directions.
 \qquad
 \text{Precision} = \frac{\text{relevant records retrieved}}{\text{all records retrieved}}.
 \]</span></p>
-<p>The denominator of sensitivity is every relevant study, whether or not the search found it; the denominator of precision is everything the search returned. The two trade off: every restriction that improves precision risks missing studies. Systematic reviews aim for <strong>high sensitivity</strong>. Missing a study is worse than screening another thousand irrelevant records, and sensitive searches often return 5000 to 50 000 records <span class="citation" data-cites="lefebvre_ch4">(<a href="references.html#ref-lefebvre_ch4" role="doc-biblioref">3</a>)</span>.</p>
+<p>The denominator of sensitivity is every relevant study, whether or not the search found it; the denominator of precision is everything the search returned. The two trade off: every restriction that improves precision risks missing studies. Systematic reviews aim for <strong>high sensitivity</strong>. Missing a study is worse than screening another thousand irrelevant records, and sensitive searches may return several thousand records <span class="citation" data-cites="lefebvre_ch4">(<a href="references.html#ref-lefebvre_ch4" role="doc-biblioref">3</a>)</span>.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -679,13 +691,13 @@ Key point
 <section id="sec-search-filters" class="level3" data-number="2.4.4">
 <h3 data-number="2.4.4" class="anchored" data-anchor-id="sec-search-filters"><span class="header-section-number">2.4.4</span> Filters and restrictions</h3>
 <p><strong>Study design filters.</strong> Use validated filters, whose sensitivity and precision are known, rather than inventing your own. The Cochrane Highly Sensitive Search Strategy for randomised trials in MEDLINE comes in a sensitivity-maximising version and a version balancing sensitivity and precision <span class="citation" data-cites="lefebvre_ch4">(<a href="references.html#ref-lefebvre_ch4" role="doc-biblioref">3</a>)</span>; comparable filters exist for Embase and CINAHL. Do not apply a trial filter to CENTRAL, which already contains only trials.</p>
-<p><strong>Language.</strong> Avoid language restrictions if possible. Excluding studies not published in English can bias the results, the so-called <em>Tower of Babel</em> bias <span class="citation" data-cites="gregoire1995">(<a href="references.html#ref-gregoire1995" role="doc-biblioref">8</a>)</span>.</p>
+<p><strong>Language.</strong> Avoid language restrictions if possible. Excluding studies not published in English can bias the results, the so-called <em>Tower of Babel</em> bias<span class="citation" data-cites="gregoire1995">(<a href="references.html#ref-gregoire1995" role="doc-biblioref">9</a>)</span>, where negative studies may be more likely to appear in non-English publications.</p>
 <p><strong>Date.</strong> Restrict dates only when the intervention did not exist before a certain date, or when updating an earlier review.</p>
 <p><strong>Journals.</strong> Restricting to particular journals is almost never justified; important trials appear in unexpected places.</p>
 </section>
 <section id="sec-search-press" class="level3" data-number="2.4.5">
 <h3 data-number="2.4.5" class="anchored" data-anchor-id="sec-search-press"><span class="header-section-number">2.4.5</span> Peer review of the search</h3>
-<p>An information specialist should review the search strategy <strong>before</strong> it is run. The PRESS checklist covers the translation of the question, Boolean and proximity operators, subject headings, text words, spelling and syntax, and limits and filters <span class="citation" data-cites="mcgowan2016press">(<a href="references.html#ref-mcgowan2016press" role="doc-biblioref">9</a>)</span>. Peer-reviewed strategies contain fewer errors and retrieve more relevant records. Cochrane requires an information specialist’s involvement; university health sciences libraries usually offer consultations.</p>
+<p>An information specialist should review the search strategy <strong>before</strong> it is run. The PRESS checklist covers the translation of the question, Boolean and proximity operators, subject headings, text words, spelling and syntax, and limits and filters <span class="citation" data-cites="mcgowan2016press">(<a href="references.html#ref-mcgowan2016press" role="doc-biblioref">10</a>)</span>. Peer-reviewed strategies contain fewer errors and retrieve more relevant records. Cochrane requires an information specialist’s involvement; university health sciences libraries usually offer consultations.</p>
 </section>
 <section id="sec-search-document" class="level3" data-number="2.4.6">
 <h3 data-number="2.4.6" class="anchored" data-anchor-id="sec-search-document"><span class="header-section-number">2.4.6</span> Documenting the search</h3>
@@ -696,8 +708,8 @@ Key point
 <li>the complete strategy, every line and operator;</li>
 <li>the number of records retrieved.</li>
 </ul>
-<p>Then record the deduplication method and the numbers at every stage of the PRISMA flow diagram (<a href="#sec-search-prisma" class="quarto-xref"><span>Section 2.5.3</span></a>). This is not bureaucracy; it is what makes the search reproducible.</p>
-<p>The same article appears in several databases, so records must be <strong>deduplicated</strong> before screening; keep each database’s count <em>before</em> deduplication for the flow diagram. Reference managers such as EndNote and Zotero deduplicate well; <a href="https://www.rayyan.ai/">Rayyan</a> and <a href="https://www.covidence.org/">Covidence</a> are purpose-built for screening, and <a href="https://asreview.nl/">ASReview</a> uses active learning to prioritise records.</p>
+<p>Then record the deduplication method and the numbers at every stage of the PRISMA flow diagram (<a href="#sec-search-prisma" class="quarto-xref"><span>Section 2.5.3</span></a>). This is not mindless bureaucracy; it is what makes the search reproducible.</p>
+<p>The same article may appear in several databases, so records must be <strong>deduplicated</strong> before screening; keep each database’s count <em>before</em> deduplication for the flow diagram. Reference managers such as EndNote and Zotero deduplicate well; <a href="https://www.rayyan.ai/">Rayyan</a> and <a href="https://www.covidence.org/">Covidence</a> are purpose-built for screening, and <a href="https://asreview.nl/">ASReview</a> uses reliable open-AI techniques of active learning to prioritize records.</p>
 </section>
 </section>
 <section id="sec-search-select" class="level2" data-number="2.5">
@@ -729,8 +741,8 @@ The unit of synthesis is the study, not the report
 </section>
 <section id="sec-search-prisma" class="level3" data-number="2.5.3">
 <h3 data-number="2.5.3" class="anchored" data-anchor-id="sec-search-prisma"><span class="header-section-number">2.5.3</span> The PRISMA flow diagram</h3>
-<p>PRISMA 2020 requires a flow diagram showing, at each stage, how many records were identified (per database, and from other sources), how many remained after deduplication, how many were excluded at title and abstract screening, how many full texts were assessed and excluded (with reasons), and how many studies were included in the review and in the meta-analysis <span class="citation" data-cites="page2021prisma">(<a href="references.html#ref-page2021prisma" role="doc-biblioref">10</a>)</span>.</p>
-<p>Quarto can draw the diagram directly with <a href="https://mermaid.js.org/">Mermaid</a>, without any R package. The numbers here are illustrative; <a href="#sec-search-loop" class="quarto-xref"><span>Section 2.8</span></a> shows how to generate them from the search itself.</p>
+<p><a href="https://www.prisma-statement.org/prisma-2020">The PRISMA 2020 reporting guideline</a> requires a flow diagram showing, at each stage, how many records were identified (per database, and from other sources), how many remained after deduplication, how many were excluded at title and abstract screening, how many full texts were assessed and excluded (with reasons), and how many studies were included in the review and in the meta-analysis <span class="citation" data-cites="page2021prisma">(<a href="references.html#ref-page2021prisma" role="doc-biblioref">11</a>)</span>.</p>
+<p>Quarto can draw the flow diagram directly with <a href="https://mermaid.js.org/">Mermaid</a>, without any R package. The numbers here are illustrative; <a href="#sec-search-loop" class="quarto-xref"><span>Section 2.8</span></a> shows how to generate them from the search itself.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div id="fig-prisma-mermaid" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -757,7 +769,7 @@ Figure&nbsp;2.1: A PRISMA-style flow diagram drawn with Mermaid (illustrative nu
 </div>
 </div>
 </div>
-<p>The <code>PRISMA2020</code> package draws the official PRISMA 2020 template <span class="citation" data-cites="haddaway2022prisma">(<a href="references.html#ref-haddaway2022prisma" role="doc-biblioref">11</a>)</span>. <code>PRISMA_data()</code> expects the package’s full template, so the simplest approach is to read the template and overwrite only the counts you have:</p>
+<p>The <code>PRISMA2020</code> package draws the official PRISMA 2020 template <span class="citation" data-cites="haddaway2022prisma">(<a href="references.html#ref-haddaway2022prisma" role="doc-biblioref">12</a>)</span>. The <code>PRISMA_data()</code> function expects the package’s full template, so the simplest approach is to read the template and overwrite only the counts you have:</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -810,7 +822,7 @@ Figure&nbsp;2.2: The resulting PRISMA 2020 flow diagram.
 <p><span class="math display">\[
 \kappa = \frac{P_o - P_e}{1 - P_e}.
 \]</span></p>
-<p>Values are conventionally described as slight (below 0.20), fair (0.21 to 0.40), moderate (0.41 to 0.60), substantial (0.61 to 0.80) and almost perfect (above 0.80) <span class="citation" data-cites="landis1977">(<a href="references.html#ref-landis1977" role="doc-biblioref">12</a>)</span>.</p>
+<p>Values are conventionally described as slight (below 0.20), fair (0.21 to 0.40), moderate (0.41 to 0.60), substantial (0.61 to 0.80) and almost perfect (above 0.80) <span class="citation" data-cites="landis1977">(<a href="references.html#ref-landis1977" role="doc-biblioref">13</a>)</span>.</p>
 <p>The calculation is simple enough to do by hand. Suppose two reviewers screen 10 records (1 = include):</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
@@ -829,7 +841,7 @@ Figure&nbsp;2.2: The resulting PRISMA 2020 flow diagram.
     0.80     0.52     0.58 </code></pre>
 </div>
 </div>
-<p>The reviewers agree on 80% of records, but 52% agreement would be expected by chance alone, so κ = 0.58, “moderate”. The <code>irr</code> package gives the same result, with a test:</p>
+<p>The reviewers agree on 80% of records, but 52% agreement would be expected by chance alone, so κ = 0.58, “moderate”. The <code>irr</code> package gives the same result, with a single line of code:</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -869,7 +881,7 @@ Figure&nbsp;2.2: The resulting PRISMA 2020 flow diagram.
 <ul>
 <li><strong>reproducibility</strong>: the script and its date are the exact record of what was done;</li>
 <li><strong>scale</strong>: the same search can be run across many journals or years at once;</li>
-<li><strong>automation</strong>: searches can be rerun on a schedule, which matters for living reviews (<a href="#sec-search-current" class="quarto-xref"><span>Section 2.9</span></a>);</li>
+<li><strong>automation</strong>: searches can be rerun on a schedule, which matters for living reviews (<a href="#sec-search-current" class="quarto-xref"><span>Section 2.9</span></a>) or for the ever demanding <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8505560/">“reviewer 2”</a>;</li>
 <li><strong>integration</strong>: results arrive in R as data, ready for screening and for counting in the flow diagram.</li>
 </ul>
 <p>Several packages give access to bibliographic databases: <code>rentrez</code> (the NCBI Entrez API, used by PubMed), <code>xml2</code> (to parse the XML that PubMed returns), <code>easyPubMed</code> (a higher-level PubMed wrapper), <code>europepmc</code> (Europe PMC), and <code>wosr</code> and <code>rscopus</code> (Web of Science and Scopus, which require institutional access or an API key).</p>
@@ -931,7 +943,7 @@ NOT ("case reports"[PT] OR "letter"[PT])</code></pre>
 </section>
 <section id="sec-search-rentrez" class="level3" data-number="2.6.3">
 <h3 data-number="2.6.3" class="anchored" data-anchor-id="sec-search-rentrez"><span class="header-section-number">2.6.3</span> Querying PubMed with <code>rentrez</code></h3>
-<p>A search takes three steps: count the matching records, retrieve their PubMed identifiers (PMIDs), and fetch the records themselves. The code below queries a live database, so it is not run when the book is built; its results would change from day to day.</p>
+<p>A coded query search takes three steps: count the matching records, retrieve their PubMed identifiers (PMIDs), and fetch the records themselves. The code below queries a live database, so it is not run when the book is built; its results would change from day to day.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -944,19 +956,29 @@ NOT ("case reports"[PT] OR "letter"[PT])</code></pre>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="st">          AND (2022/01/01:2024/12/31[PDAT])'</span></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Count the matching records (retmax = 0 returns the count only)</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query, <span class="at">retmax =</span> <span class="dv">0</span>)<span class="sc">$</span>count</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Retrieve the PMIDs</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>pmids <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query,</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>                       <span class="at">retmax =</span> <span class="dv">500</span>, <span class="at">sort =</span> <span class="st">"pub date"</span>)<span class="sc">$</span>ids</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Fetch the records as XML (at most 200 per request)</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>xml_raw <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">id =</span> pmids[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>],</span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>                        <span class="at">rettype =</span> <span class="st">"xml"</span>, <span class="at">parsed =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">xml_find_all</span>(<span class="fu">read_xml</span>(xml_raw), <span class="st">".//PubmedArticle"</span>)</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(records)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>res <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query, <span class="at">retmax =</span> <span class="dv">0</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>res<span class="sc">$</span>count               <span class="co"># total number of records matching the query</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>res<span class="sc">$</span>QueryTranslation    <span class="co"># the query as PubMed actually interpreted it</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Retrieve the PMIDs</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>pmids <span class="ot">&lt;-</span> <span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query,</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>                       <span class="at">retmax =</span> <span class="dv">500</span>, <span class="at">sort =</span> <span class="st">"pub date"</span>)<span class="sc">$</span>ids</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Fetch the records as XML (at most 200 per request)</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>xml_raw <span class="ot">&lt;-</span> <span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">id =</span> pmids[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>],</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>                        <span class="at">rettype =</span> <span class="st">"xml"</span>, <span class="at">parsed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>records <span class="ot">&lt;-</span> <span class="fu">xml_find_all</span>(<span class="fu">read_xml</span>(xml_raw), <span class="st">".//PubmedArticle"</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(records)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p>What does <code>entrez_search()</code> return? An object of class <code>esearch</code>, which is an ordinary R list. Its main elements are:</p>
+<ul>
+<li><code>count</code>: the total number of records in PubMed that match the query. This is the number to report in the PRISMA flow diagram.</li>
+<li><code>ids</code>: a character vector of PMIDs. It holds at most <code>retmax</code> of them (20 by default), so <code>length(res$ids)</code> is usually <em>not</em> the size of the search.</li>
+<li><code>retmax</code>: how many PMIDs were actually returned.</li>
+<li><code>QueryTranslation</code>: the query as PubMed actually ran it, after its automatic term mapping. PubMed silently expands and rewrites terms, so this is the true record of what was searched and is worth saving.</li>
+</ul>
+<p>The elements are extracted with <code>$</code>, as for any list: <code>res$count</code> is a single number and <code>res$ids</code> a vector. Setting <code>retmax = 0</code> asks for the count only, which is the cheapest way to see how large a search is before downloading anything. Typing <code>str(res)</code> in the console shows the whole object.</p>
 <p>Each record is an XML document. Two small functions extract the fields we need into one row of a data frame:</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
@@ -988,81 +1010,138 @@ NOT ("case reports"[PT] OR "letter"[PT])</code></pre>
 </section>
 <section id="sec-search-function" class="level3" data-number="2.6.4">
 <h3 data-number="2.6.4" class="anchored" data-anchor-id="sec-search-function"><span class="header-section-number">2.6.4</span> A reusable search function</h3>
-<p>The function below wraps these steps: it builds the query from MeSH terms, optional journals and dates; fetches the records in batches of 200, pausing between requests to respect NCBI’s limit of three requests per second; parses them; and saves the result to a CSV file.</p>
+<p>The functions below wrap these steps. <code>build_query()</code> assembles the query from MeSH terms, optional journals and dates. <code>fetch_rcts()</code> counts the matching records, fetches them in batches of 200 (pausing between requests to respect NCBI’s limit of three requests per second), parses them, and saves two files: the records, as a CSV file, and a one-line <em>search log</em> recording the database, the date, the exact query, the count PubMed reported and the number of records actually downloaded. The log is what later feeds the flow diagram (<a href="#sec-search-loop" class="quarto-xref"><span>Section 2.8</span></a>), so no count is ever typed by hand.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>fetch_rcts <span class="ot">&lt;-</span> <span class="cf">function</span>(mesh_terms, start, end, <span class="at">journals =</span> <span class="cn">NULL</span>,</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">retmax =</span> <span class="dv">5000</span>, <span class="at">out_csv =</span> <span class="cn">NULL</span>) {</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. Build the query</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  pop_clause <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"("</span>, <span class="fu">paste</span>(<span class="fu">sprintf</span>(<span class="st">'"%s"[MeSH Terms]'</span>, mesh_terms),</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">collapse =</span> <span class="st">" OR "</span>), <span class="st">")"</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  journal_clause <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">is.null</span>(journals)) <span class="st">""</span> <span class="cf">else</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">" AND ("</span>, <span class="fu">paste</span>(<span class="fu">sprintf</span>(<span class="st">'"%s"[TA]'</span>, journals), <span class="at">collapse =</span> <span class="st">" OR "</span>), <span class="st">")"</span>)</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  query <span class="ot">&lt;-</span> <span class="fu">paste0</span>(</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    pop_clause, journal_clause,</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">' AND "randomized controlled trial"[Publication Type]'</span>,</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">' AND "humans"[MeSH Terms]'</span>,</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">" AND (%s:%s[PDAT])"</span>, start, end),</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">' NOT ("case reports"[Publication Type] OR "letter"[Publication Type])'</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Assemble a PubMed query from its parts</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>build_query <span class="ot">&lt;-</span> <span class="cf">function</span>(mesh_terms, start, end, <span class="at">journals =</span> <span class="cn">NULL</span>) {</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  pop_clause <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"("</span>, <span class="fu">paste</span>(<span class="fu">sprintf</span>(<span class="st">'"%s"[MeSH Terms]'</span>, mesh_terms),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">collapse =</span> <span class="st">" OR "</span>), <span class="st">")"</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  journal_clause <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">is.null</span>(journals)) <span class="st">""</span> <span class="cf">else</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">" AND ("</span>, <span class="fu">paste</span>(<span class="fu">sprintf</span>(<span class="st">'"%s"[TA]'</span>, journals), <span class="at">collapse =</span> <span class="st">" OR "</span>), <span class="st">")"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste0</span>(</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    pop_clause, journal_clause,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">' AND "randomized controlled trial"[Publication Type]'</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">' AND "humans"[MeSH Terms]'</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">" AND (%s:%s[PDAT])"</span>, start, end),</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">' NOT ("case reports"[Publication Type] OR "letter"[Publication Type])'</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 2. Retrieve the PMIDs</span></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  n_total <span class="ot">&lt;-</span> rentrez<span class="sc">::</span><span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query, <span class="at">retmax =</span> <span class="dv">0</span>)<span class="sc">$</span>count</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  ids <span class="ot">&lt;-</span> rentrez<span class="sc">::</span><span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query,</span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>                                <span class="at">retmax =</span> <span class="fu">min</span>(n_total, retmax),</span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>                                <span class="at">sort =</span> <span class="st">"pub date"</span>)<span class="sc">$</span>ids</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 3. Fetch and parse in batches of 200</span></span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  batches <span class="ot">&lt;-</span> <span class="fu">split</span>(ids, <span class="fu">ceiling</span>(<span class="fu">seq_along</span>(ids) <span class="sc">/</span> <span class="dv">200</span>))</span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(batches, <span class="cf">function</span>(batch) {</span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    xml_raw <span class="ot">&lt;-</span> rentrez<span class="sc">::</span><span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">id =</span> batch,</span>
-<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">rettype =</span> <span class="st">"xml"</span>, <span class="at">parsed =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Sys.sleep</span>(<span class="fl">0.34</span>)                       <span class="co"># at most 3 requests per second</span></span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    recs <span class="ot">&lt;-</span> <span class="fu">xml_find_all</span>(<span class="fu">read_xml</span>(xml_raw), <span class="st">".//PubmedArticle"</span>)</span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(recs, parse_article))</span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  })</span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, results)</span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 4. Save a dated copy</span></span>
-<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(out_csv)) {</span>
-<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dir.create</span>(<span class="fu">dirname</span>(out_csv), <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">write.csv</span>(df, out_csv, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>  df</span>
-<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Write a one-line record of what was searched, when, and how much was found</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>write_search_log <span class="ot">&lt;-</span> <span class="cf">function</span>(query, count, n_fetched, log_csv) {</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  log <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">database  =</span> <span class="st">"MEDLINE (PubMed, via rentrez)"</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>                    <span class="at">date      =</span> <span class="fu">as.character</span>(<span class="fu">Sys.Date</span>()),</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>                    <span class="at">query     =</span> query,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>                    <span class="at">count     =</span> count,       <span class="co"># what PubMed reported</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>                    <span class="at">n_fetched =</span> n_fetched)   <span class="co"># what we actually downloaded</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write.csv</span>(log, log_csv, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(log)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>fetch_rcts <span class="ot">&lt;-</span> <span class="cf">function</span>(mesh_terms, start, end, <span class="at">journals =</span> <span class="cn">NULL</span>,</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>                       <span class="at">retmax =</span> <span class="dv">5000</span>, <span class="at">out_csv =</span> <span class="cn">NULL</span>) {</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 1. Build the query</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  query <span class="ot">&lt;-</span> <span class="fu">build_query</span>(mesh_terms, start, end, journals)</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 2. Count the records, then retrieve the PMIDs</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> rentrez<span class="sc">::</span><span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query, <span class="at">retmax =</span> <span class="dv">0</span>)</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>  ids <span class="ot">&lt;-</span> rentrez<span class="sc">::</span><span class="fu">entrez_search</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">term =</span> query,</span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>                                <span class="at">retmax =</span> <span class="fu">min</span>(res<span class="sc">$</span>count, retmax),</span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>                                <span class="at">sort =</span> <span class="st">"pub date"</span>)<span class="sc">$</span>ids</span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 3. Fetch and parse in batches of 200</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>  batches <span class="ot">&lt;-</span> <span class="fu">split</span>(ids, <span class="fu">ceiling</span>(<span class="fu">seq_along</span>(ids) <span class="sc">/</span> <span class="dv">200</span>))</span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> <span class="fu">lapply</span>(batches, <span class="cf">function</span>(batch) {</span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>    xml_raw <span class="ot">&lt;-</span> rentrez<span class="sc">::</span><span class="fu">entrez_fetch</span>(<span class="at">db =</span> <span class="st">"pubmed"</span>, <span class="at">id =</span> batch,</span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">rettype =</span> <span class="st">"xml"</span>, <span class="at">parsed =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>    <span class="fu">Sys.sleep</span>(<span class="fl">0.34</span>)                       <span class="co"># at most 3 requests per second</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>    recs <span class="ot">&lt;-</span> <span class="fu">xml_find_all</span>(<span class="fu">read_xml</span>(xml_raw), <span class="st">".//PubmedArticle"</span>)</span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a>    <span class="fu">do.call</span>(rbind, <span class="fu">lapply</span>(recs, parse_article))</span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, results)</span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 4. Save the records and the search log (data/x.csv -&gt; data/x_log.csv)</span></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(out_csv)) {</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">dir.create</span>(<span class="fu">dirname</span>(out_csv), <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>    <span class="fu">write.csv</span>(df, out_csv, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>    <span class="fu">write_search_log</span>(query, res<span class="sc">$</span>count, <span class="fu">nrow</span>(df),</span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">sub</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">.csv$"</span>, <span class="st">"_log.csv"</span>, out_csv))</span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>  df</span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
-<p>We use it to find randomised trials in five cardiovascular conditions published in six general and cardiology journals in 2023 and 2024. The search was run once and saved; the book reads the saved copy, so its numbers do not change each time it is rebuilt. To rerun the search, delete <code>data/cv_rcts_demo.csv</code>.</p>
+<p>We use it to find randomised trials in five cardiovascular conditions published in six general and cardiology journals in 2023 and 2024. The search was run once and saved; the book reads the saved copies, so its numbers do not change each time it is rebuilt. To rerun the search, delete <code>data/cv_rcts_demo.csv</code> or its log, <code>data/cv_rcts_demo_log.csv</code>.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"data/cv_rcts_demo.csv"</span>)) {</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  cv_rcts <span class="ot">&lt;-</span> <span class="fu">fetch_rcts</span>(</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">mesh_terms =</span> <span class="fu">c</span>(<span class="st">"heart failure"</span>, <span class="st">"atrial fibrillation"</span>,</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"coronary artery disease"</span>, <span class="st">"hypertension"</span>, <span class="st">"stroke"</span>),</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">journals   =</span> <span class="fu">c</span>(<span class="st">"N Engl J Med"</span>, <span class="st">"Lancet"</span>, <span class="st">"JAMA"</span>, <span class="st">"BMJ"</span>,</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"JAMA Cardiol"</span>, <span class="st">"Circulation"</span>),</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">start      =</span> <span class="st">"2023/01/01"</span>,</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">end        =</span> <span class="st">"2024/12/31"</span>,</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">out_csv    =</span> <span class="st">"data/cv_rcts_demo.csv"</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>cv_rcts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/cv_rcts_demo.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(cv_rcts)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rerun the search only if either saved file is missing</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"data/cv_rcts_demo.csv"</span>) <span class="sc">||</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"data/cv_rcts_demo_log.csv"</span>)) {</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  cv_rcts <span class="ot">&lt;-</span> <span class="fu">fetch_rcts</span>(</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">mesh_terms =</span> <span class="fu">c</span>(<span class="st">"heart failure"</span>, <span class="st">"atrial fibrillation"</span>,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"coronary artery disease"</span>, <span class="st">"hypertension"</span>, <span class="st">"stroke"</span>),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">journals   =</span> <span class="fu">c</span>(<span class="st">"N Engl J Med"</span>, <span class="st">"Lancet"</span>, <span class="st">"JAMA"</span>, <span class="st">"BMJ"</span>,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"JAMA Cardiol"</span>, <span class="st">"Circulation"</span>),</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">start      =</span> <span class="st">"2023/01/01"</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">end        =</span> <span class="st">"2024/12/31"</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">out_csv    =</span> <span class="st">"data/cv_rcts_demo.csv"</span>)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>cv_rcts <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/cv_rcts_demo.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(cv_rcts)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 221</code></pre>
 </div>
 </div>
-<p>The search retrieved 221 articles. <a href="#tbl-cv-rcts" class="quarto-xref">Table&nbsp;<span>2.3</span></a> shows the first few.</p>
+<p>The search log saved alongside the records documents the search:</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cv_rcts <span class="sc">|&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(PMID, Title, JournalAbbrev, Year) <span class="sc">|&gt;</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>) <span class="sc">|&gt;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Title =</span> <span class="fu">str_trunc</span>(Title, <span class="dv">70</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"PMID"</span>, <span class="st">"Title"</span>, <span class="st">"Journal"</span>, <span class="st">"Year"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>search_log <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/cv_rcts_demo_log.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>search_log <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(database, date, count, n_fetched) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Database"</span>, <span class="st">"Date searched"</span>, <span class="st">"Records reported"</span>, <span class="st">"Records downloaded"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 37%">
+<col style="width: 17%">
+<col style="width: 21%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Database</th>
+<th style="text-align: left;">Date searched</th>
+<th style="text-align: right;">Records reported</th>
+<th style="text-align: right;">Records downloaded</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">MEDLINE (PubMed, via rentrez)</td>
+<td style="text-align: left;">2026-11-29</td>
+<td style="text-align: right;">221</td>
+<td style="text-align: right;">221</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The two counts should agree. If fewer records were downloaded than PubMed reported, <code>retmax</code> was too small, or some records were not journal articles (for instance book chapters, which <code>parse_article()</code> skips); either way the difference must be explained before screening starts. The full query is kept in <code>search_log$query</code>, ready to be pasted into the review’s search appendix.</p>
+<p>The search retrieved 221 articles. <a href="#tbl-cv-rcts" class="quarto-xref">Table&nbsp;<span>2.3</span></a> shows the first few. Notice that although we requested RCTs from 2023-24, the first few entries are from 2025. This arises as in PubMed, [PDAT] matches a record if either its online publication date (EpubDate) or its print issue date falls inside 2023/01/01:2024/12/31 and thus RCTs published online ahead of print in late 2024 (for instance, November or December 2024) are indexed with a 2024 electronic [PDAT], but are later assigned to a formal print issue in early 2025.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cv_rcts <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(PMID, Title, JournalAbbrev, Year) <span class="sc">|&gt;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">4</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Title =</span> <span class="fu">str_trunc</span>(Title, <span class="dv">70</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"PMID"</span>, <span class="st">"Title"</span>, <span class="st">"Journal"</span>, <span class="st">"Year"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="tbl-cv-rcts" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -1122,13 +1201,13 @@ Table&nbsp;2.3: The first four records retrieved.
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cv_rcts <span class="sc">|&gt;</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(JournalAbbrev, Year) <span class="sc">|&gt;</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(Year), <span class="at">y =</span> n, <span class="at">fill =</span> JournalAbbrev)) <span class="sc">+</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="st">"dodge"</span>) <span class="sc">+</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_brewer</span>(<span class="at">palette =</span> <span class="st">"Set2"</span>) <span class="sc">+</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Number of trials"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>cv_rcts <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(JournalAbbrev, Year) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">factor</span>(Year), <span class="at">y =</span> n, <span class="at">fill =</span> JournalAbbrev)) <span class="sc">+</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="st">"dodge"</span>) <span class="sc">+</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_brewer</span>(<span class="at">palette =</span> <span class="st">"Set2"</span>) <span class="sc">+</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Number of trials"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-cv-rcts" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -1151,19 +1230,19 @@ Figure&nbsp;2.3: Randomised trials retrieved, by journal and year.
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"data/epmc_hf_trials.csv"</span>)) {</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  epmc_hf <span class="ot">&lt;-</span> europepmc<span class="sc">::</span><span class="fu">epmc_search</span>(</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">query  =</span> <span class="st">'MESH:"Heart Failure" AND PUB_TYPE:"Clinical Trial" AND FIRST_PDATE:[2022 TO 2024]'</span>,</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">limit  =</span> <span class="dv">500</span>,</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">output =</span> <span class="st">"parsed"</span>)</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write.csv</span>(epmc_hf, <span class="st">"data/epmc_hf_trials.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>epmc_hf <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/epmc_hf_trials.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>epmc_hf <span class="sc">|&gt;</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(title, journalTitle, pubYear, pmid) <span class="sc">|&gt;</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">title =</span> <span class="fu">str_trunc</span>(title, <span class="dv">70</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Title"</span>, <span class="st">"Journal"</span>, <span class="st">"Year"</span>, <span class="st">"PMID"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">file.exists</span>(<span class="st">"data/epmc_hf_trials.csv"</span>)) {</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  epmc_hf <span class="ot">&lt;-</span> europepmc<span class="sc">::</span><span class="fu">epmc_search</span>(</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">query  =</span> <span class="st">'MESH:"Heart Failure" AND PUB_TYPE:"Clinical Trial" AND FIRST_PDATE:[2022 TO 2024]'</span>,</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">limit  =</span> <span class="dv">500</span>,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">output =</span> <span class="st">"parsed"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">write.csv</span>(epmc_hf, <span class="st">"data/epmc_hf_trials.csv"</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>epmc_hf <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/epmc_hf_trials.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>epmc_hf <span class="sc">|&gt;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(title, journalTitle, pubYear, pmid) <span class="sc">|&gt;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">title =</span> <span class="fu">str_trunc</span>(title, <span class="dv">70</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Title"</span>, <span class="st">"Journal"</span>, <span class="st">"Year"</span>, <span class="st">"PMID"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1214,7 +1293,7 @@ API keys
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Without an NCBI API key you may make three requests per second; with one, ten. Register at <a href="https://www.ncbi.nlm.nih.gov/account/">ncbi.nlm.nih.gov/account</a>, then store the key in your <code>.Renviron</code> file (<code>ENTREZ_KEY=...</code>), where <code>rentrez</code> finds it automatically. Never put API keys in scripts or commit them to version control.</p>
+<p>Without an NCBI API key you may make three requests per second which explains the <code>Sys.sleep(0.34)</code> linde of code in the above <code>fetch-rct()</code>; with an API you may make ten. requests per second. Register at <a href="https://www.ncbi.nlm.nih.gov/account/">ncbi.nlm.nih.gov/account</a>, then store the key in your <code>.Renviron</code> file (<code>ENTREZ_KEY=...</code>), where <code>rentrez</code> finds it automatically. Never put API keys in scripts or commit them to version control.</p>
 </div>
 </div>
 </section>
@@ -1245,50 +1324,295 @@ Validate before you rely on it
 </section>
 <section id="sec-search-loop" class="level2" data-number="2.8">
 <h2 data-number="2.8" class="anchored" data-anchor-id="sec-search-loop"><span class="header-section-number">2.8</span> Closing the loop: from search to flow diagram</h2>
-<p>The flow diagram in <a href="#sec-search-prisma" class="quarto-xref"><span>Section 2.5.3</span></a> used numbers typed by hand. In a scripted review, every number is a variable produced by the search and screening code, and is never retyped. Here the objects are stand-ins, with the same numbers as <a href="#fig-prisma-mermaid" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>; in your own review they would already exist, created by your database searches and screening.</p>
+<p>The flow diagram in <a href="#sec-search-prisma" class="quarto-xref"><span>Section 2.5.3</span></a> used numbers typed by hand. In a scripted review, every number is a variable produced by the search and screening code, and is never retyped. How each number is obtained depends on the source: some databases can be queried from R, others cannot.</p>
+<section id="medline-counted-by-the-search-code" class="level3" data-number="2.8.1">
+<h3 data-number="2.8.1" class="anchored" data-anchor-id="medline-counted-by-the-search-code"><span class="header-section-number">2.8.1</span> MEDLINE: counted by the search code</h3>
+<p>The PubMed search in <a href="#sec-search-function" class="quarto-xref"><span>Section 2.6.4</span></a> saved its own log, so the MEDLINE count is simply read from the saved records and checked against the log:</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Stand-ins for objects your own pipeline would create</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>central_search <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">count =</span> <span class="dv">841</span>)       <span class="co"># e.g. from a CENTRAL export</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>medline_search <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">count =</span> <span class="dv">1923</span>)      <span class="co"># e.g. rentrez::entrez_search()</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>embase_search  <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">count =</span> <span class="dv">2417</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>registers_n    <span class="ot">&lt;-</span> <span class="dv">142</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>greylit_n      <span class="ot">&lt;-</span> <span class="dv">37</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>deduped_df     <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3961</span>)  <span class="co"># after deduplication</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>passed_ta_df   <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">420</span>)   <span class="co"># passed title/abstract screening</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>included_df    <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">42</span>,</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>                             <span class="at">in_meta_analysis =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="cn">TRUE</span>, <span class="dv">38</span>), <span class="fu">rep</span>(<span class="cn">FALSE</span>, <span class="dv">4</span>)))</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="co"># One object holding every number in the flow diagram</span></span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">central      =</span> central_search<span class="sc">$</span>count,</span>
-<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">medline      =</span> medline_search<span class="sc">$</span>count,</span>
-<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">embase       =</span> embase_search<span class="sc">$</span>count,</span>
-<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">other        =</span> registers_n <span class="sc">+</span> greylit_n,</span>
-<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">no_dupes     =</span> <span class="fu">nrow</span>(deduped_df),</span>
-<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">ta_excluded  =</span> <span class="fu">nrow</span>(deduped_df) <span class="sc">-</span> <span class="fu">nrow</span>(passed_ta_df),</span>
-<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">full_text    =</span> <span class="fu">nrow</span>(passed_ta_df),</span>
-<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">ft_excluded  =</span> <span class="fu">nrow</span>(passed_ta_df) <span class="sc">-</span> <span class="fu">nrow</span>(included_df),</span>
-<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">qualitative  =</span> <span class="fu">nrow</span>(included_df),</span>
-<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">quantitative =</span> <span class="fu">sum</span>(included_df<span class="sc">$</span>in_meta_analysis))</span>
-<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(counts)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>medline_n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(cv_rcts)        <span class="co"># records downloaded = records entering screening</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (medline_n <span class="sc">&lt;</span> search_log<span class="sc">$</span>count) {</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">warning</span>(<span class="st">"Fewer records downloaded than PubMed reported: check retmax"</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>medline_n</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>List of 10
- $ central     : num 841
- $ medline     : num 1923
- $ embase      : num 2417
- $ other       : num 179
- $ no_dupes    : int 3961
- $ ta_excluded : int 3541
- $ full_text   : int 420
- $ ft_excluded : int 378
- $ qualitative : int 42
- $ quantitative: int 38</code></pre>
+<pre><code>[1] 221</code></pre>
 </div>
 </div>
-<p>The same <code>counts</code> object can feed <code>PRISMA2020</code> (replace the typed numbers in <a href="#sec-search-prisma" class="quarto-xref"><span>Section 2.5.3</span></a> with <code>counts$...</code>) and a Mermaid diagram built with <code>glue()</code> and drawn by <code>DiagrammeR::mermaid()</code>. Change the search, rerun the script, and every diagram and number in the report updates together.</p>
+<p>PRISMA asks for the number of records <em>identified</em> in each source, that is, the records that were brought into the review. That is why <code>nrow(cv_rcts)</code> rather than <code>search_log$count</code> is used, with a check that the two agree.</p>
+</section>
+<section id="central-and-embase-counted-from-exported-files" class="level3" data-number="2.8.2">
+<h3 data-number="2.8.2" class="anchored" data-anchor-id="central-and-embase-counted-from-exported-files"><span class="header-section-number">2.8.2</span> CENTRAL and Embase: counted from exported files</h3>
+<p>CENTRAL and Embase cannot be searched from R in the same way, for reasons that have nothing to do with R itself.</p>
+<ul>
+<li><strong>MEDLINE is a public resource.</strong> It is produced by the US National Library of Medicine, and NCBI provides a free, documented web interface for programs (the E-utilities API), open to anyone without a login. <code>rentrez</code> is simply an R wrapper around that API.</li>
+<li><strong>Embase is a commercial database.</strong> It is owned by Elsevier and reached through Embase.com or Ovid under an institutional subscription. The subscription covers searching through the web interface by a person; programmatic access, where offered at all, requires a separate agreement and key, and the licence terms generally forbid automated bulk querying or scraping. There is no R package for it.</li>
+<li><strong>CENTRAL is also a licensed product.</strong> It is part of the Cochrane Library, published by Wiley, and is searched through the Cochrane Library website or through Ovid or EBSCO. None of these offers a public search API.</li>
+<li><strong>The search syntax differs.</strong> Each platform has its own syntax and controlled vocabulary (Emtree in Embase rather than MeSH), so the MEDLINE query cannot simply be reused. Each strategy is translated by hand, ideally with an information specialist (<a href="#sec-search-press" class="quarto-xref"><span>Section 2.4.5</span></a>).</li>
+</ul>
+<p>The workflow for these databases therefore has a manual step, but it can still be reproducible:</p>
+<ol type="1">
+<li>Run the final strategy in the platform’s web interface, and record the date, the platform and the number of hits shown on screen.</li>
+<li>Copy the complete strategy, line by line, into the search appendix.</li>
+<li>Export <strong>every</strong> record, not only a selection, in RIS format (a plain-text exchange format that every reference manager reads). Most platforms cap the number of records per export, so a large search is exported in several files.</li>
+<li>Save the files <strong>unmodified</strong>, with the database and date in the name (for example <code>data/raw/embase_2026-11-15_part1.ris</code>), and keep them under version control. The export, not the on-screen number, is the permanent record of the search: running the same strategy later will give a different count.</li>
+<li>Let R count the records in the files. If the count differs from the number shown on screen, an export file is probably missing.</li>
+</ol>
+<p>Each record in an RIS file begins with a <code>TY  -</code> (type) line, so counting records is simply counting those lines. In practice a package such as <code>synthesisr</code> reads the files into a data frame, which is also what deduplication and screening need. The book has no CENTRAL or Embase exports, so this code is not run:</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(synthesisr)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># All export files for each database (several files if the export was split)</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>central_files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"data/raw"</span>, <span class="at">pattern =</span> <span class="st">"^central_.*</span><span class="sc">\\</span><span class="st">.ris$"</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>embase_files  <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="st">"data/raw"</span>, <span class="at">pattern =</span> <span class="st">"^embase_.*</span><span class="sc">\\</span><span class="st">.ris$"</span>,  <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Read them into data frames, one row per record</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>central_refs <span class="ot">&lt;-</span> <span class="fu">read_refs</span>(central_files)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>embase_refs  <span class="ot">&lt;-</span> <span class="fu">read_refs</span>(embase_files)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>central_n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(central_refs)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>embase_n  <span class="ot">&lt;-</span> <span class="fu">nrow</span>(embase_refs)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="co"># The same count without any package: one "TY  - " line per record</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>count_ris <span class="ot">&lt;-</span> <span class="cf">function</span>(files) {</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">vapply</span>(files, <span class="cf">function</span>(f) <span class="fu">sum</span>(<span class="fu">grepl</span>(<span class="st">"^TY  - "</span>, <span class="fu">readLines</span>(f, <span class="at">warn =</span> <span class="cn">FALSE</span>))),</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>             <span class="fu">numeric</span>(<span class="dv">1</span>)))</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a><span class="fu">count_ris</span>(central_files)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>Trial registers lie in between: ClinicalTrials.gov has a free public API and can be searched from code, whereas most other registers and grey-literature sources are searched by hand and counted from exports in the same way.</p>
+</section>
+<section id="assembling-the-counts" class="level3" data-number="2.8.3">
+<h3 data-number="2.8.3" class="anchored" data-anchor-id="assembling-the-counts"><span class="header-section-number">2.8.3</span> Assembling the counts</h3>
+<p>All the numbers then go into a single object. MEDLINE is the real count from our search. Because the book has no CENTRAL, Embase, register or screening data, those numbers are placeholders; in your own review they would come from your export files and screening decisions.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Placeholders for sources searched by hand (in a real review, from the</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># export files, as in the count-exports chunk above)</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>central_n   <span class="ot">&lt;-</span> <span class="dv">841</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>embase_n    <span class="ot">&lt;-</span> <span class="dv">2417</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>registers_n <span class="ot">&lt;-</span> <span class="dv">142</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>greylit_n   <span class="ot">&lt;-</span> <span class="dv">37</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Placeholders for the screening results</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>n_duplicates <span class="ot">&lt;-</span> <span class="dv">1004</span>                        <span class="co"># removed by deduplication</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>passed_ta_df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">420</span>)      <span class="co"># passed title/abstract screening</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>included_df  <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">42</span>,       <span class="co"># included after full-text review</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>                           <span class="at">in_meta_analysis =</span> <span class="fu">c</span>(<span class="fu">rep</span>(<span class="cn">TRUE</span>, <span class="dv">38</span>), <span class="fu">rep</span>(<span class="cn">FALSE</span>, <span class="dv">4</span>)))</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>ft_reasons   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Wrong population"</span>   <span class="ot">=</span> <span class="dv">189</span>,   <span class="co"># reasons for full-text exclusion</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Wrong intervention"</span> <span class="ot">=</span> <span class="dv">97</span>,</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Wrong outcome"</span>      <span class="ot">=</span> <span class="dv">62</span>,</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Duplicate study"</span>    <span class="ot">=</span> <span class="dv">30</span>)</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a><span class="co"># One object holding every number in the flow diagram</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">central =</span> central_n, <span class="at">medline =</span> medline_n, <span class="at">embase =</span> embase_n,</span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>               <span class="at">registers =</span> registers_n, <span class="at">greylit =</span> greylit_n)</span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>identified  <span class="ot">&lt;-</span> central_n <span class="sc">+</span> medline_n <span class="sc">+</span> embase_n <span class="sc">+</span> registers_n <span class="sc">+</span> greylit_n</span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>duplicates  <span class="ot">&lt;-</span> n_duplicates</span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>screened    <span class="ot">&lt;-</span> counts<span class="sc">$</span>identified <span class="sc">-</span> n_duplicates</span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>full_text   <span class="ot">&lt;-</span> <span class="fu">nrow</span>(passed_ta_df)</span>
+<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>ta_excluded <span class="ot">&lt;-</span> counts<span class="sc">$</span>screened <span class="sc">-</span> counts<span class="sc">$</span>full_text</span>
+<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>included    <span class="ot">&lt;-</span> <span class="fu">nrow</span>(included_df)</span>
+<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>ft_excluded <span class="ot">&lt;-</span> counts<span class="sc">$</span>full_text <span class="sc">-</span> counts<span class="sc">$</span>included</span>
+<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a>counts<span class="sc">$</span>meta        <span class="ot">&lt;-</span> <span class="fu">sum</span>(included_df<span class="sc">$</span>in_meta_analysis)</span>
+<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Internal consistency check: exclusion reasons must add up</span></span>
+<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">sum</span>(ft_reasons) <span class="sc">==</span> counts<span class="sc">$</span>ft_excluded)</span>
+<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(counts)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 13
+ $ central    : num 841
+ $ medline    : int 221
+ $ embase     : num 2417
+ $ registers  : num 142
+ $ greylit    : num 37
+ $ identified : num 3658
+ $ duplicates : num 1004
+ $ screened   : num 2654
+ $ full_text  : int 420
+ $ ta_excluded: num 2234
+ $ included   : int 42
+ $ ft_excluded: int 378
+ $ meta       : int 38</code></pre>
+</div>
+</div>
+<p>Every derived number (records screened, records excluded) is computed from the others rather than typed, and <code>stopifnot()</code> stops the script if the numbers do not add up, a check that hand-typed diagrams never get.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Why these numbers differ from <a href="#fig-prisma-mermaid" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The diagram below shows MEDLINE = 221, not 1923 as in <a href="#fig-prisma-mermaid" class="quarto-xref">Figure&nbsp;<span>2.1</span></a>. That figure used illustrative numbers; this one uses the real result of the search in <a href="#sec-search-function" class="quarto-xref"><span>Section 2.6.4</span></a>, which was deliberately narrow (six journals, two years), so it is far smaller than a real review’s MEDLINE search would be. The totals after deduplication and screening change accordingly. The difference is the point of this section: the diagram follows the data.</p>
+</div>
+</div>
+</section>
+<section id="drawing-the-diagrams-from-counts" class="level3" data-number="2.8.4">
+<h3 data-number="2.8.4" class="anchored" data-anchor-id="drawing-the-diagrams-from-counts"><span class="header-section-number">2.8.4</span> Drawing the diagrams from <code>counts</code></h3>
+<p>The Mermaid diagram of <a href="#sec-search-prisma" class="quarto-xref"><span>Section 2.5.3</span></a> becomes a template. <code>glue()</code> inserts each value of <code>counts</code> where its name appears in braces, and the chunk option <code>output: asis</code> passes the result to Quarto as a Mermaid block, which Quarto draws exactly as if it had been typed:</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glue)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Exclusion reasons, one per line inside the box</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>reasons <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">glue</span>(<span class="st">"{names(ft_reasons)}: {ft_reasons}"</span>), <span class="at">collapse =</span> <span class="st">"&lt;br/&gt;"</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>mermaid_code <span class="ot">&lt;-</span> <span class="fu">glue</span>(<span class="st">'</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="st">flowchart TD</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="st">  A["Records from databases&lt;br/&gt;CENTRAL = {counts$central}&lt;br/&gt;MEDLINE = {counts$medline}&lt;br/&gt;Embase = {counts$embase}"] --&gt; B</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="st">  A2["Other sources&lt;br/&gt;Registers = {counts$registers}&lt;br/&gt;Grey literature = {counts$greylit}"] --&gt; B</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="st">  B["Records identified: n = {counts$identified}&lt;br/&gt;Duplicates removed: n = {counts$duplicates}"] --&gt; C</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="st">  C["Titles and abstracts screened&lt;br/&gt;n = {counts$screened}"] --&gt; D</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="st">  C --&gt; E["Excluded&lt;br/&gt;n = {counts$ta_excluded}"]</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="st">  D["Full texts assessed&lt;br/&gt;n = {counts$full_text}"] --&gt; F</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="st">  D --&gt; G["Excluded, with reasons&lt;br/&gt;{reasons}&lt;br/&gt;n = {counts$ft_excluded}"]</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="st">  F["Studies included in the review&lt;br/&gt;n = {counts$included}"] --&gt; H</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="st">  H["Studies included in the meta-analysis&lt;br/&gt;n = {counts$meta}"]</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="st">'</span>)</span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"```{mermaid}"</span>, mermaid_code, <span class="st">"```"</span>, <span class="at">sep =</span> <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+<pre class="mermaid mermaid-js">flowchart TD
+  A["Records from databases&lt;br/&gt;CENTRAL = 841&lt;br/&gt;MEDLINE = 221&lt;br/&gt;Embase = 2417"] --&gt; B
+  A2["Other sources&lt;br/&gt;Registers = 142&lt;br/&gt;Grey literature = 37"] --&gt; B
+  B["Records identified: n = 3658&lt;br/&gt;Duplicates removed: n = 1004"] --&gt; C
+  C["Titles and abstracts screened&lt;br/&gt;n = 2654"] --&gt; D
+  C --&gt; E["Excluded&lt;br/&gt;n = 2234"]
+  D["Full texts assessed&lt;br/&gt;n = 420"] --&gt; F
+  D --&gt; G["Excluded, with reasons&lt;br/&gt;Wrong population: 189&lt;br/&gt;Wrong intervention: 97&lt;br/&gt;Wrong outcome: 62&lt;br/&gt;Duplicate study: 30&lt;br/&gt;n = 378"]
+  F["Studies included in the review&lt;br/&gt;n = 42"] --&gt; H
+  H["Studies included in the meta-analysis&lt;br/&gt;n = 38"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div>
+<p>Outside Quarto (for instance in the RStudio viewer), the same <code>mermaid_code</code> can be drawn with <code>DiagrammeR::mermaid(mermaid_code)</code>.</p>
+<p>The official PRISMA 2020 template works the same way: the code of <a href="#sec-search-prisma" class="quarto-xref"><span>Section 2.5.3</span></a> is unchanged except that every typed number is replaced by an element of <code>counts</code>. The result is <a href="#fig-prisma2020-auto" class="quarto-xref">Figure&nbsp;<span>2.4</span></a>; compare it with the hand-typed <a href="#fig-prisma2020" class="quarto-xref">Figure&nbsp;<span>2.2</span></a>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(PRISMA2020)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>set_n <span class="ot">&lt;-</span> <span class="cf">function</span>(df, field, n) { df<span class="sc">$</span>n[df<span class="sc">$</span>data <span class="sc">==</span> field] <span class="ot">&lt;-</span> n; df }</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>csv_file <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">"extdata"</span>, <span class="st">"PRISMA.csv"</span>, <span class="at">package =</span> <span class="st">"PRISMA2020"</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>flow_input <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(csv_file) <span class="sc">|&gt;</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"database_results"</span>,  counts<span class="sc">$</span>central <span class="sc">+</span> counts<span class="sc">$</span>medline <span class="sc">+</span> counts<span class="sc">$</span>embase) <span class="sc">|&gt;</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"register_results"</span>,  counts<span class="sc">$</span>registers) <span class="sc">|&gt;</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"duplicates"</span>,        counts<span class="sc">$</span>duplicates) <span class="sc">|&gt;</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"records_screened"</span>,  counts<span class="sc">$</span>screened) <span class="sc">|&gt;</span></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"records_excluded"</span>,  counts<span class="sc">$</span>ta_excluded) <span class="sc">|&gt;</span></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"dbr_sought_reports"</span>,       counts<span class="sc">$</span>full_text) <span class="sc">|&gt;</span></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"dbr_notretrieved_reports"</span>, <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"dbr_assessed"</span>,      counts<span class="sc">$</span>full_text) <span class="sc">|&gt;</span></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"dbr_excluded"</span>,      counts<span class="sc">$</span>ft_excluded) <span class="sc">|&gt;</span></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"new_studies"</span>,       counts<span class="sc">$</span>included) <span class="sc">|&gt;</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"new_reports"</span>,       counts<span class="sc">$</span>included) <span class="sc">|&gt;</span></span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"total_studies"</span>,     counts<span class="sc">$</span>included) <span class="sc">|&gt;</span></span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"total_reports"</span>,     counts<span class="sc">$</span>included) <span class="sc">|&gt;</span></span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"total_studies_ma"</span>,  counts<span class="sc">$</span>meta) <span class="sc">|&gt;</span></span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_n</span>(<span class="st">"total_reports_ma"</span>,  counts<span class="sc">$</span>meta)</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Grey literature is folded into the screened total here; PRISMA 2020 can</span></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a><span class="co"># show it in its own "other methods" arm with other = TRUE</span></span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a><span class="fu">PRISMA_flowdiagram</span>(<span class="fu">PRISMA_data</span>(flow_input),</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>                   <span class="at">interactive =</span> <span class="cn">TRUE</span>, <span class="at">previous =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>                   <span class="at">other =</span> <span class="cn">FALSE</span>, <span class="at">meta_analysis =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="fig-prisma2020-auto" class="cell-output-display quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-prisma2020-auto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<script>
+HTMLWidgets.addPostRenderHandler(function() {
+const node1 = document.getElementById("node1");
+    var linknode1 = "<a href='identification.html' target='_blank'>" + node1.innerHTML + "</a>";
+node1.innerHTML = linknode1;
+const node2 = document.getElementById("node2");
+    var linknode2 = "<a href='screening.html' target='_blank'>" + node2.innerHTML + "</a>";
+node2.innerHTML = linknode2;
+const node3 = document.getElementById("node3");
+    var linknode3 = "<a href='included.html' target='_blank'>" + node3.innerHTML + "</a>";
+node3.innerHTML = linknode3;
+const node4 = document.getElementById("node4");
+    var linknode4 = "<a href='newstud.html' target='_blank'>" + node4.innerHTML + "</a>";
+node4.innerHTML = linknode4;
+const node5 = document.getElementById("node5");
+    var linknode5 = "<a href='database_results.html' target='_blank'>" + node5.innerHTML + "</a>";
+node5.innerHTML = linknode5;
+const node6 = document.getElementById("node6");
+    var linknode6 = "<a href='duplicates.html' target='_blank'>" + node6.innerHTML + "</a>";
+node6.innerHTML = linknode6;
+const node7 = document.getElementById("node7");
+    var linknode7 = "<a href='records_screened.html' target='_blank'>" + node7.innerHTML + "</a>";
+node7.innerHTML = linknode7;
+const node8 = document.getElementById("node8");
+    var linknode8 = "<a href='records_excluded.html' target='_blank'>" + node8.innerHTML + "</a>";
+node8.innerHTML = linknode8;
+const node9 = document.getElementById("node9");
+    var linknode9 = "<a href='dbr_sought_reports.html' target='_blank'>" + node9.innerHTML + "</a>";
+node9.innerHTML = linknode9;
+const node10 = document.getElementById("node10");
+    var linknode10 = "<a href='dbr_notretrieved_reports.html' target='_blank'>" + node10.innerHTML + "</a>";
+node10.innerHTML = linknode10;
+const node11 = document.getElementById("node11");
+    var linknode11 = "<a href='dbr_assessed.html' target='_blank'>" + node11.innerHTML + "</a>";
+node11.innerHTML = linknode11;
+const node12 = document.getElementById("node12");
+    var linknode12 = "<a href='dbrexcludedrecords.html' target='_blank'>" + node12.innerHTML + "</a>";
+node12.innerHTML = linknode12;
+const node13 = document.getElementById("node13");
+    var linknode13 = "<a href='new_studies.html' target='_blank'>" + node13.innerHTML + "</a>";
+node13.innerHTML = linknode13;
+});
+</script>
+<div class="grViz html-widget html-fill-item" id="htmlwidget-4b023835ff37e8ad233b" style="width:100%;height:850px;"></div>
+<script>
+HTMLWidgets.addPostRenderHandler(function() {
+
+       const nodeMap = new Map([["node1","Identification"], ["node2","Screening"], ["node3","Included"]]);
+       for (const [node, label] of nodeMap) {
+         var theDiv = document.getElementById(node);
+         var theText = theDiv.querySelector("text");
+         var attrX = theText.getAttribute("x");
+         var attrY = theText.getAttribute("y");
+         theText.setAttribute("y",parseFloat(attrX))
+         theText.setAttribute("x",parseFloat(attrY)*-1)
+         theText.setAttribute("style","transform: rotate(-90deg);")
+         theText.setAttribute("dominant-baseline", "middle")
+         theText.innerHTML = label;
+       }
+    
+});
+</script>
+<script type="application/json" data-for="htmlwidget-4b023835ff37e8ad233b">{"x":{"diagram":"digraph TD {\n        graph[\n          splines = ortho,\n          layout = neato,\n          tooltip = \"Click the boxes for further information\",\n          outputorder = edgesfirst,\n        ]node [\n        shape = box,\n        fontsize = 7,\n        fontname = Helvetica,\n        color = Goldenrod1\n      ]\n      identification [\n        color = LightSteelBlue2,\n        label = \" \",\n        style = \"filled,rounded\",\n        pos = \"0,6.625!\",\n        width = 0.4,\n        height = 1.75,\n        tooltip = \"Blue identification box\"\n      ];\n      screening [\n        color = LightSteelBlue2,\n        label = \" \",\n        style = \"filled,rounded\",\n        pos = \"0,3.75!\",\n        width = 0.4,\n        height = 2.5,\n        tooltip = \"Blue screening box\"\n      ];\n      included [\n        color = LightSteelBlue2,\n        label = \" \",\n        style = \"filled,rounded\",\n        pos = \"0,0.25!\",\n        width = 0.4,\n        height = 3.5,\n        tooltip = \"Blue included box\"\n      ];\nnode [\n        shape = box,\n        fontsize = 7,\n        fontname = Helvetica,\n        color = Goldenrod1]\n        3 [\n          label = \"Identification of new studies via databases and registers\",\n          style = \"rounded,filled\",\n          width = 7.5,\n          height = 0.4,\n          pos = \"4.25,7.95!\",\n      tooltip = \"Yellow title box; Identification of new studies via databases and registers\"\n      ]\n        node [\n          shape = box,\n          fontname = Helvetica,\n          color = Black]\n        4 [\n          label = \"Records identified from:\nDatabases (n = 3,479)\nRegisters (n = 142)\",\n          width = 3.5,\n          height = 0.75,\n          pos = \"2.25,6.625!\",\n          tooltip = \"Records identified from: Databases and Registers\"\n        ]\n        node [\n          shape = box,\n          fontname = Helvetica,\n          color = Black]\n        5 [\n          label = \"Records removed before screening:\nDuplicate records (n = 1,004)\nRecords marked as ineligible by automation\ntools (n = 0)\nRecords removed for other reasons (n = 0)\",\n          width = 3.5,\n          height = 0.5,\n          pos = \"6.25,6.625!\",\n          tooltip = \"Duplicate records\"\n        ]\n        node [\n          shape = box,\n          fontname = Helvetica,\n          color = Black\n        ]\n        6 [\n          label = \"Records screened\n(n = 2,654)\",\n          width = 3.5,\n          height = 0.5,\n          pos = \"2.25,4.75!\",\n          tooltip = \"Records screened (databases and registers)\"\n        ]\n        node [\n          shape = box,\n          fontname = Helvetica,\n          color = Black\n        ]\n        7 [\n          label = \"Records excluded\n(n = 2,234)\",\n          width = 3.5,\n          height = 0.5,\n          pos = \"6.25,4.75!\",\n          tooltip = \"Records excluded (databases and registers)\"\n        ]\n        node [\n          shape = box,\n          fontname = Helvetica,\n          color = Black]\n      8 [\n        label = \"Reports sought for retrieval\n(n = 420)\",\n        width = 3.5,\n        height = 0.5,\n        pos = \"2.25,3.75!\",\n        tooltip = \"Reports sought for retrieval (databases and registers)\"\n      ]\n      node [\n        shape = box,\n        fontname = Helvetica,\n        color = Black]\n      9 [\n        label = \"Reports not retrieved\n(n = 0)\",\n        width = 3.5,\n        height = 0.5,\n        pos = \"6.25,3.75!\",\n        tooltip = \"Reports not retrieved (databases and registers)\"\n      ]\n      node [\n        shape = box,\n        fontname = Helvetica,\n        color = Black]\n        10 [\n          label = \"Reports assessed for eligibility\n(n = 420)\",\n          width = 3.5,\n          height = 0.5,\n          pos = \"2.25,2.75!\",\n          tooltip = \"Reports assessed for eligibility (databases and registers)\"\n        ]\n        node [\n          shape = box,\n          fontname = Helvetica,\n          color = Black,\n          fillcolor = White,\n          style = filled\n        ]\n        11 [\n          label = \"Reports excluded:\n (n = 378)\",\n          width = 3.5,\n          height = 0.5,\n          pos = \"6.25,2.75!\",\n      tooltip = \"Reports excluded (databases and registers)\"\n      ]\n      node [\n        shape = box,\n        fontname = Helvetica,\n        color = Black,\n      fillcolor = \"\",\n      style = solid\n      ]\n      12 [\n        label = \"New studies included in review\n(n = 42)\nReports of new included studies\n(n = 42)\",\n        width = 3.5,\n        height = 1,\n        pos = \"2.25,1!\",\n        tooltip = \"New studies included in review\"\n      ]node [\n      shape = box,\n      fontname = Helvetica,\n      color = Black,\n      fillcolor = \"\",\n      style = solid\n    ]\n    23 [\n      label = \"Total studies included in\nmeta-analysis (n = 38)\nReports of total included studies\nin meta-analysis (n = 38)\",\n      width = 3.5,\n      height = 1,\n      pos = \"2.25,-0.5!\",\n      tooltip = \"Total studies included in meta-analysis\"\n    ]node [\n        shape = square,\n        width = 0,\n        color=White\n      ]\n\n\nnode [\n        shape = square,\n        width = 0,\n        style=invis\n      ]\n      C [\n        label = \"\",\n        width = 3.5,\n        height = 0.5,\n        pos = \"6.25,2.75!\",\n        tooltip = \"\"\n      ]\n      subgraph cluster1 {\n        edge [\n          style = invis\n      ]\n      3->4;\n      3->5;\n      edge [\n        color = Black,\n        arrowhead = normal,\n        arrowtail = none,\n        style = filled\n      ]\n      4->5;\n      4->6;\n      6->7;\n      6->8;\n      8->9;\n      8->10;\n      10->C;\n      10->12;\n      edge [\n      style = invis\n      ]\n      5->7;\n      7->9;\n      9->11;\n      \n      }\nedge [\n          color = \"Black\",\n          arrowhead = \"normal\",\n          arrowtail = \"none\"\n        ]\n        12->23;\n\n\n\n{\n      rank = same; 3}\n      {\n      rank = same; 4; 5}\n        {\n          rank = same; 6; 7\n        }\n        {\n          rank = same; 8; 9}\n      {\n      rank = same; 10; 11}\n      {\n      rank = same; 12}\n      }","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-prisma2020-auto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.4: The official PRISMA 2020 flow diagram, drawn from the <code>counts</code> object.
+</figcaption>
+</figure>
+</div>
+</div>
+<p>Change the search, rerun the script, and every diagram and number in the report updates together: rerun <code>fetch_rcts()</code> with a new date range and the MEDLINE box, the screening totals and the inline numbers in the text all follow, with no number retyped.</p>
+</section>
 </section>
 <section id="sec-search-current" class="level2" data-number="2.9">
 <h2 data-number="2.9" class="anchored" data-anchor-id="sec-search-current"><span class="header-section-number">2.9</span> Keeping the search current</h2>
@@ -1296,20 +1620,20 @@ Validate before you rely on it
 <ol type="1">
 <li><strong>Search alerts.</strong> PubMed’s “Create alert” emails new records matching a saved search.</li>
 <li><strong>Scheduled reruns.</strong> A scripted search can be rerun automatically, for example with a scheduled job or GitHub Actions, and new records flagged.</li>
-<li><strong>Living systematic reviews</strong>, which are updated continuously as new evidence appears, with pre-specified rules for when the analysis is redone <span class="citation" data-cites="elliott2017living">(<a href="references.html#ref-elliott2017living" role="doc-biblioref">13</a>)</span>.</li>
+<li><strong>Living systematic reviews</strong>, which are updated continuously as new evidence appears, with pre-specified rules for when the analysis is redone <span class="citation" data-cites="elliott2017living">(<a href="references.html#ref-elliott2017living" role="doc-biblioref">14</a>)</span>.</li>
 </ol>
 <p>With <code>fetch_rcts()</code>, an update is just a new date range:</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>last_run <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2024-12-01"</span>)</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>today    <span class="ot">&lt;-</span> <span class="fu">Sys.Date</span>()</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>new_results <span class="ot">&lt;-</span> <span class="fu">fetch_rcts</span>(</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">mesh_terms =</span> <span class="st">"heart failure"</span>,</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">start      =</span> <span class="fu">format</span>(last_run, <span class="st">"%Y/%m/%d"</span>),</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">end        =</span> <span class="fu">format</span>(today, <span class="st">"%Y/%m/%d"</span>),</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_csv    =</span> <span class="fu">paste0</span>(<span class="st">"data/update_"</span>, today, <span class="st">".csv"</span>))</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">nrow</span>(new_results), <span class="st">"new articles since"</span>, <span class="fu">format</span>(last_run), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>last_run <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="st">"2024-12-01"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>today    <span class="ot">&lt;-</span> <span class="fu">Sys.Date</span>()</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>new_results <span class="ot">&lt;-</span> <span class="fu">fetch_rcts</span>(</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">mesh_terms =</span> <span class="st">"heart failure"</span>,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">start      =</span> <span class="fu">format</span>(last_run, <span class="st">"%Y/%m/%d"</span>),</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">end        =</span> <span class="fu">format</span>(today, <span class="st">"%Y/%m/%d"</span>),</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">out_csv    =</span> <span class="fu">paste0</span>(<span class="st">"data/update_"</span>, today, <span class="st">".csv"</span>))</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">nrow</span>(new_results), <span class="st">"new articles since"</span>, <span class="fu">format</span>(last_run), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p>Searches should be updated shortly before a review is submitted, and in any case no more than 12 months before publication <span class="citation" data-cites="lefebvre_ch4">(<a href="references.html#ref-lefebvre_ch4" role="doc-biblioref">3</a>)</span>.</p>
@@ -1397,8 +1721,8 @@ Table&nbsp;2.4: Common search mistakes and their remedies.
 <h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
 <ul>
 <li><span class="citation" data-cites="lefebvre_ch4">(<a href="references.html#ref-lefebvre_ch4" role="doc-biblioref">3</a>)</span>, Chapter 4 of the <em>Cochrane Handbook</em>: the standard reference on searching and selecting studies.</li>
-<li><span class="citation" data-cites="mcgowan2016press">(<a href="references.html#ref-mcgowan2016press" role="doc-biblioref">9</a>)</span> for the PRESS checklist.</li>
-<li><span class="citation" data-cites="page2021prisma">(<a href="references.html#ref-page2021prisma" role="doc-biblioref">10</a>)</span> and <span class="citation" data-cites="haddaway2022prisma">(<a href="references.html#ref-haddaway2022prisma" role="doc-biblioref">11</a>)</span> for PRISMA 2020 and its R package.</li>
+<li><span class="citation" data-cites="mcgowan2016press">(<a href="references.html#ref-mcgowan2016press" role="doc-biblioref">10</a>)</span> for the PRESS checklist.</li>
+<li><span class="citation" data-cites="page2021prisma">(<a href="references.html#ref-page2021prisma" role="doc-biblioref">11</a>)</span> and <span class="citation" data-cites="haddaway2022prisma">(<a href="references.html#ref-haddaway2022prisma" role="doc-biblioref">12</a>)</span> for PRISMA 2020 and its R package.</li>
 <li>The documentation of <a href="https://cran.r-project.org/package=rentrez"><code>rentrez</code></a> and <a href="https://cran.r-project.org/package=europepmc"><code>europepmc</code></a>.</li>
 </ul>
 
@@ -1422,26 +1746,29 @@ Table&nbsp;2.4: Common search mistakes and their remedies.
 <div id="ref-jefferson2014" class="csl-entry" role="listitem">
 <div class="csl-left-margin">6. </div><div class="csl-right-inline">Jefferson T, Jones M, Doshi P, Spencer EA, Onakpoya I, Heneghan CJ. <a href="https://doi.org/10.1136/bmj.g2545">Oseltamivir for influenza in adults and children: Systematic review of clinical study reports and summary of regulatory comments</a>. BMJ. 2014;348:g2545. </div>
 </div>
+<div id="ref-alltrials" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Chalmers I, Glasziou P, Godlee F. <a href="https://doi.org/10.1136/bmj.f105">All trials must be registered and the results published</a>. BMJ. 2013;346:f105. </div>
+</div>
 <div id="ref-lelorier1997" class="csl-entry" role="listitem">
-<div class="csl-left-margin">7. </div><div class="csl-right-inline">LeLorier J, Grégoire G, Benhaddad A, Lapierre J, Derderian F. <a href="https://doi.org/10.1056/NEJM199708213370806">Discrepancies between meta-analyses and subsequent large randomized, controlled trials</a>. New England Journal of Medicine. 1997;337:536–42. </div>
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">LeLorier J, Grégoire G, Benhaddad A, Lapierre J, Derderian F. <a href="https://doi.org/10.1056/NEJM199708213370806">Discrepancies between meta-analyses and subsequent large randomized, controlled trials</a>. New England Journal of Medicine. 1997;337:536–42. </div>
 </div>
 <div id="ref-gregoire1995" class="csl-entry" role="listitem">
-<div class="csl-left-margin">8. </div><div class="csl-right-inline">Grégoire G, Derderian F, Le Lorier J. <a href="https://doi.org/10.1016/0895-4356(94)00098-B">Selecting the language of the publications included in a meta-analysis: Is there a <span class="nocase">Tower of Babel</span> bias?</a> Journal of Clinical Epidemiology. 1995;48:159–63. </div>
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">Grégoire G, Derderian F, Le Lorier J. <a href="https://doi.org/10.1016/0895-4356(94)00098-B">Selecting the language of the publications included in a meta-analysis: Is there a <span class="nocase">Tower of Babel</span> bias?</a> Journal of Clinical Epidemiology. 1995;48:159–63. </div>
 </div>
 <div id="ref-mcgowan2016press" class="csl-entry" role="listitem">
-<div class="csl-left-margin">9. </div><div class="csl-right-inline">McGowan J, Sampson M, Salzwedel DM, Cogo E, Foerster V, Lefebvre C. <a href="https://doi.org/10.1016/j.jclinepi.2016.01.021"><span>PRESS</span> peer review of electronic search strategies: 2015 guideline statement</a>. Journal of Clinical Epidemiology. 2016;75:40–6. </div>
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">McGowan J, Sampson M, Salzwedel DM, Cogo E, Foerster V, Lefebvre C. <a href="https://doi.org/10.1016/j.jclinepi.2016.01.021"><span>PRESS</span> peer review of electronic search strategies: 2015 guideline statement</a>. Journal of Clinical Epidemiology. 2016;75:40–6. </div>
 </div>
 <div id="ref-page2021prisma" class="csl-entry" role="listitem">
-<div class="csl-left-margin">10. </div><div class="csl-right-inline">Page MJ, McKenzie JE, Bossuyt PM, Boutron I, Hoffmann TC, Mulrow CD, et al. <a href="https://doi.org/10.1136/bmj.n71">The <span>PRISMA</span> 2020 statement: An updated guideline for reporting systematic reviews</a>. BMJ. 2021;372:n71. </div>
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Page MJ, McKenzie JE, Bossuyt PM, Boutron I, Hoffmann TC, Mulrow CD, et al. <a href="https://doi.org/10.1136/bmj.n71">The <span>PRISMA</span> 2020 statement: An updated guideline for reporting systematic reviews</a>. BMJ. 2021;372:n71. </div>
 </div>
 <div id="ref-haddaway2022prisma" class="csl-entry" role="listitem">
-<div class="csl-left-margin">11. </div><div class="csl-right-inline">Haddaway NR, Page MJ, Pritchard CC, McGuinness LA. <a href="https://doi.org/10.1002/cl2.1230"><span>PRISMA2020</span>: An <span>R</span> package and <span>Shiny</span> app for producing <span>PRISMA</span> 2020-compliant flow diagrams, with interactivity for optimised digital transparency and open synthesis</a>. Campbell Systematic Reviews. 2022;18:e1230. </div>
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">Haddaway NR, Page MJ, Pritchard CC, McGuinness LA. <a href="https://doi.org/10.1002/cl2.1230"><span>PRISMA2020</span>: An <span>R</span> package and <span>Shiny</span> app for producing <span>PRISMA</span> 2020-compliant flow diagrams, with interactivity for optimised digital transparency and open synthesis</a>. Campbell Systematic Reviews. 2022;18:e1230. </div>
 </div>
 <div id="ref-landis1977" class="csl-entry" role="listitem">
-<div class="csl-left-margin">12. </div><div class="csl-right-inline">Landis JR, Koch GG. <a href="https://doi.org/10.2307/2529310">The measurement of observer agreement for categorical data</a>. Biometrics. 1977;33:159–74. </div>
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">Landis JR, Koch GG. <a href="https://doi.org/10.2307/2529310">The measurement of observer agreement for categorical data</a>. Biometrics. 1977;33:159–74. </div>
 </div>
 <div id="ref-elliott2017living" class="csl-entry" role="listitem">
-<div class="csl-left-margin">13. </div><div class="csl-right-inline">Elliott JH, Synnot A, Turner T, Simmonds M, Akl EA, McDonald S, et al. <a href="https://doi.org/10.1016/j.jclinepi.2017.08.010">Living systematic review: 1. <span>Introduction</span>—the why, what, when, and how</a>. Journal of Clinical Epidemiology. 2017;91:23–30. </div>
+<div class="csl-left-margin">14. </div><div class="csl-right-inline">Elliott JH, Synnot A, Turner T, Simmonds M, Akl EA, McDonald S, et al. <a href="https://doi.org/10.1016/j.jclinepi.2017.08.010">Living systematic review: 1. <span>Introduction</span>—the why, what, when, and how</a>. Journal of Clinical Epidemiology. 2017;91:23–30. </div>
 </div>
 </div>
 </section>
