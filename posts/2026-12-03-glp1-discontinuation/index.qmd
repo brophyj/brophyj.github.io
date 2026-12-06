@@ -51,6 +51,77 @@ Most observational studies of GLP-1 receptor agonists (GLP-1 RAs) ask whether *s
 
 Turn the second hazard ratio around: if stopping multiplies the hazard of death by 4.81, then *continuing* multiplies it by 1 / 4.81 = 0.21, a 79% reduction in all-cause mortality. In a meta-analysis of eight placebo-controlled cardiovascular outcome trials of GLP-1 RAs (60,080 patients), the drugs reduced all-cause mortality by 12%, HR 0.88 (95% CI 0.82 to 0.94) [@sattar2021glp1]. An observational estimate of benefit about 12 times larger than the randomised one on the log-hazard scale (log 0.21 versus log 0.88) does not prove that the study is biased, but it makes the search for bias ("**wack a bias**") the first task, not an afterthought.
 
+## What the evidence would predict: a picture {#sec-data-glp1-stop-picture}
+
+As I argue in the [visualisation chapter](https://brophyj.com/knowledge-synthesis/04-visualising-evidence.html#sec-viz-why) of my ebook, a figure is a methodological step, not decoration: drawing what the evidence implies often exposes a problem faster than any table. Here the question is simple. What should happen to mortality when a GLP-1 RA is stopped, given what the randomised trials have shown about starting one?
+
+@fig-glp1-stop-km sketches four cumulative-mortality curves for a population like that of REWIND:
+
+- **Placebo**, with REWIND's placebo-arm mortality (592 deaths among 4952 participants over a median of 5.4 years) [@gerstein2019rewind];
+- **GLP-1 RA, continued**, with the 12% relative reduction in all-cause death from the trial meta-analysis (HR 0.88) [@sattar2021glp1];
+- **GLP-1 RA, stopped at 1 year, benefit lost**. While on the drug the curve follows the treated curve; after stopping, the benefit is lost and the hazard returns to that of placebo. The curve then runs parallel to the placebo curve, just below it;
+- **GLP-1 RA, stopped at 1 year, as the cohort study implies**. After stopping, the hazard is 4.81 times that on the drug.
+
+The "benefit lost" curve is an assumption, not a trial result: no randomised trial has withdrawn a GLP-1 RA and followed cardiovascular events or deaths afterwards. But it is the assumption the available evidence supports:
+
+- **Randomised withdrawal of the drug.** In the off-treatment extension of the STEP 1 trial, one year after semaglutide was stopped participants had regained two thirds of the weight they had lost, and most cardiometabolic risk factors had moved back towards their baseline values [@wilding2022step1ext]. Risk factors returned towards where they started; they did not overshoot.
+- **A target trial emulation of discontinuation.** In 132,551 US veterans starting a GLP-1 RA, those who stopped after 6 to 18 months had a 3-year risk of major cardiovascular events (MI, stroke or death) close to that of patients who had started a sulfonylurea instead (incidence risk ratios close to 1), and two years off the drug, compared with continuing it, was associated with an incidence risk ratio of 1.22 [@xie2026glp1stop]. That is the "benefit lost" pattern, and it is a long way from 4.81.
+- **The classic warning about stopping.** In the Coronary Drug Project, men who took less than 80% of their *placebo* had a 5-year mortality of 28.3%, against 15.1% for those who took their placebo faithfully [@cdp1980adherence]. Stopping a pill that does nothing was associated with nearly twice the mortality: the people who stop are different from those who continue, whatever is in the pill.
+
+```{r}
+#| label: fig-glp1-stop-km
+#| fig-cap: "Cumulative mortality for a REWIND-like population. Placebo: REWIND placebo-arm mortality. Continued: HR 0.88 from the trial meta-analysis. Stopped at 1 year (vertical line): either the benefit is lost and the hazard returns to that of placebo (dashed), or the hazard becomes 4.81 times the on-treatment hazard, as the cohort study implies."
+#| fig-width: 8.5
+#| fig-height: 5
+#| fig-alt: "Four cumulative mortality curves over 5 years. Placebo and continued GLP-1 RA curves are close, near 11 and 10 percent at 5 years. The benefit-lost curve, dashed, lies between them. The curve implied by the cohort study rises steeply after stopping at 1 year, to about 30 percent at 5 years, far above placebo."
+h_placebo <- -log(1 - 592 / 4952) / 5.4     # REWIND placebo arm: constant hazard per year
+hr_drug   <- 0.88                            # trial meta-analysis, all-cause death
+hr_stop   <- 4.81                            # cohort study: off vs on treatment
+t_stop    <- 1                               # stopping time (years)
+
+# Cumulative hazard for a hazard that changes at t_stop: before -> after
+cum_haz <- function(t, before, after) ifelse(t <= t_stop, before * t,
+                                             before * t_stop + after * (t - t_stop))
+curves <- tibble::tibble(t = seq(0, 5, by = 0.05)) |>
+  mutate(
+    `Placebo`                                  = cum_haz(t, h_placebo, h_placebo),
+    `GLP-1 RA, continued`                      = cum_haz(t, hr_drug * h_placebo, hr_drug * h_placebo),
+    `GLP-1 RA, stopped: benefit lost` = cum_haz(t, hr_drug * h_placebo, h_placebo),
+    `GLP-1 RA, stopped: cohort study` = cum_haz(t, hr_drug * h_placebo,
+                                                           hr_stop * hr_drug * h_placebo)) |>
+  pivot_longer(-t, names_to = "curve", values_to = "H") |>
+  mutate(mortality = 100 * (1 - exp(-H)),              # cumulative mortality (%)
+         curve = factor(curve, c("GLP-1 RA, stopped: cohort study", "Placebo",
+                                 "GLP-1 RA, stopped: benefit lost",
+                                 "GLP-1 RA, continued")))
+
+end_vals <- curves |> filter(t == 5)
+m5 <- function(lab) end_vals$mortality[end_vals$curve == lab]   # 5-year mortality (%)
+m_placebo <- m5("Placebo"); m_cont <- m5("GLP-1 RA, continued")
+m_cohort  <- m5("GLP-1 RA, stopped: cohort study")
+
+ggplot(curves, aes(t, mortality, colour = curve, linetype = curve)) +
+  geom_vline(xintercept = t_stop, linetype = "dashed", colour = "grey50") +
+  annotate("text", x = t_stop, y = max(curves$mortality), label = " drug stopped",
+           hjust = 0, vjust = 1, colour = "grey40", size = 3.5) +
+  geom_line(linewidth = 1.2) +
+  geom_text(data = end_vals |>                       # label end points, avoiding overlap
+              filter(curve != "GLP-1 RA, stopped: benefit lost") |>
+              mutate(vj = case_when(curve == "Placebo" ~ -0.4,
+                                    curve == "GLP-1 RA, continued" ~ 1.3, TRUE ~ 0.5)),
+            aes(label = sprintf("%.0f%%", mortality), vjust = vj),
+            hjust = -0.2, size = 3.5, show.legend = FALSE) +
+  scale_colour_manual(values = c("#C8102E", "grey45", "#E69F00", "#041E42"), name = NULL) +
+  scale_linetype_manual(values = c("solid", "solid", "22", "solid"), name = NULL) +
+  scale_x_continuous(breaks = 0:5, limits = c(0, 5.4)) +
+  labs(x = "Years since starting the drug", y = "Cumulative mortality (%)") +
+  theme(legend.position = "bottom",
+        legend.key.width = unit(3, "lines")) +     # long keys so the dashed line is visible
+  guides(colour = guide_legend(nrow = 2))
+```
+
+The picture makes the problem plain. If stopping simply removes the benefit, outcomes after stopping must fall in a narrow band between the continued and placebo curves, which at 5 years are `r sprintf("%.1f", m_cont)`% and `r sprintf("%.1f", m_placebo)`%, little more than one percentage point apart. The cohort study's estimate puts stopped patients far above the placebo curve, with a 5-year mortality of about `r sprintf("%.0f", m_cohort)`%. Taken at face value, it says that people who start a GLP-1 RA and then stop it are much worse off than people who never started at all. For that to be true, stopping would have to do active harm, a withdrawal effect several times larger than the drug's own benefit, for which there is no evidence in any trial. A much simpler explanation is that the people who stop are different.
+
 The authors were aware of immortal time bias. Following @suissa2018sglt2, they split each discontinuer's follow-up at the date of discontinuation: time before it was counted as *on-treatment* person-time, alongside the persistent users, and only time after it as *discontinuation* person-time. This blog asks three questions. Is that split right? Are the results plausible? And if a drug that does nothing could produce them, how?
 
 ## Three clues in the published numbers {#sec-data-glp1-stop-clues}
@@ -190,6 +261,20 @@ The strategy comparison itself can be emulated from records, without knowing any
 3. **Weight.** Censoring removes copies selectively: if people who stop are sicker, the "continue" arm loses its sicker members. Each remaining copy is therefore weighted by the inverse of its estimated probability of having remained uncensored, given the measured covariates. Copies that resemble the censored ones count for more, so each arm again represents the whole cohort.
 
 An alternative is a sequence of emulated trials, one starting at each visit where stopping is possible, each comparing those who stop at that visit with those who do not [@hernan2008sequential]. Either approach estimates the comparison the question called for. In the toy cohort the time split happens to give the same answer, so the split cannot be what produced hazard ratios of 2 and 5. Something else did.
+
+### Three allocations, three estimands {#sec-data-glp1-stop-estimands}
+
+The three allocations are not just three ways of counting; they answer three different questions, or none. In the language of estimands, which I introduce in the [first chapter](https://brophyj.com/knowledge-synthesis/01-introduction.html#sec-intro-estimand) of my ebook, an analysis is only interpretable once we know the population, the treatments compared, the outcome and its time window, the summary measure, and how **intercurrent events** are handled [@kahan2024estimands]. Here the decisive intercurrent event is death *before* the planned stopping time, and each allocation handles it differently (@tbl-glp1-estimands).
+
+| Allocation | What it estimates | Death before stopping is ... | A valid estimand? |
+|---|---|---|---|
+| 1. Strategy comparison | Risk if everyone followed "stop at 1 year" versus if everyone continued, in all initiators | counted in the "stop" strategy, as part of its outcome | Yes: the causal contrast of two strategies, the question patients and clinicians ask |
+| 2. Time split | Death rate in on-drug versus off-drug person-time, at the same time since initiation | counted as an on-drug death | A well-defined association; causal only if, at each moment, those who stop are comparable to those who continue (no time-varying confounding) |
+| 3. Retrospective rule | People *seen* to stop versus everyone else, from time zero | counted in the persistent group, while the survivors' earlier time goes to the discontinuers | No: one group is defined by surviving to a future event, the other is not |
+
+: The three allocations of person-time as estimands. {#tbl-glp1-estimands .striped}
+
+The paper never states its estimand. Its methods describe allocation 2, its labels ("persistent users", "discontinuation group") and its propensity-matched *people* describe allocation 3, and its conclusions are phrased as if it had estimated allocation 1: what happens to patients who stop. That gap between the estimand implied by the conclusions and the one actually estimated is the same gap the [intercurrent-events section](https://brophyj.com/knowledge-synthesis/03-question-to-data.html#sec-data-time) of my ebook warns about when intention-to-treat and per-protocol results from different trials are pooled as if they answered the same question.
 
 ## What does produce the result? A simulation {#sec-data-glp1-stop-sim}
 
@@ -420,6 +505,32 @@ The causal question is whether, among people taking a GLP-1 RA, *stopping now* r
 - in either approach, adjust for the time-varying predictors of both stopping and death measured just before each decision, such as recent admissions, weight loss, falling eGFR and new diagnoses, rather than at initiation. This is the step that matters most here. Both methods remove immortal time by construction; neither removes the sick-stopper bias unless the illness that prompts stopping is measured. In cloning, censoring and weighting, for example, the "continue" clones of people who stop are censored, and the weights can only make up for the sicker people lost to censoring if the data record that they were sicker;
 - record the reasons for stopping, and report **lagged** analyses that ignore events in the first months after stopping, remembering that a lag helps only against illnesses that kill quickly;
 - use **cause-specific outcomes and negative controls**. If loss of the drug's cardiovascular protection is the mechanism, the excess should appear in myocardial infarction and stroke, not mainly in non-cardiovascular death.
+
+### How these designs fit the target trial framework {#sec-data-glp1-stop-tte}
+
+Target trial emulation is not a single method but a discipline: write down the protocol of the randomised trial you would like to run, then emulate each of its components with observational data [@hernan2016target]. @tbl-glp1-tte sets out that protocol for this question, alongside what the paper did.
+
+| Protocol component | Target trial | Emulation | What the paper did |
+|---|---|---|---|
+| Eligibility | People with type 2 diabetes currently taking a GLP-1 RA, without cardiovascular disease | The same, assessed at each clinic visit | Assessed at the *first* prescription, years before the decision |
+| Strategies | Stop now versus continue | Stop within a grace period (e.g. 3 months) after an eligible visit versus continue | Not defined; groups by eventual status |
+| Assignment | Random | Adjust for confounders measured *at the decision*: recent admissions, weight loss, eGFR, new diagnoses | Propensity score from six variables at initiation |
+| Time zero | Randomisation, when eligibility and assignment coincide | The eligible visit | First prescription for both groups, while the exposure is defined later |
+| Follow-up | From time zero to event, loss or end of study | Same | From first prescription |
+| Outcomes | Cause-specific MI, stroke, cardiovascular and non-cardiovascular death | Same, plus a negative-control outcome | Composite and all-cause death |
+| Causal contrast | Per-protocol effect of stopping versus continuing | Sequential trials, or cloning, censoring and weighting | On- versus off-drug person-time |
+
+: The target trial for stopping a GLP-1 RA, its emulation, and the published study. {#tbl-glp1-tte .striped}
+
+Seen this way, the alternative designs in this post are not competitors to target trial emulation but tools for carrying it out:
+
+- **Sequential trials** and **cloning, censoring and weighting** are two ways of estimating the per-protocol contrast of the strategies. Both align eligibility, assignment and time zero, so both remove immortal time *by construction*.
+- **Adjustment at the moment of the decision** is the emulation of randomisation. It is the component that matters most here, and the one that no design can supply if the data do not record why people stopped.
+- **Lagged analyses** are a partial repair of a protocol in which time zero is misplaced; they help only if the illness that prompts stopping kills quickly.
+- **Negative-control and cause-specific outcomes** do not emulate any component; they test whether the emulation has failed. A "withdrawal effect" concentrated in non-cardiovascular death is a sign that it has.
+- **Natural experiments** could come closest to randomisation. Supply shortages of GLP-1 RAs forced many patients to stop for reasons unrelated to their health; comparing patients interrupted by a shortage with similar patients who were not would be an emulation in which assignment really was "as if random".
+
+As the [ebook puts it](https://brophyj.com/knowledge-synthesis/03-question-to-data.html#sec-data-tte-credential), target trial emulation is a framework, not a credential. Writing the protocol table above takes an afternoon. It would have shown, before any data were analysed, that the published design could not answer the question its conclusions address.
 
 ## Misinformation, deliberate and incidental {#sec-data-glp1-stop-misinfo}
 
