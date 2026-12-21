@@ -461,33 +461,37 @@ Learning objectives
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>By the end of this chapter you should be able to:</p>
+<p>By the end of this chapter you should be able to</p>
 <ul>
-<li>state what a <em>P</em> value is, and recognise the common misinterpretations;</li>
-<li>explain, with a simulation, why <em>P</em> values from identical studies vary so much, and why they are uniformly distributed when the null hypothesis is true;</li>
-<li>convert a <em>P</em> value into an S value (bits of surprise) and read a whole compatibility curve rather than one test;</li>
-<li>explain why “no significant difference” is not evidence of no difference;</li>
-<li>recognise how poor human intuition about randomness is;</li>
+<li>state what a <em>P</em> value is, and recognise the common misinterpretations</li>
+<li>explain, with a simulation, why <em>P</em> values from identical studies vary so much, and why they are uniformly distributed when the null hypothesis is true</li>
+<li>convert a <em>P</em> value into an S value (bits of surprise) and read a whole compatibility curve rather than one test</li>
+<li>explain why “no significant difference” is not evidence of no difference</li>
+<li>recognise how poor human intuition about randomness is</li>
 <li>explain why the decision to stratify, as in Simpson’s paradox, is a causal question that the data alone cannot answer.</li>
 </ul>
-<p><strong>R packages:</strong> <code>dplyr</code>, <code>tidyr</code>, <code>purrr</code>, <code>ggplot2</code>, <code>knitr</code>.</p>
+<p><strong>R packages:</strong> <code>dplyr</code>, <code>tibble</code>, <code>ggplot2</code>, <code>patchwork</code>, <code>knitr</code>.</p>
 </div>
 </div>
-<p>The last two chapters kept running into <em>P</em> values. The heparin meta-analysis of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> turned on an interval that just included 1; the fragility index of <a href="10-heterogeneity-robustness.html#sec-hetero-fragility" class="quarto-xref"><span>Section 10.5</span></a> re-expressed a <em>P</em> value near 0.05 as a handful of patients; vote counting (<a href="09-meta-analysis-models.html#sec-models-vote" class="quarto-xref"><span>Section 9.1.1</span></a>) failed because it treated <em>P</em> &gt; 0.05 as “no effect”. This chapter steps back to the <em>P</em> value itself: what it measures, how noisy it is, and what to report instead. The arguments are not new <span class="citation" data-cites="greenland2016stat wasserstein2016">(<a href="references.html#ref-greenland2016stat" role="doc-biblioref">1</a>,<a href="references.html#ref-wasserstein2016" role="doc-biblioref">2</a>)</span>, but they are still widely ignored, and simulation makes them hard to dismiss.</p>
+<p>The last two chapters, <a href="09-meta-analysis-models.html" class="quarto-xref"><span>Chapter 9</span></a> and <a href="10-heterogeneity-robustness.html" class="quarto-xref"><span>Chapter 10</span></a>, kept running into <em>P</em> values. The heparin meta-analysis of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> turned on an interval that just included 1. The fragility index of <a href="10-heterogeneity-robustness.html#sec-hetero-fragility" class="quarto-xref"><span>Section 10.5</span></a> re-expressed a <em>P</em> value near 0.05 as a handful of patients. Vote counting (<a href="09-meta-analysis-models.html#sec-models-vote" class="quarto-xref"><span>Section 9.1.1</span></a>) failed because it treated <em>P</em> &gt; 0.05 as “no effect”. This chapter steps back to the <em>P</em> value itself, to what it measures, how noisy it is, and what to report instead. Two shorter sections then look at two other places where intuition fails, our sense of what randomness looks like, and the belief that the numbers alone can tell us whether to stratify an analysis. The arguments are not new <span class="citation" data-cites="greenland2016stat wasserstein2016">(<a href="references.html#ref-greenland2016stat" role="doc-biblioref">1</a>,<a href="references.html#ref-wasserstein2016" role="doc-biblioref">2</a>)</span>, but they are still widely ignored, and simulation makes them hard to dismiss.</p>
 <section id="sec-pvalues-definition" class="level2" data-number="11.1">
 <h2 data-number="11.1" class="anchored" data-anchor-id="sec-pvalues-definition"><span class="header-section-number">11.1</span> What a <em>P</em> value is</h2>
-<p>A <strong><em>P</em> value</strong> is the probability, computed under the null hypothesis <em>and</em> under all the other assumptions of the statistical model, that a test statistic would be at least as extreme as the one observed. For an estimate with a normal sampling distribution, the statistic is <span class="math inline">\(z = \text{estimate}/SE\)</span> and the two-sided <em>P</em> value is <span class="math inline">\(2\{1 - \Phi(|z|)\}\)</span>, the shaded tails of <a href="#fig-pval-tails" class="quarto-xref">Figure&nbsp;<span>11.1</span></a>.</p>
+<p>A <strong><em>P</em> value</strong> is the probability, computed under the null hypothesis <em>and</em> under all the other assumptions of the statistical model, that a test statistic would be at least as extreme as the one observed. For an estimate with a normal sampling distribution, the test statistic is <span class="math inline">\(z = \text{estimate}/SE\)</span>, the estimate divided by its standard error. The two-sided <em>P</em> value is <span class="math inline">\(2\{1 - \Phi(|z|)\}\)</span>, where <span class="math inline">\(\Phi\)</span> is the cumulative distribution function of the standard normal distribution (<code>pnorm()</code> in R). It is the area in the two shaded tails of <a href="#fig-pval-tails" class="quarto-xref">Figure&nbsp;<span>11.1</span></a>.</p>
+<p>The chunk below uses no data. It evaluates the standard normal density on a grid of <em>z</em> values from −4 to 4, shades the two tails beyond ±1.96, and marks the 2.5% of probability in each tail.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="at">by =</span> <span class="fl">0.01</span>), <span class="at">d =</span> <span class="fu">dnorm</span>(z)) <span class="sc">|&gt;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(z, d)) <span class="sc">+</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> \(x) <span class="fu">filter</span>(x, z <span class="sc">&lt;=</span> <span class="sc">-</span><span class="fl">1.96</span>), <span class="at">fill =</span> <span class="st">"#56B4E9"</span>) <span class="sc">+</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> \(x) <span class="fu">filter</span>(x, z <span class="sc">&gt;=</span> <span class="fl">1.96</span>), <span class="at">fill =</span> <span class="st">"#56B4E9"</span>) <span class="sc">+</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.9</span>, <span class="fl">2.9</span>), <span class="at">y =</span> <span class="fl">0.08</span>, <span class="at">label =</span> <span class="st">"2.5%"</span>, <span class="at">colour =</span> <span class="st">"#0072B2"</span>) <span class="sc">+</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"z = estimate / SE"</span>, <span class="at">y =</span> <span class="st">"Density under the null"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tibble::tibble() (tibble package) builds a data frame; dnorm() is the standard normal density</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="at">by =</span> <span class="fl">0.01</span>), <span class="at">d =</span> <span class="fu">dnorm</span>(z)) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(z, d)) <span class="sc">+</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># data = a function, so each layer draws only the rows of the main data that it keeps.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># \(x) is R's short form of function(x), so \(x) filter(x, z &lt;= -1.96) keeps the lower tail</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> \(x) <span class="fu">filter</span>(x, z <span class="sc">&lt;=</span> <span class="sc">-</span><span class="fl">1.96</span>), <span class="at">fill =</span> <span class="st">"#56B4E9"</span>) <span class="sc">+</span>   <span class="co"># lower tail</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> \(x) <span class="fu">filter</span>(x, z <span class="sc">&gt;=</span> <span class="fl">1.96</span>), <span class="at">fill =</span> <span class="st">"#56B4E9"</span>) <span class="sc">+</span>    <span class="co"># upper tail</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.96</span>, <span class="fl">1.96</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.9</span>, <span class="fl">2.9</span>), <span class="at">y =</span> <span class="fl">0.08</span>, <span class="at">label =</span> <span class="st">"2.5%"</span>, <span class="at">colour =</span> <span class="st">"#0072B2"</span>) <span class="sc">+</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"z = estimate / SE"</span>, <span class="at">y =</span> <span class="st">"Density under the null"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-pval-tails" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -502,53 +506,270 @@ Figure&nbsp;11.1: The standard normal distribution of z under the null hypothesi
 </div>
 </div>
 </div>
-<p>Three points in the definition are routinely forgotten. The <em>P</em> value is computed <em>assuming</em> the null is true, so it cannot be the probability that the null is true. It depends on the whole model (no bias, correct distribution, no selective reporting), so a small <em>P</em> value may indicate a problem with any of these rather than a real effect. And it says nothing about the size of an effect: a trivial effect estimated precisely and a large effect estimated imprecisely can have the same <em>P</em> value (<a href="13-bayesian-meta-analysis.html#sec-bayes-ma-why" class="quarto-xref"><span>Section 13.1</span></a> returns to this). <span class="citation" data-cites="greenland2016stat">(<a href="references.html#ref-greenland2016stat" role="doc-biblioref">1</a>)</span> list 25 common misinterpretations; most come from forgetting one of these three points.</p>
+<p>An observed <em>z</em> beyond ±1.96 falls in the shaded area, so its two-sided <em>P</em> value is below 0.05.</p>
+<p>Three points in the definition are routinely forgotten. First, the <em>P</em> value is computed <em>assuming</em> the null is true, so it cannot be the probability that the null is true. Second, it depends on the whole model (no bias, correct distribution, no selective reporting), so a small <em>P</em> value may indicate a problem with any of these rather than a real effect. Third, it says nothing about the size of an effect. A trivial effect estimated precisely and a large effect estimated imprecisely can have the same <em>P</em> value (<a href="13-bayesian-meta-analysis.html#sec-bayes-ma-why" class="quarto-xref"><span>Section 13.1</span></a> returns to this with two trials that both have <em>P</em> = 0.03). Greenland and colleagues <span class="citation" data-cites="greenland2016stat">(<a href="references.html#ref-greenland2016stat" role="doc-biblioref">1</a>)</span> list 25 common misinterpretations, and most come from forgetting one of these three points.</p>
 </section>
 <section id="sec-pvalues-noise" class="level2" data-number="11.2">
 <h2 data-number="11.2" class="anchored" data-anchor-id="sec-pvalues-noise"><span class="header-section-number">11.2</span> How noisy is a <em>P</em> value?</h2>
-<p>Consider an experiment whose true effect is two standard errors from zero, so that <span class="math inline">\(z \sim N(2, 1)\)</span>. If the same experiment were repeated ten times, what would be the range of the ten <em>P</em> values?</p>
+<p>Consider an experiment whose true effect is two standard errors from zero. Its <em>z</em> statistic then follows a normal distribution with mean 2 and standard deviation 1, written <span class="math inline">\(z \sim N(2, 1)\)</span>. The mean is 2 because the true effect divided by its SE is 2. The standard deviation is 1 because the estimate varies from study to study with a standard deviation equal to its SE, so estimate/SE varies with a standard deviation of SE/SE = 1. If the same experiment were repeated ten times, what would be the range of the ten <em>P</em> values?</p>
 <ol type="1">
 <li>0.02 to 0.05</li>
 <li>0.002 to 0.05</li>
 <li>0.0002 to 0.05</li>
 <li>0.0002 to 0.5</li>
 </ol>
-<p>When I asked this question of 17 clinicians, 4 chose the right answer; among 706 epidemiology graduate students, 153 did. The most popular answers were the narrow ranges, 1 and 2. One line of R gives the answer.</p>
+<p>When I asked this question of 17 clinicians, 4 chose the right answer. Among 15 epidemiology graduate students, 3 did, 7 chose 0.02 to 0.05 and 5 chose 0.002 to 0.05. In both groups the most popular answers were the narrow ranges, 1 and 2. The chunk below enters the counts of each answer for the two groups and draws them side by side in <a href="#fig-quiz-answers" class="quarto-xref">Figure&nbsp;<span>11.2</span></a>.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>p_ten <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(<span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>))))</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(p_ten, <span class="dv">4</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>answers <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"1. 0.02 to 0.05"</span>, <span class="st">"2. 0.002 to 0.05"</span>, <span class="st">"3. 0.0002 to 0.05"</span>, <span class="st">"4. 0.0002 to 0.5"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>quiz <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Answer =</span> <span class="fu">factor</span>(<span class="fu">rep</span>(answers, <span class="dv">2</span>), <span class="at">levels =</span> answers),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Group  =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Clinicians (n = 17)"</span>, <span class="st">"Epidemiology graduate students (n = 15)"</span>), <span class="at">each =</span> <span class="dv">4</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Count  =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">4</span>,      <span class="co"># clinicians</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>             <span class="dv">7</span>, <span class="dv">5</span>, <span class="dv">0</span>, <span class="dv">3</span>))     <span class="co"># graduate students</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># print(quiz)     # the counts plotted below</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(quiz, <span class="fu">aes</span>(Answer, Count, <span class="at">fill =</span> Group)) <span class="sc">+</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.8</span>), <span class="at">width =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> Count), <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.8</span>), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.4</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#041E42"</span>, <span class="st">"#56B4E9"</span>)) <span class="sc">+</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.12</span>))) <span class="sc">+</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Range of the ten P values"</span>, <span class="at">y =</span> <span class="st">"Number of responses"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code> [1] 0.1500 0.0768 0.0004 0.0384 0.0332 0.0002 0.0139 0.4624 0.1891 0.1201</code></pre>
+<div class="cell-output-display">
+<div id="fig-quiz-answers" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-quiz-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="11-p-values_files/figure-html/fig-quiz-answers-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-quiz-answers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.2: Answers to the question above from 17 clinicians and 15 epidemiology graduate students. The correct answer is 4 (0.0002 to 0.5).
+</figcaption>
+</figure>
 </div>
 </div>
-<p>The ten values run from 0.0002 to 0.46: answer 4. When I put the question to a large language model it gave answer 1 with a confident explanation, accepted the simulation when shown it, and gave the same wrong answer a week later; intuition, human or machine, is a poor guide here, and a simulation is a good one. (The example was prompted by a post on Andrew Gelman’s blog in October 2024.)</p>
-<p><a href="#fig-pval-noise" class="quarto-xref">Figure&nbsp;<span>11.2</span></a> shows why. The <em>z</em> statistic varies, as it must, by about ±1 around its true value of 2. But the <em>P</em> value is a steeply nonlinear function of <em>z</em>: a step from <em>z</em> = 0 to <em>z</em> = 1 lowers <em>P</em> by 0.68, while the same step from 2 to 3 lowers it by only 0.04. Modest, symmetric variation in <em>z</em> becomes variation in <em>P</em> over three orders of magnitude.</p>
+</div>
+<p>One line of R gives the answer. The chunk below draws ten <em>z</em> statistics from <span class="math inline">\(N(2, 1)\)</span> with <code>rnorm()</code>, converts each to a two-sided <em>P</em> value with <code>pnorm()</code>, and shows them in a table in the order they were drawn.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>marks <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span>z))</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>p_left <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="fl">0.01</span>), <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span>z)) <span class="sc">|&gt;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(z, p)) <span class="sc">+</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>) <span class="sc">+</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> marks, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> marks, <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, p)), <span class="at">nudge_x =</span> <span class="fl">0.28</span>, <span class="at">nudge_y =</span> <span class="fl">0.04</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"z = estimate / SE"</span>, <span class="at">y =</span> <span class="st">"Two-sided P value"</span>)</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2024</span>)</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>z_rep <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">2000</span>, <span class="dv">2</span>, <span class="dv">1</span>)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>p_right <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(z_rep))) <span class="sc">|&gt;</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, <span class="at">fill =</span> p <span class="sc">&lt;</span> <span class="fl">0.05</span>)) <span class="sc">+</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">40</span>, <span class="at">boundary =</span> <span class="fl">0.05</span>) <span class="sc">+</span></span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>) <span class="sc">+</span></span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">1e-4</span>, <span class="fl">1e-3</span>, <span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.2</span>, <span class="dv">1</span>),</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>                <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0.0001"</span>, <span class="st">"0.001"</span>, <span class="st">"0.01"</span>, <span class="st">"0.05"</span>, <span class="st">"0.2"</span>, <span class="st">"1"</span>)) <span class="sc">+</span></span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#041E42"</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"grey65"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"P value (log scale)"</span>, <span class="at">y =</span> <span class="st">"Replications"</span>)</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(p_left, p_right)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>z_ten <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>)                  <span class="co"># ten replications of the same study</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>p_ten <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_ten)))                 <span class="co"># two-sided P value for each</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">Replication =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="at">z =</span> <span class="fu">round</span>(z_ten, <span class="dv">2</span>), <span class="st">`</span><span class="at">P value</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.4f"</span>, p_ten)) <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"rrr"</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="st">"Ten replications of a study whose true z is 2. Observed z statistic and two-sided P value."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Ten replications of a study whose true z is 2. Observed z statistic and two-sided P value.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Replication</th>
+<th style="text-align: right;">z</th>
+<th style="text-align: right;">P value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.44</td>
+<td style="text-align: right;">0.1500</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.77</td>
+<td style="text-align: right;">0.0768</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3.56</td>
+<td style="text-align: right;">0.0004</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2.07</td>
+<td style="text-align: right;">0.0384</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2.13</td>
+<td style="text-align: right;">0.0332</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3.72</td>
+<td style="text-align: right;">0.0002</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2.46</td>
+<td style="text-align: right;">0.0139</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">0.4624</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1.31</td>
+<td style="text-align: right;">0.1891</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1.55</td>
+<td style="text-align: right;">0.1201</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The ten values run from 0.0002 to 0.46, so the answer is 4. In this run 5 of the ten replications would be reported as “significant” and 5 as “not significant”, although every one is a replication of the same experiment with the same real effect.</p>
+<p>This is one set of ten replications, from one random seed, and another seed would give a different range. Is answer 4 typical, or did this seed happen to produce it? The chunk below repeats the whole ten-replication experiment 5000 times. For each set of ten it records the smallest and the largest <em>P</em> value, and the table summarises these 5000 smallest and 5000 largest values.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">321</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># replicate() (base R) repeats an expression and collects the results. Each run draws ten</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># z values from N(2, 1), converts them to P values, and keeps the smallest and the largest,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># so ranges is a 2 x 5000 matrix (row 1 smallest P, row 2 largest P).</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ranges <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">5000</span>, <span class="fu">range</span>(<span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(<span class="fu">rnorm</span>(<span class="dv">10</span>, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>)))))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>p_min <span class="ot">&lt;-</span> ranges[<span class="dv">1</span>, ]</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>p_max <span class="ot">&lt;-</span> ranges[<span class="dv">2</span>, ]</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Summary over 5000 sets of ten</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Median"</span>, <span class="st">"2.5th percentile"</span>, <span class="st">"97.5th percentile"</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="co"># format(scientific = FALSE) prints 0.0005 rather than 5e-04</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Smallest P in the set</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">format</span>(<span class="fu">signif</span>(<span class="fu">quantile</span>(p_min, <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.025</span>, <span class="fl">0.975</span>)), <span class="dv">2</span>), <span class="at">scientific =</span> <span class="cn">FALSE</span>, <span class="at">drop0trailing =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Largest P in the set</span><span class="st">`</span>  <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, <span class="fu">quantile</span>(p_max, <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.025</span>, <span class="fl">0.975</span>)))) <span class="sc">|&gt;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="st">"Smallest and largest of ten P values, in 5000 repetitions of the ten-replication experiment (true z = 2)."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Smallest and largest of ten P values, in 5000 repetitions of the ten-replication experiment (true z = 2).</caption>
+<colgroup>
+<col style="width: 41%">
+<col style="width: 30%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Summary over 5000 sets of ten</th>
+<th style="text-align: right;">Smallest P in the set</th>
+<th style="text-align: right;">Largest P in the set</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Median</td>
+<td style="text-align: right;">0.0005</td>
+<td style="text-align: right;">0.60</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2.5th percentile</td>
+<td style="text-align: right;">0.0000018</td>
+<td style="text-align: right;">0.13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">97.5th percentile</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>In a typical set of ten, the smallest <em>P</em> value is about 0.0005 and the largest about 0.60. The largest is above 0.05 in 99.9% of the sets, and the smallest is below 0.002 in 77% of them. So the range covered by answer 4, from a few ten-thousandths to about one half, is the typical result, not an accident of one seed. Answers 1, 2 and 3 all end at 0.05, and a set of ten whose largest <em>P</em> value is 0.05 or less almost never occurs.</p>
+<p>Two terms are needed before going further. A significance test declares a result “statistically significant” when its <em>P</em> value falls below a threshold fixed in advance, called the <strong>significance level</strong> and written α. α is also the <strong>type I error</strong> rate, the probability of declaring a significant result when the null hypothesis is in fact true. The <strong>power</strong> of a study is the probability that its test declares a significant result when there is a true effect of a given size. Power therefore depends on the size of the true effect, on the precision of the study and on α. By far the most common choice is α = 0.05, and power is then the probability, for a given true effect, that the study reaches <em>P</em> &lt; 0.05.</p>
+<p><a href="#fig-quiz-answer" class="quarto-xref">Figure&nbsp;<span>11.3</span></a> shows where these ten results come from.The chunk below uses the ten <em>z</em> statistics just drawn, <code>z_ten</code>. The left panel draws the distribution they come from, <span class="math inline">\(N(2, 1)\)</span>, with the ten values as points below the axis. Each point gets its own row, ordered by <em>z</em>, because several values are close together and would otherwise hide each other. The right panel adds the distribution of <em>z</em> when the null hypothesis is true, <span class="math inline">\(N(0, 1)\)</span>, and the dashed line at <em>z</em> = 1.96 beyond which a result is significant at α = 0.05. It shades the part of <span class="math inline">\(N(2, 1)\)</span> beyond 1.96, the probability that a replication reaches <em>P</em> &lt; 0.05 (the power), and the part below it, the probability that it does not. Both probabilities are computed with <code>pnorm()</code>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>p_sig    <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fl">1.96</span>, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>)          <span class="co"># Pr(z &gt; 1.96) when the true z is 2, about 0.52</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>p_nonsig <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(<span class="fl">1.96</span>, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>)              <span class="co"># Pr(z &lt; 1.96), about 0.48</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># p_sig; p_nonsig   # the two probabilities quoted below</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># the ten points are drawn below the axis, one row per replication ordered by z,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># so that values close together do not hide each other</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>pts_ten <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> z_ten, <span class="at">significant =</span> z_ten <span class="sc">&gt;</span> <span class="fl">1.96</span>, <span class="at">y =</span> <span class="sc">-</span><span class="fl">0.03</span> <span class="sc">*</span> <span class="fu">rank</span>(z_ten))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>curve_grid <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="fl">3.5</span>, <span class="fl">5.5</span>, <span class="fl">0.01</span>),</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                             <span class="at">alt  =</span> <span class="fu">dnorm</span>(z, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>),   <span class="co"># true effect, N(2, 1)</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                             <span class="at">null =</span> <span class="fu">dnorm</span>(z, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> <span class="dv">1</span>))   <span class="co"># null hypothesis, N(0, 1)</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>q_left <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(curve_grid, <span class="fu">aes</span>(z, alt)) <span class="sc">+</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pts_ten, <span class="fu">aes</span>(z, y), <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey60"</span>) <span class="sc">+</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span>)) <span class="sc">+</span>   <span class="co"># no density labels below 0, where the points sit</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.33</span>, <span class="fl">0.5</span>)) <span class="sc">+</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Ten replications drawn from N(2, 1)"</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"z = estimate / SE"</span>, <span class="at">y =</span> <span class="st">"Density"</span>)</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>q_right <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(curve_grid, <span class="fu">aes</span>(z)) <span class="sc">+</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> \(d) <span class="fu">filter</span>(d, z <span class="sc">&gt;=</span> <span class="fl">1.96</span>), <span class="fu">aes</span>(<span class="at">y =</span> alt), <span class="at">fill =</span> <span class="st">"#B22222"</span>, <span class="at">alpha =</span> <span class="fl">0.45</span>) <span class="sc">+</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> \(d) <span class="fu">filter</span>(d, z <span class="sc">&lt;=</span> <span class="fl">1.96</span>), <span class="fu">aes</span>(<span class="at">y =</span> alt), <span class="at">fill =</span> <span class="st">"#B22222"</span>, <span class="at">alpha =</span> <span class="fl">0.12</span>) <span class="sc">+</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> alt), <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> null), <span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">1.96</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey60"</span>) <span class="sc">+</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pts_ten, <span class="fu">aes</span>(z, y, <span class="at">shape =</span> significant), <span class="at">colour =</span> <span class="st">"#041E42"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">16</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">1</span>),</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>                     <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"P &lt; 0.05"</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"P &gt; 0.05"</span>), <span class="at">name =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">3.0</span>, <span class="at">y =</span> <span class="fl">0.46</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">3.2</span>,</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"P &lt; 0.05</span><span class="sc">\n</span><span class="st">%.0f%% of replications"</span>, <span class="dv">100</span> <span class="sc">*</span> p_sig)) <span class="sc">+</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">0.9</span>, <span class="at">y =</span> <span class="fl">0.46</span>, <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">3.2</span>,</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"P &gt; 0.05</span><span class="sc">\n</span><span class="st">%.0f%% of replications"</span>, <span class="dv">100</span> <span class="sc">*</span> p_nonsig)) <span class="sc">+</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="sc">-</span><span class="fl">2.2</span>, <span class="at">y =</span> <span class="fl">0.3</span>, <span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">size =</span> <span class="fl">3.5</span>, <span class="at">label =</span> <span class="st">"Null, N(0, 1)"</span>) <span class="sc">+</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.2</span>, <span class="fl">0.4</span>)) <span class="sc">+</span></span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.33</span>, <span class="fl">0.5</span>)) <span class="sc">+</span></span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"The ten values judged against the null"</span>,</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"z = estimate / SE"</span>, <span class="at">y =</span> <span class="st">"Density"</span>) <span class="sc">+</span></span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(q_left, q_right)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-quiz-answer" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-quiz-answer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="11-p-values_files/figure-html/fig-quiz-answer-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-quiz-answer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11.3: Why the ten P values vary so much. Left, the distribution of z for a study whose true z is 2, N(2, 1), with the ten replications from the table as points below the axis, one row each, ordered by z. Right, the same ten values judged against the null distribution N(0, 1) (blue). Replications beyond the dashed line at z = 1.96 have P &lt; 0.05 (shaded dark), and those below it have P &gt; 0.05 (shaded light), although the true effect is the same in all of them.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>A replication is significant only if its <em>z</em> lands beyond 1.96, and with a true <em>z</em> of 2 the cut-off sits almost exactly in the middle of the distribution of possible results. About 52% of replications fall beyond it and about 48% fall short. Even though we know the effect is real and the true <em>z</em> is 2, roughly half of the replications would fail to reject the null hypothesis, and each of those would usually be reported as “no effect”.</p>
+<p>When I put the question to a large language model in October 2024, it gave answer 1 with a confident explanation, accepted the simulation when shown it, and gave the same wrong answer a week later. (Two months later, several large language models all gave the correct answer.) Human intuition seems a poor guide here and can be aided by simulation or AI, provided the AI answer is itself checked, for example against a simulation like the one above. (The example was prompted by a <a href="https://statmodeling.stat.columbia.edu/?p=51193">post on Andrew Gelman’s blog</a> in October 2024.)</p>
+<p><a href="#fig-pval-noise" class="quarto-xref">Figure&nbsp;<span>11.4</span></a> shows why the <em>P</em> values themselves spread so widely. The <em>z</em> statistic varies, as it must, by about ±1 around its true value of 2. But the <em>P</em> value is a steeply nonlinear function of <em>z</em>. A step from <em>z</em> = 0 to <em>z</em> = 1 lowers <em>P</em> by 0.68, while the same step from 2 to 3 lowers it by only 0.04. Modest, symmetric variation in <em>z</em> therefore becomes variation in <em>P</em> over several orders of magnitude, as the right panel of the figure shows.</p>
+<p>The chunk below draws the two panels of <a href="#fig-pval-noise" class="quarto-xref">Figure&nbsp;<span>11.4</span></a>. The left panel plots the two-sided <em>P</em> value against <em>z</em> from 0 to 4 and labels <em>P</em> at <em>z</em> = 0, 1, 2 and 3. The right panel simulates 2000 replications of the study, each with <span class="math inline">\(z \sim N(2, 1)\)</span>, and draws a histogram of their <em>P</em> values on a log scale, shading those below 0.05. The two panels are placed side by side with <code>wrap_plots()</code> from the <a href="https://cran.r-project.org/package=patchwork"><code>patchwork</code></a> package.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>marks <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span>z))   <span class="co"># P at z = 0, 1, 2, 3</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>p_left <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">z =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="fl">0.01</span>), <span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span>z)) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(z, p)) <span class="sc">+</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>) <span class="sc">+</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.2</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> marks, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> marks, <span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, p)), <span class="at">nudge_x =</span> <span class="fl">0.28</span>, <span class="at">nudge_y =</span> <span class="fl">0.04</span>, <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"z = estimate / SE"</span>, <span class="at">y =</span> <span class="st">"Two-sided P value"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2024</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>z_rep <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">2000</span>, <span class="dv">2</span>, <span class="dv">1</span>)                             <span class="co"># 2000 replications of the same study</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>p_right <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">p =</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(z_rep))) <span class="sc">|&gt;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, <span class="at">fill =</span> p <span class="sc">&lt;</span> <span class="fl">0.05</span>)) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">40</span>, <span class="at">boundary =</span> <span class="fl">0.05</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>) <span class="sc">+</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">1e-4</span>, <span class="fl">1e-3</span>, <span class="fl">0.01</span>, <span class="fl">0.05</span>, <span class="fl">0.2</span>, <span class="dv">1</span>),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>                <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"0.0001"</span>, <span class="st">"0.001"</span>, <span class="st">"0.01"</span>, <span class="st">"0.05"</span>, <span class="st">"0.2"</span>, <span class="st">"1"</span>)) <span class="sc">+</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#041E42"</span>, <span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"grey65"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"P value (log scale)"</span>, <span class="at">y =</span> <span class="st">"Replications"</span>)</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="co"># wrap_plots() (patchwork package) places separate ggplots side by side</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(p_left, p_right)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="co"># quantile(2 * pnorm(-abs(z_rep)), c(0.025, 0.975))   # middle 95% of the P values, quoted below</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-pval-noise" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -557,113 +778,217 @@ Figure&nbsp;11.1: The standard normal distribution of z under the null hypothesi
 <img src="11-p-values_files/figure-html/fig-pval-noise-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pval-noise-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11.2: Left: the two-sided P value as a function of z. Right: P values from 2000 replications of a study whose true z is 2 (power about 50%), on a log scale.
+Figure&nbsp;11.4: Left, the two-sided P value as a function of z. Right, P values from 2000 replications of a study whose true z is 2 (power about 50%), on a log scale. Dark bars are replications with P &lt; 0.05.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Only 51% of the replications reach <em>P</em> &lt; 0.05. For a study with this power, whether it is reported as “significant” or “not significant” is close to a coin toss, even though the effect is real and identical in every replication. This is the mechanism behind the vote-counting failure of <a href="09-meta-analysis-models.html#sec-models-vote" class="quarto-xref"><span>Section 9.1.1</span></a> and the fragile trials of <a href="10-heterogeneity-robustness.html#sec-hetero-fragility" class="quarto-xref"><span>Section 10.5</span></a>.</p>
+<p>The middle 95% of the 2000 simulated <em>P</em> values run from 0.00006 to 0.82, a span of more than three orders of magnitude, although every replication has the same true effect.</p>
+<p>With a true <em>z</em> of 2 the power at α = 0.05 is about 50%, and indeed only 51% of the simulated replications reach <em>P</em> &lt; 0.05. For a study with this power, whether it is reported as “significant” or “not significant” is close to a coin toss, even though the effect is real and identical in every replication. This is the mechanism behind the vote-counting failure of <a href="09-meta-analysis-models.html#sec-models-vote" class="quarto-xref"><span>Section 9.1.1</span></a> and the fragile trials of <a href="10-heterogeneity-robustness.html#sec-hetero-fragility" class="quarto-xref"><span>Section 10.5</span></a>.</p>
 <section id="sec-pvalues-uniform" class="level3" data-number="11.2.1">
 <h3 data-number="11.2.1" class="anchored" data-anchor-id="sec-pvalues-uniform"><span class="header-section-number">11.2.1</span> <em>P</em> values under the null are uniform</h3>
-<p>When the null hypothesis is true, a test at level α rejects with probability α, whatever α is: <span class="math inline">\(\Pr(P &lt; \alpha) = \alpha\)</span>. That is the definition of a uniform distribution on (0, 1). Under the null, a <em>P</em> value of 0.8 is as likely as one of 0.08, and a <em>P</em> value of 0.04 occurs one time in 25.</p>
+<p>A test at significance level α, defined in <a href="#sec-pvalues-noise" class="quarto-xref"><span>Section 11.2</span></a>, declares a result significant when <em>P</em> &lt; α. When the null hypothesis is true, such a test rejects with probability α, whatever α is, so that <span class="math inline">\(\Pr(P &lt; \alpha) = \alpha\)</span>. This is a result, and the reason is the construction of the test. Under the null, <em>P</em> &lt; α happens exactly when |<em>z</em>| is beyond the critical value for α, and that critical value is chosen so that the tail area beyond it is α. For α = 0.05 the critical value is 1.96, and the tail area is the 5% shaded in <a href="#fig-pval-tails" class="quarto-xref">Figure&nbsp;<span>11.1</span></a>. The same holds for any other α, with its own critical value. A quantity <em>U</em> is uniformly distributed between 0 and 1 when <span class="math inline">\(\Pr(U &lt; a) = a\)</span> for every <em>a</em> between 0 and 1. That is exactly what <span class="math inline">\(\Pr(P &lt; \alpha) = \alpha\)</span> says, so under the null the <em>P</em> value is uniform. Under the null, a <em>P</em> value near 0.8 is as likely as one near 0.08, and a <em>P</em> value of 0.04 or less occurs one time in 25.</p>
+<p>The chunk below checks this by simulation, with no real data. It runs 10 000 two-sample <em>t</em> tests, each comparing two groups of 100 draws from the same standard normal distribution, so the null hypothesis of no difference is true every time. <code>replicate()</code> (base R) repeats an expression a given number of times and collects the results. The histogram uses bins of width 0.05, so a uniform distribution would put 500 <em>P</em> values in each bin (dashed line).</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>p_t   <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10000</span>, <span class="fu">t.test</span>(<span class="fu">rnorm</span>(<span class="dv">100</span>), <span class="fu">rnorm</span>(<span class="dv">100</span>))<span class="sc">$</span>p.value)</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>p_bin <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10000</span>, <span class="fu">binom.test</span>(<span class="fu">rbinom</span>(<span class="dv">1</span>, <span class="dv">100</span>, <span class="fl">0.2</span>), <span class="dv">100</span>, <span class="at">p =</span> <span class="fl">0.2</span>)<span class="sc">$</span>p.value)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">p =</span> <span class="fu">c</span>(p_t, p_bin),</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>               <span class="at">test =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"t test (continuous)"</span>, <span class="st">"Exact binomial test (discrete)"</span>), <span class="at">each =</span> <span class="dv">10000</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">test =</span> <span class="fu">factor</span>(test, <span class="at">levels =</span> <span class="fu">unique</span>(test))) <span class="sc">|&gt;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p)) <span class="sc">+</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.05</span>), <span class="at">fill =</span> <span class="st">"#041E42"</span>, <span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">500</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>) <span class="sc">+</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> test) <span class="sc">+</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"P value"</span>, <span class="at">y =</span> <span class="st">"Count"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>p_t <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">10000</span>, <span class="fu">t.test</span>(<span class="fu">rnorm</span>(<span class="dv">100</span>), <span class="fu">rnorm</span>(<span class="dv">100</span>))<span class="sc">$</span>p.value)   <span class="co"># 10 000 P values, null true</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># mean(p_t &lt; 0.05)   # proportion below 0.05, quoted below</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">p =</span> p_t) <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p)) <span class="sc">+</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.05</span>), <span class="at">fill =</span> <span class="st">"#041E42"</span>, <span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">500</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"#B22222"</span>) <span class="sc">+</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"P value"</span>, <span class="at">y =</span> <span class="st">"Number of simulated tests"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-pval-uniform" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-pval-uniform-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="11-p-values_files/figure-html/fig-pval-uniform-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
+<img src="11-p-values_files/figure-html/fig-pval-uniform-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pval-uniform-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11.3: P values from 10 000 two-sample t tests (left) and 10 000 exact binomial tests (right), all with the null hypothesis true.
+Figure&nbsp;11.5: P values from 10 000 two-sample t tests, all with the null hypothesis true. The dashed line at 500 per bin is what a uniform distribution would give.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>For the <em>t</em> test the histogram is flat at the expected 500 per bin. The exact binomial test is discrete, so its <em>P</em> values take only certain values and the histogram is lumpy; such tests are conservative, with <span class="math inline">\(\Pr(P &lt; \alpha) \le \alpha\)</span> (here 0.045 at α = 0.05). Uniformity under the null is what makes an excess of <em>P</em> values just below 0.05 in a literature suspicious, a point taken up with publication bias in <a href="15-publication-bias.html#sec-pubbias-pcurve" class="quarto-xref"><span>Section 15.6</span></a>.</p>
-</section>
-</section>
-<section id="sec-pvalues-svalues" class="level2" data-number="11.3">
-<h2 data-number="11.3" class="anchored" data-anchor-id="sec-pvalues-svalues"><span class="header-section-number">11.3</span> Surprise: S values</h2>
-<p>A <em>P</em> value is hard to grasp because it lives on a compressed, nonlinear scale. <span class="citation" data-cites="rafi2020">(<a href="references.html#ref-rafi2020" role="doc-biblioref">3</a>)</span> recommend re-expressing it as an <strong>S value</strong> (Shannon information, or surprisal):</p>
-<p><span class="math display">\[S = -\log_2 P .\]</span></p>
-<p><em>S</em> is the number of bits of information against the null hypothesis, and it has a concrete calibration: <em>S</em> bits is as surprising as seeing <em>S</em> heads in a row from a coin assumed fair. <em>P</em> = 0.05 gives <em>S</em> = 4.3, between four and five heads in a row; <em>P</em> = 0.005 gives 7.6. A small <em>S</em> means only that the data are not surprising under the hypothesis tested; it does not mean that hypothesis is true.</p>
-<section id="sec-pvalues-stich" class="level3" data-number="11.3.1">
-<h3 data-number="11.3.1" class="anchored" data-anchor-id="sec-pvalues-stich"><span class="header-section-number">11.3.1</span> No significant difference: the STICH trial</h3>
-<p>The STICH trial randomised 1212 patients with ischaemic left ventricular dysfunction to coronary bypass surgery or medical therapy. Death occurred in 41% of the medical-therapy group and 36% of the surgical group (HR 0.86, 95% CI 0.72 to 1.04, <em>P</em> = 0.12), and the authors concluded that there was “no significant difference” in all-cause mortality <span class="citation" data-cites="velazquez2011stich">(<a href="references.html#ref-velazquez2011stich" role="doc-biblioref">4</a>)</span>. <em>S</em> = <span class="math inline">\(-\log_2 0.12 \approx 3\)</span> bits: as surprising as three heads in a row. Three heads would not convince anyone that a coin is biased; equally, so little information should not convince anyone that the null is true.</p>
-<p>Testing only the null wastes most of the information in the estimate. The same calculation can be done for every possible hazard ratio, giving a <strong>compatibility curve</strong> (or <em>P</em> value function): the <em>P</em> value, or S value, for each hypothesised effect.</p>
+<p>The histogram is flat at the expected 500 per bin, and 4.9% of the 10 000 <em>P</em> values fall below 0.05, as α = 0.05 requires.</p>
+<p>The <em>t</em> test is a continuous test, because its <em>P</em> value can take any value between 0 and 1. A test on counts, such as the exact binomial test, is <strong>discrete</strong>, because a count can take only a limited number of values, and so can its <em>P</em> value. Then <span class="math inline">\(\Pr(P &lt; \alpha)\)</span> usually cannot equal α exactly, and exact tests are built so that it does not exceed α. Such tests are called <strong>conservative</strong>. The chunk below shows this with no simulation. For a study of 100 patients in which the null hypothesis, an event probability of 0.2, is true, it lists every possible number of events from 0 to 100, computes the exact binomial <em>P</em> value for each with <code>binom.test()</code> (base R), and adds up the probabilities, from <code>dbinom()</code>, of the counts whose <em>P</em> value is below 0.05.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>s_curve <span class="ot">&lt;-</span> <span class="cf">function</span>(hr, lo, hi, hr_test) {</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> (<span class="fu">log</span>(hi) <span class="sc">-</span> <span class="fu">log</span>(lo)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fl">1.96</span>)               <span class="co"># SE of log HR from the 95% CI</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  p  <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(<span class="fu">log</span>(hr_test) <span class="sc">-</span> <span class="fu">log</span>(hr)) <span class="sc">/</span> se)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(hr_test, p, <span class="at">s =</span> <span class="sc">-</span><span class="fu">log2</span>(p))</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>stich <span class="ot">&lt;-</span> <span class="fu">s_curve</span>(<span class="fl">0.86</span>, <span class="fl">0.72</span>, <span class="fl">1.04</span>, <span class="fu">exp</span>(<span class="fu">seq</span>(<span class="fu">log</span>(<span class="fl">0.6</span>), <span class="fu">log</span>(<span class="fl">1.25</span>), <span class="at">length.out =</span> <span class="dv">400</span>)))</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>s_at  <span class="ot">&lt;-</span> <span class="fu">s_curve</span>(<span class="fl">0.86</span>, <span class="fl">0.72</span>, <span class="fl">1.04</span>, <span class="fu">c</span>(<span class="fl">0.75</span>, <span class="dv">1</span>))</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>s_at</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>k_all  <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>                                                   <span class="co"># every possible number of events</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>p_k    <span class="ot">&lt;-</span> <span class="fu">sapply</span>(k_all, \(k) <span class="fu">binom.test</span>(k, <span class="dv">100</span>, <span class="at">p =</span> <span class="fl">0.2</span>)<span class="sc">$</span>p.value)  <span class="co"># exact P value for each count</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>pr_k   <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(k_all, <span class="dv">100</span>, <span class="fl">0.2</span>)                                 <span class="co"># probability of each count under the null</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>reject <span class="ot">&lt;-</span> p_k <span class="sc">&lt;</span> <span class="fl">0.05</span>                                              <span class="co"># counts declared significant at 0.05</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Quantity =</span> <span class="fu">c</span>(<span class="st">"Counts with P &lt; 0.05"</span>,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Pr(P &lt; 0.05) when the null is true"</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>               <span class="st">"Nominal α"</span>),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Value =</span> <span class="fu">c</span>(<span class="fu">paste</span>(<span class="fu">c</span>(<span class="fu">paste</span>(<span class="fu">range</span>(k_all[reject <span class="sc">&amp;</span> k_all <span class="sc">&lt;</span> <span class="dv">20</span>]), <span class="at">collapse =</span> <span class="st">" to "</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                    <span class="fu">paste</span>(<span class="fu">range</span>(k_all[reject <span class="sc">&amp;</span> k_all <span class="sc">&gt;</span> <span class="dv">20</span>]), <span class="at">collapse =</span> <span class="st">" to "</span>)), <span class="at">collapse =</span> <span class="st">" and "</span>),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>            <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">sum</span>(pr_k[reject])),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">"0.050"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lr"</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="st">"Exact binomial test of an event probability of 0.2 in 100 patients, with the null hypothesis true."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div class="kable-table">
 <table class="caption-top table table-sm table-striped small">
+<caption>Exact binomial test of an event probability of 0.2 in 100 patients, with the null hypothesis true.</caption>
 <thead>
 <tr class="header">
-<th style="text-align: right;">hr_test</th>
-<th style="text-align: right;">p</th>
-<th style="text-align: right;">s</th>
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: right;">Value</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: right;">0.75</td>
-<td style="text-align: right;">0.1445819</td>
-<td style="text-align: right;">2.790041</td>
+<td style="text-align: left;">Counts with P &lt; 0.05</td>
+<td style="text-align: right;">0 to 12 and 29 to 100</td>
 </tr>
 <tr class="even">
-<td style="text-align: right;">1.00</td>
-<td style="text-align: right;">0.1078803</td>
-<td style="text-align: right;">3.212497</td>
+<td style="text-align: left;">Pr(P &lt; 0.05) when the null is true</td>
+<td style="text-align: right;">0.045</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Nominal α</td>
+<td style="text-align: right;">0.050</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-</div>
+<p>Only the counts listed in the table give <em>P</em> &lt; 0.05, and together they have probability 0.045 under the null, a little below the nominal 0.05. A discrete test therefore rejects a true null slightly less often than α, which is why key point 3 below says “conservatively” for such tests.</p>
+<p>Uniformity under the null is what makes an excess of <em>P</em> values just below 0.05 in a literature suspicious, a point taken up with publication bias in <a href="15-publication-bias.html#sec-pubbias-pcurve" class="quarto-xref"><span>Section 15.6</span></a>.</p>
+</section>
+</section>
+<section id="sec-pvalues-svalues" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="sec-pvalues-svalues"><span class="header-section-number">11.3</span> Surprise: S values</h2>
+<p>A <em>P</em> value is hard to grasp because it lives on a compressed, nonlinear scale. Rafi and Greenland <span class="citation" data-cites="rafi2020">(<a href="references.html#ref-rafi2020" role="doc-biblioref">3</a>)</span> recommend re-expressing it as an <strong>S value</strong> (Shannon information, or surprisal),</p>
+<p><span class="math display">\[S = -\log_2 P .\]</span></p>
+<p><em>S</em> is the number of bits of information against the null hypothesis (one bit is the information in one toss of a fair coin). It has a concrete calibration, because <em>S</em> bits is as surprising as seeing <em>S</em> heads in a row from a coin assumed fair (the probability of <em>S</em> heads in a row is <span class="math inline">\((1/2)^S = P\)</span>). <em>P</em> = 0.05 gives <em>S</em> = 4.3, between four and five heads in a row, and <em>P</em> = 0.005 gives 7.6. A small <em>S</em> means only that the data are not surprising under the hypothesis tested. It does not mean that hypothesis is true.</p>
+<section id="sec-pvalues-stich" class="level3" data-number="11.3.1">
+<h3 data-number="11.3.1" class="anchored" data-anchor-id="sec-pvalues-stich"><span class="header-section-number">11.3.1</span> No significant difference: the STICH trial</h3>
+<p>The STICH trial randomised 1212 patients with ischaemic left ventricular dysfunction to coronary bypass surgery or medical therapy. Death occurred in 41% of the medical-therapy group and 36% of the surgical group (HR 0.86, 95% CI 0.72 to 1.04, <em>P</em> = 0.12), and the authors concluded that there was “no significant difference” in all-cause mortality <span class="citation" data-cites="velazquez2011stich">(<a href="references.html#ref-velazquez2011stich" role="doc-biblioref">4</a>)</span>. The S value is <span class="math inline">\(-\log_2 0.12 \approx 3\)</span> bits, as surprising as three heads in a row. Three heads would not convince anyone that a coin is biased. Equally, so little information should not convince anyone that the null is true.</p>
+<p>Testing only the null wastes most of the information in the estimate. The same calculation can be done for every possible hazard ratio, not only HR = 1. Plotting the <em>P</em> value, or S value, against each hypothesised effect gives a <strong>compatibility curve</strong> (or <em>P</em> value function).</p>
+<p>The test statistic of <a href="#sec-pvalues-definition" class="quarto-xref"><span>Section 11.1</span></a>, <span class="math inline">\(z = \text{estimate}/SE\)</span>, measures the distance of the estimate from 0, which on the log scale is HR = 1. To test any other hypothesised hazard ratio <em>h</em>, measure the distance from <span class="math inline">\(\log h\)</span> instead, <span class="math display">\[z_h = \frac{\log \widehat{HR} - \log h}{SE}, \qquad P_h = 2\{1 - \Phi(|z_h|)\},\]</span> where <span class="math inline">\(\widehat{HR}\)</span> is the estimate and SE is the standard error of <span class="math inline">\(\log \widehat{HR}\)</span>. Publications rarely give that SE, but it can be recovered from the 95% CI. On the log scale the CI is the estimate ± 1.96 SE, so it is 2 × 1.96 = 3.92 SE wide, and SE = (log upper limit − log lower limit)/3.92. The chunk below does these steps by hand for STICH and one hypothesis, a 25% reduction in mortality (HR = 0.75).</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>pts <span class="ot">&lt;-</span> s_at <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">lab =</span> <span class="fu">sprintf</span>(<span class="st">"HR %.2f</span><span class="sc">\n</span><span class="st">P = %.2f, S = %.1f"</span>, hr_test, p, s))</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>p_curve <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(stich, <span class="fu">aes</span>(hr_test, p)) <span class="sc">+</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.1</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pts, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.75</span>, <span class="fl">0.86</span>, <span class="dv">1</span>, <span class="fl">1.2</span>)) <span class="sc">+</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Hypothesised hazard ratio"</span>, <span class="at">y =</span> <span class="st">"P value"</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>s_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(stich, <span class="fu">aes</span>(hr_test, s)) <span class="sc">+</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.1</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pts, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_label</span>(<span class="at">data =</span> pts, <span class="fu">aes</span>(<span class="at">y =</span> <span class="fl">6.6</span>, <span class="at">label =</span> lab), <span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>, <span class="at">label.size =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> pts, <span class="fu">aes</span>(<span class="at">xend =</span> hr_test, <span class="at">y =</span> <span class="fl">5.9</span>, <span class="at">yend =</span> s <span class="sc">+</span> <span class="fl">0.3</span>), <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.75</span>, <span class="fl">0.86</span>, <span class="dv">1</span>, <span class="fl">1.2</span>)) <span class="sc">+</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">8</span>)) <span class="sc">+</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Hypothesised hazard ratio"</span>, <span class="at">y =</span> <span class="st">"S value (bits)"</span>)</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(p_curve, s_plot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>se_stich <span class="ot">&lt;-</span> (<span class="fu">log</span>(<span class="fl">1.04</span>) <span class="sc">-</span> <span class="fu">log</span>(<span class="fl">0.72</span>)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fl">1.96</span>)        <span class="co"># SE of log HR from the 95% CI</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>z_075    <span class="ot">&lt;-</span> (<span class="fu">log</span>(<span class="fl">0.86</span>) <span class="sc">-</span> <span class="fu">log</span>(<span class="fl">0.75</span>)) <span class="sc">/</span> se_stich          <span class="co"># distance of the estimate from HR = 0.75, in SEs</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>p_075    <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="fu">abs</span>(z_075)))                 <span class="co"># two-sided P value for HR = 0.75</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">Step =</span> <span class="fu">c</span>(<span class="st">"SE of log HR = (log 1.04 - log 0.72) / 3.92"</span>,</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"z = (log 0.86 - log 0.75) / SE"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"P = 2 x (1 - pnorm(abs(z)))"</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"S = -log2(P), in bits"</span>),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>               <span class="at">Value =</span> <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, se_stich), <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, z_075),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, p_075), <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="sc">-</span><span class="fu">log2</span>(p_075)))) <span class="sc">|&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lr"</span>, <span class="at">caption =</span> <span class="st">"STICH, P value and S value for the hypothesis HR = 0.75, computed step by step."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>STICH, P value and S value for the hypothesis HR = 0.75, computed step by step.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Step</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">SE of log HR = (log 1.04 - log 0.72) / 3.92</td>
+<td style="text-align: right;">0.094</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">z = (log 0.86 - log 0.75) / SE</td>
+<td style="text-align: right;">1.46</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">P = 2 x (1 - pnorm(abs(z)))</td>
+<td style="text-align: right;">0.145</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">S = -log2(P), in bits</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>The hypothesis HR = 0.75 lies 1.46 standard errors from the estimate, which gives <em>P</em> = 0.145. Repeating this for HR = 1 and for many other values of <em>h</em> traces out the whole curve.</p>
+<p>The chunk below needs only the published hazard ratio and its 95% CI. The function <code>s_curve()</code> packages the steps of the hand calculation above, so that they can be applied to any set of hypothesised hazard ratios at once. The chunk applies it to 400 hazard ratios from 0.6 to 1.25, spaced evenly on the log scale (made with <code>exp()</code> of an evenly spaced sequence of logs) to match the log axis of the plot, which are used for the curves in <a href="#fig-stich" class="quarto-xref">Figure&nbsp;<span>11.6</span></a>, and to two hypotheses of particular interest, no effect (HR = 1) and a 25% reduction in mortality (HR = 0.75), which would be clinically very meaningful, and both results are shown in the table. The row for HR = 0.75 should match the hand calculation.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># s_curve() takes a published ratio estimate (hr) with its 95% CI (lo, hi) and a vector of</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># hypothesised ratios (hr_test). It returns a tibble with the two-sided P value and the</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># S value (bits) for each hypothesis. It is needed because published reports give only the</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># estimate and CI, and this rebuilds the whole compatibility curve from them.</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>s_curve <span class="ot">&lt;-</span> <span class="cf">function</span>(hr, lo, hi, hr_test) {</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  se <span class="ot">&lt;-</span> (<span class="fu">log</span>(hi) <span class="sc">-</span> <span class="fu">log</span>(lo)) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">*</span> <span class="fl">1.96</span>)               <span class="co"># SE of log HR from the 95% CI</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  p  <span class="ot">&lt;-</span> <span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(<span class="sc">-</span><span class="fu">abs</span>(<span class="fu">log</span>(hr_test) <span class="sc">-</span> <span class="fu">log</span>(hr)) <span class="sc">/</span> se)   <span class="co"># two-sided P for each hypothesis</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(hr_test, p, <span class="at">s =</span> <span class="sc">-</span><span class="fu">log2</span>(p))</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>stich <span class="ot">&lt;-</span> <span class="fu">s_curve</span>(<span class="fl">0.86</span>, <span class="fl">0.72</span>, <span class="fl">1.04</span>, <span class="fu">exp</span>(<span class="fu">seq</span>(<span class="fu">log</span>(<span class="fl">0.6</span>), <span class="fu">log</span>(<span class="fl">1.25</span>), <span class="at">length.out =</span> <span class="dv">400</span>)))</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>s_at  <span class="ot">&lt;-</span> <span class="fu">s_curve</span>(<span class="fl">0.86</span>, <span class="fl">0.72</span>, <span class="fl">1.04</span>, <span class="fu">c</span>(<span class="fl">0.75</span>, <span class="dv">1</span>))</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>s_at <span class="sc">|&gt;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="co"># transmute() (dplyr) keeps only the new columns it creates</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Hypothesised HR</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, hr_test),</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">P value</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, p),</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">S value (bits)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, s)) <span class="sc">|&gt;</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"rrr"</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="st">"STICH (HR 0.86, 95% CI 0.72 to 1.04). P value and S value for two hypothesised hazard ratios."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>STICH (HR 0.86, 95% CI 0.72 to 1.04). P value and S value for two hypothesised hazard ratios.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Hypothesised HR</th>
+<th style="text-align: right;">P value</th>
+<th style="text-align: right;">S value (bits)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.145</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0.108</td>
+<td style="text-align: right;">3.2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Both hypotheses have <em>P</em> values above 0.05, and both carry about 3 bits of information against them. The <em>P</em> value for HR = 1 recomputed here is 0.11, slightly below the published 0.12, because the standard error is back-calculated from a CI rounded to two decimals, and the trial’s own analysis need not match this simple normal approximation exactly. <a href="#fig-stich" class="quarto-xref">Figure&nbsp;<span>11.6</span></a> draws the whole curve. The chunk below plots the 400 <em>P</em> values (left) and S values (right) from <code>stich</code> against the hypothesised hazard ratio on a log scale, and marks and labels the two hypotheses in the table. Dotted vertical lines in the left panel mark the published 95% CI limits, so the reader can check that the curve crosses <em>P</em> = 0.05 there.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pts <span class="ot">&lt;-</span> s_at <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">lab =</span> <span class="fu">sprintf</span>(<span class="st">"HR %.2f</span><span class="sc">\n</span><span class="st">P = %.2f, S = %.1f"</span>, hr_test, p, s))</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>p_curve <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(stich, <span class="fu">aes</span>(hr_test, p)) <span class="sc">+</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.1</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fl">0.05</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="fl">0.72</span>, <span class="fl">1.04</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>, <span class="at">colour =</span> <span class="st">"#0072B2"</span>) <span class="sc">+</span>   <span class="co"># published 95% CI limits</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pts, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.75</span>, <span class="fl">0.86</span>, <span class="dv">1</span>, <span class="fl">1.2</span>)) <span class="sc">+</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Hypothesised hazard ratio"</span>, <span class="at">y =</span> <span class="st">"P value"</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>s_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(stich, <span class="fu">aes</span>(hr_test, s)) <span class="sc">+</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">1.1</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> pts, <span class="at">colour =</span> <span class="st">"#B22222"</span>, <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_label</span>(<span class="at">data =</span> pts, <span class="fu">aes</span>(<span class="at">y =</span> <span class="fl">6.6</span>, <span class="at">label =</span> lab), <span class="at">size =</span> <span class="fl">3.1</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>, <span class="at">label.size =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> pts, <span class="fu">aes</span>(<span class="at">xend =</span> hr_test, <span class="at">y =</span> <span class="fl">5.9</span>, <span class="at">yend =</span> s <span class="sc">+</span> <span class="fl">0.3</span>), <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.75</span>, <span class="fl">0.86</span>, <span class="dv">1</span>, <span class="fl">1.2</span>)) <span class="sc">+</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">8</span>)) <span class="sc">+</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Hypothesised hazard ratio"</span>, <span class="at">y =</span> <span class="st">"S value (bits)"</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(p_curve, s_plot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-stich" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -672,42 +997,49 @@ Figure&nbsp;11.3: P values from 10 000 two-sample t tests (left) and 10 000 exac
 <img src="11-p-values_files/figure-html/fig-stich-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stich-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11.4: Compatibility curves for STICH (HR 0.86, 95% CI 0.72 to 1.04). Left: P value for each hypothesised hazard ratio; the interval at P = 0.05 is the 95% confidence interval. Right: the same as S values (bits of information against each hazard ratio).
+Figure&nbsp;11.6: Compatibility curves for STICH (HR 0.86, 95% CI 0.72 to 1.04). Left, the P value for each hypothesised hazard ratio. The range where the curve lies above P = 0.05 (dashed line) is, apart from rounding, the 95% confidence interval, whose published limits 0.72 and 1.04 are the dotted blue lines. Right, the same as S values (bits of information against each hazard ratio).
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The data carry 3.2 bits of information against the null (HR = 1) and 2.8 bits against a clinically important 25% reduction in mortality (HR = 0.75). The trial is thus slightly <em>more</em> incompatible with no effect than with an important benefit. Yet “no significant difference” is routinely read as support for the first and rejection of the second. The compatibility curve shows what the single test hides: the data are most compatible with a modest benefit, and a wide range of effects, from substantial benefit to slight harm, remains reasonably compatible with them. Absence of evidence is not evidence of absence.</p>
+<p>The data carry 3.2 bits of information against the null (HR = 1) and 2.8 bits against a clinically important 25% reduction in mortality (HR = 0.75). The trial is thus slightly <em>more</em> incompatible with no effect than with an important benefit. Yet “no significant difference” is routinely read as support for the first and rejection of the second. The compatibility curve shows what the single test hides. The data are most compatible with a modest benefit. The peak of the <em>P</em> value curve, where the S value is zero, is at the estimate, HR 0.86. A wide range of effects, from substantial benefit to slight harm, remains reasonably compatible with the data. Absence of evidence is not evidence of absence.</p>
 </section>
 </section>
 <section id="sec-pvalues-randomness" class="level2" data-number="11.4">
 <h2 data-number="11.4" class="anchored" data-anchor-id="sec-pvalues-randomness"><span class="header-section-number">11.4</span> Intuition about randomness</h2>
-<p>S values calibrate surprise against runs of heads, so they help only if our sense of what random sequences look like is sound. It is not. <a href="#fig-runs" class="quarto-xref">Figure&nbsp;<span>11.5</span></a> shows 200 tosses of a fair coin and 200 draws from a process that switches between 0 and 1 with probability 0.7.</p>
+<p>S values calibrate surprise against runs of heads, so they help only if our sense of what random sequences look like is sound. But is it? <a href="#fig-runs" class="quarto-xref">Figure&nbsp;<span>11.7</span></a> shows 200 tosses of a fair coin and 200 draws from a process that switches between 0 and 1 with probability 0.7.</p>
+<p>The chunk below creates the two sequences of 200 values, each value 0 or 1. In the fair coin sequence each value is a new toss, so it switches from the previous value with probability 0.5. In the second sequence each value switches from the previous one with probability 0.7 and repeats it with probability 0.3. For each sequence the chunk then counts how often the value changes and finds the longest run of identical values with <code>rle()</code> (base R, run-length encoding, which returns the length of each run). Its <code>print()</code> line is switched off with # to keep the page short, and the counts are quoted after <a href="#fig-runs" class="quarto-xref">Figure&nbsp;<span>11.7</span></a>. Remove the # to see them.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">629</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">200</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>coin   <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>)                                    <span class="co"># independent fair tosses</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="ot">&lt;-</span> (<span class="fu">rbinom</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">0.5</span>) <span class="sc">+</span> <span class="fu">cumsum</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">rbinom</span>(n <span class="sc">-</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">0.7</span>)))) <span class="sc">%%</span> <span class="dv">2</span>   <span class="co"># 70% switching</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>runs <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">Sequence =</span> <span class="fu">c</span>(<span class="st">"Fair coin"</span>, <span class="st">"70% switching"</span>),</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                       <span class="at">switches =</span> <span class="fu">c</span>(<span class="fu">sum</span>(<span class="fu">diff</span>(coin) <span class="sc">!=</span> <span class="dv">0</span>), <span class="fu">sum</span>(<span class="fu">diff</span>(<span class="cf">switch</span>) <span class="sc">!=</span> <span class="dv">0</span>)),</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>                       <span class="at">longest_run =</span> <span class="fu">c</span>(<span class="fu">max</span>(<span class="fu">rle</span>(coin)<span class="sc">$</span>lengths), <span class="fu">max</span>(<span class="fu">rle</span>(<span class="cf">switch</span>)<span class="sc">$</span>lengths)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">629</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">200</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>coin   <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>)                                    <span class="co"># independent fair tosses</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="ot">&lt;-</span> <span class="fu">numeric</span>(n)                                          <span class="co"># 70% switching sequence</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span>[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">0.5</span>)                                <span class="co"># first value, a fair toss</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>n) {                                              <span class="co"># each later value switches with probability 0.7</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">switch</span>[i] <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="fu">runif</span>(<span class="dv">1</span>) <span class="sc">&lt;</span> <span class="fl">0.7</span>) <span class="dv">1</span> <span class="sc">-</span> <span class="cf">switch</span>[i <span class="sc">-</span> <span class="dv">1</span>] <span class="cf">else</span> <span class="cf">switch</span>[i <span class="sc">-</span> <span class="dv">1</span>]</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>runs <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">Sequence =</span> <span class="fu">c</span>(<span class="st">"Fair coin"</span>, <span class="st">"70% switching"</span>),</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>                       <span class="at">switches =</span> <span class="fu">c</span>(<span class="fu">sum</span>(<span class="fu">diff</span>(coin) <span class="sc">!=</span> <span class="dv">0</span>), <span class="fu">sum</span>(<span class="fu">diff</span>(<span class="cf">switch</span>) <span class="sc">!=</span> <span class="dv">0</span>)),</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>                       <span class="at">longest_run =</span> <span class="fu">c</span>(<span class="fu">max</span>(<span class="fu">rle</span>(coin)<span class="sc">$</span>lengths), <span class="fu">max</span>(<span class="fu">rle</span>(<span class="cf">switch</span>)<span class="sc">$</span>lengths)))</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="co"># print(runs)     # number of switches and longest run in each sequence</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p>The next chunk draws the two sequences as grids of tiles, 50 to a row, with 1 dark and 0 light. In the figure the two sequences are labelled only A and B. Before reading on, look at <a href="#fig-runs" class="quarto-xref">Figure&nbsp;<span>11.7</span></a> and decide which one you think is the fair coin. The code gives the answer away, because it lists <code>coin</code> first, so try not to read it too closely.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">value =</span> <span class="fu">c</span>(coin, <span class="cf">switch</span>),</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">seq =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), <span class="at">each =</span> n), <span class="at">i =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(n) <span class="sc">-</span> <span class="dv">1</span>, <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">row =</span> i <span class="sc">%/%</span> <span class="dv">50</span>, <span class="at">col =</span> i <span class="sc">%%</span> <span class="dv">50</span>) <span class="sc">|&gt;</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(col, row, <span class="at">fill =</span> <span class="fu">factor</span>(value))) <span class="sc">+</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_reverse</span>() <span class="sc">+</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey85"</span>, <span class="st">"#041E42"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> seq, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">labeller =</span> <span class="fu">as_labeller</span>(<span class="fu">c</span>(<span class="at">A =</span> <span class="st">"Sequence A"</span>, <span class="at">B =</span> <span class="st">"Sequence B"</span>))) <span class="sc">+</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">value =</span> <span class="fu">c</span>(coin, <span class="cf">switch</span>),</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">seq =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), <span class="at">each =</span> n), <span class="at">i =</span> <span class="fu">rep</span>(<span class="fu">seq_len</span>(n) <span class="sc">-</span> <span class="dv">1</span>, <span class="dv">2</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">row =</span> i <span class="sc">%/%</span> <span class="dv">50</span>, <span class="at">col =</span> i <span class="sc">%%</span> <span class="dv">50</span>) <span class="sc">|&gt;</span>                     <span class="co"># position in a 4 x 50 grid</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(col, row, <span class="at">fill =</span> <span class="fu">factor</span>(value))) <span class="sc">+</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_reverse</span>() <span class="sc">+</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"grey85"</span>, <span class="st">"#041E42"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> seq, <span class="at">ncol =</span> <span class="dv">1</span>, <span class="at">labeller =</span> <span class="fu">as_labeller</span>(<span class="fu">c</span>(<span class="at">A =</span> <span class="st">"Sequence A"</span>, <span class="at">B =</span> <span class="st">"Sequence B"</span>))) <span class="sc">+</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-runs" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -716,45 +1048,59 @@ Figure&nbsp;11.4: Compatibility curves for STICH (HR 0.86, 95% CI 0.72 to 1.04).
 <img src="11-p-values_files/figure-html/fig-runs-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-runs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11.5: Two binary sequences of 200 draws, read left to right in rows of 50. Which is random?
+Figure&nbsp;11.7: Two binary sequences of 200 draws, read left to right in rows of 50. Which is random?
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Most people choose B as random, because A has long runs and looks “clumpy”. A is the fair coin. Its longest run is 7, and it switches value 102 times in 199 opportunities; B switches 137 times and its longest run is only 5. Genuine randomness produces runs that look like patterns; sequences that alternate “nicely” are structured.</p>
-<p>How long must one wait for a run? The expected number of tosses of a fair coin before seeing <em>n</em> heads in a row is <span class="math inline">\(2^{n+1} - 2\)</span>: 30 tosses for four heads, 126 for six, 2046 for ten. In a large literature, or a large table of subgroup analyses, runs as surprising as <em>P</em> &lt; 0.01 (about seven heads) turn up regularly by chance. This is part of why selective reporting and multiple testing produce so many false positives (<a href="10-heterogeneity-robustness.html#sec-hetero-dredge" class="quarto-xref"><span>Section 10.1.6</span></a>).</p>
+<p>Most people choose B as random, because A has long runs and looks “clumpy”. Experiments on how people judge randomness find this consistently, with sequences that alternate more often than chance judged the most random, as reviewed by Falk and Konold <span class="citation" data-cites="falk1997">(<a href="references.html#ref-falk1997" role="doc-biblioref">5</a>)</span>. A is the fair coin. Its longest run is 7, and it switches value 102 times in 199 opportunities, close to the half that a fair coin should give. B switches 137 times and its longest run is only 5. Genuine randomness produces runs that look like patterns, and sequences that alternate “nicely” are structured.</p>
+<p>How long must one wait for a run? The expected number of tosses of a fair coin before seeing <em>n</em> heads in a row is <span class="math inline">\(2^{n+1} - 2\)</span>. That is 30 tosses for four heads, 126 for six and 2046 for ten. These waiting times are for the coin. For tests, the same idea is simpler to state directly. A result as surprising as <em>P</em> &lt; 0.01 (about seven heads, since <span class="math inline">\(-\log_2 0.01 = 6.6\)</span>) has probability 0.01 under the null, so among 100 independent subgroup tests in which the null is true about one is expected to reach <em>P</em> &lt; 0.01, and the chance that at least one does is <span class="math inline">\(1 - 0.99^{100}\)</span> = 63%. In a large literature, or a large table of subgroup analyses, such results therefore turn up regularly by chance. This is part of why selective reporting and multiple testing produce so many false positives (<a href="10-heterogeneity-robustness.html#sec-hetero-dredge" class="quarto-xref"><span>Section 10.1.6</span></a>).</p>
 </section>
 <section id="sec-pvalues-simpson" class="level2" data-number="11.5">
 <h2 data-number="11.5" class="anchored" data-anchor-id="sec-pvalues-simpson"><span class="header-section-number">11.5</span> Simpson’s paradox is a causal question</h2>
-<p><a href="09-meta-analysis-models.html#sec-models-simpson" class="quarto-xref"><span>Section 9.6.3</span></a> and <a href="10-heterogeneity-robustness.html#sec-hetero-simpson" class="quarto-xref"><span>Section 10.2</span></a> showed that pooling across strata can reverse an association, and that comparisons should usually be made within strata. “Usually” matters: whether to stratify is a causal question, and the same numbers can call for different answers <span class="citation" data-cites="pearl2016primer">(<a href="references.html#ref-pearl2016primer" role="doc-biblioref">5</a>)</span>. <a href="#tbl-simpson-data" class="quarto-xref">Table&nbsp;<span>11.1</span></a> shows 700 patients, 350 given a drug and 350 not; the numbers are from a well-known study of treatments for kidney stones <span class="citation" data-cites="charig1986">(<a href="references.html#ref-charig1986" role="doc-biblioref">6</a>)</span>, used by Pearl and colleagues to make this point.</p>
+<p><a href="09-meta-analysis-models.html#sec-models-simpson" class="quarto-xref"><span>Section 9.6.3</span></a> and <a href="10-heterogeneity-robustness.html#sec-hetero-simpson" class="quarto-xref"><span>Section 10.2</span></a> showed that pooling across strata can reverse an association, and that comparisons should usually be made within strata. “Usually” matters, because whether to stratify is a causal question, and the same numbers can call for different answers <span class="citation" data-cites="pearl2016primer">(<a href="references.html#ref-pearl2016primer" role="doc-biblioref">6</a>)</span>. The link to <em>P</em> values is that every <em>P</em> value is computed within an analysis that someone chose, stratified or not. The <em>P</em> value says how surprising the data are under that analysis, but it cannot say whether the analysis was the right one, and a very small <em>P</em> value from the wrong analysis is still wrong. <a href="#tbl-simpson-data" class="quarto-xref">Table&nbsp;<span>11.1</span></a> shows 700 patients, 350 given a drug and 350 not. The numbers are from a well-known study of treatments for kidney stones <span class="citation" data-cites="charig1986">(<a href="references.html#ref-charig1986" role="doc-biblioref">7</a>)</span>, used by <a href="https://bayes.cs.ucla.edu/PRIMER/">Pearl and colleagues</a> to make this point.</p>
+<p>The chunk below types in the number recovered and the number treated in each arm of each stratum with <code>tibble::tribble()</code>, which builds a small data frame row by row. It adds an “All patients” row by summing the strata, with <code>across()</code> (dplyr) applying <code>sum</code> to every count column, and shows recovery as counts and percentages. A last column gives the percentage of each stratum that took the drug, which the two stories below need.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>Subgroup,    <span class="sc">~</span>drug_rec, <span class="sc">~</span>drug_n, <span class="sc">~</span>none_rec, <span class="sc">~</span>none_n,</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Stratum 1"</span>,        <span class="dv">81</span>,      <span class="dv">87</span>,      <span class="dv">234</span>,     <span class="dv">270</span>,</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Stratum 2"</span>,       <span class="dv">192</span>,     <span class="dv">263</span>,       <span class="dv">55</span>,      <span class="dv">80</span>)</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(sp, <span class="fu">summarise</span>(sp, <span class="at">Subgroup =</span> <span class="st">"All patients"</span>, <span class="fu">across</span>(<span class="sc">-</span>Subgroup, sum)))</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>sp <span class="sc">|&gt;</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(Subgroup,</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">Drug    =</span> <span class="fu">sprintf</span>(<span class="st">"%d/%d (%.0f%%)"</span>, drug_rec, drug_n, <span class="dv">100</span> <span class="sc">*</span> drug_rec <span class="sc">/</span> drug_n),</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">No drug</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%d/%d (%.0f%%)"</span>, none_rec, none_n, <span class="dv">100</span> <span class="sc">*</span> none_rec <span class="sc">/</span> none_n)) <span class="sc">|&gt;</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>Subgroup,    <span class="sc">~</span>drug_rec, <span class="sc">~</span>drug_n, <span class="sc">~</span>none_rec, <span class="sc">~</span>none_n,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Stratum 1"</span>,        <span class="dv">81</span>,      <span class="dv">87</span>,      <span class="dv">234</span>,     <span class="dv">270</span>,</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Stratum 2"</span>,       <span class="dv">192</span>,     <span class="dv">263</span>,       <span class="dv">55</span>,      <span class="dv">80</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>sp <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(sp, <span class="fu">summarise</span>(sp, <span class="at">Subgroup =</span> <span class="st">"All patients"</span>, <span class="fu">across</span>(<span class="sc">-</span>Subgroup, sum)))</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>sp <span class="sc">|&gt;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># transmute() (dplyr) keeps only the new columns it creates</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(Subgroup,</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">Drug    =</span> <span class="fu">sprintf</span>(<span class="st">"%d/%d (%.0f%%)"</span>, drug_rec, drug_n, <span class="dv">100</span> <span class="sc">*</span> drug_rec <span class="sc">/</span> drug_n),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">No drug</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%d/%d (%.0f%%)"</span>, none_rec, none_n, <span class="dv">100</span> <span class="sc">*</span> none_rec <span class="sc">/</span> none_n),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">% of stratum given the drug</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> drug_n <span class="sc">/</span> (drug_n <span class="sc">+</span> none_n))) <span class="sc">|&gt;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrr"</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="co"># shares of each arm that are in stratum 2, quoted in the mediator story below</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>share2_drug <span class="ot">&lt;-</span> sp<span class="sc">$</span>drug_n[<span class="dv">2</span>] <span class="sc">/</span> sp<span class="sc">$</span>drug_n[<span class="dv">3</span>]   <span class="co"># 263 / 350</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>share2_none <span class="ot">&lt;-</span> sp<span class="sc">$</span>none_n[<span class="dv">2</span>] <span class="sc">/</span> sp<span class="sc">$</span>none_n[<span class="dv">3</span>]   <span class="co"># 80 / 350</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a><span class="co"># c(share2_drug, share2_none)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div id="tbl-simpson-data" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-simpson-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;11.1: Recovery with and without a drug, overall and by subgroup.
+Table&nbsp;11.1: Recovery with and without a drug, overall and by subgroup. Number recovered / number in the group (percentage recovered), and the percentage of each subgroup given the drug.
 </figcaption>
 <div aria-describedby="tbl-simpson-data-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 40%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Subgroup</th>
 <th style="text-align: right;">Drug</th>
 <th style="text-align: right;">No drug</th>
+<th style="text-align: right;">% of stratum given the drug</th>
 </tr>
 </thead>
 <tbody>
@@ -762,16 +1108,19 @@ Table&nbsp;11.1: Recovery with and without a drug, overall and by subgroup.
 <td style="text-align: left;">Stratum 1</td>
 <td style="text-align: right;">81/87 (93%)</td>
 <td style="text-align: right;">234/270 (87%)</td>
+<td style="text-align: right;">24%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Stratum 2</td>
 <td style="text-align: right;">192/263 (73%)</td>
 <td style="text-align: right;">55/80 (69%)</td>
+<td style="text-align: right;">77%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">All patients</td>
 <td style="text-align: right;">273/350 (78%)</td>
 <td style="text-align: right;">289/350 (83%)</td>
+<td style="text-align: right;">50%</td>
 </tr>
 </tbody>
 </table>
@@ -780,31 +1129,37 @@ Table&nbsp;11.1: Recovery with and without a drug, overall and by subgroup.
 </figure>
 </div>
 </div>
-<p>In each stratum the drug group does better; overall it does worse. Should we believe the strata or the total? The table cannot say. Consider two stories that produce exactly these numbers.</p>
+<p>In each stratum the drug group does better (93% against 87%, and 73% against 69%), but overall it does worse (78% against 83%). Should we believe the strata or the total? The table cannot say. Consider two stories that produce exactly these numbers.</p>
 <ul>
-<li><strong>The strata are sex</strong>, and women (stratum 2) both have a worse prognosis and are more likely to take the drug. Sex is a <strong>confounder</strong>: it affects both treatment and outcome. The stratified comparison is the right one, and the drug helps.</li>
-<li><strong>The strata are blood pressure measured after treatment</strong>, and the drug affects recovery partly through its effect on blood pressure. Blood pressure is now a <strong>mediator</strong>, on the causal path from drug to recovery. Stratifying on it removes part of the drug’s effect and compares patients who are no longer comparable, so the overall comparison is the right one, and the drug does harm.</li>
+<li><strong>The strata are sex</strong>, and women (stratum 2) both have a worse prognosis and are more likely to take the drug (77% of stratum 2 took it, against 24% of stratum 1). Sex is a <strong>confounder</strong>, because it affects both treatment and outcome. The stratified comparison is the right one, and the drug helps.</li>
+<li><strong>The strata are blood pressure measured after treatment</strong>, and the drug affects recovery partly through its effect on blood pressure. Blood pressure is now a <strong>mediator</strong>, on the causal path from drug to recovery. Stratifying on it removes part of the drug’s effect. Within a blood-pressure stratum, treated and untreated patients reached that blood pressure by different routes, so the comparison no longer isolates the effect of the drug. In this story the drug raises blood pressure and so moves patients into stratum 2, where recovery is worse. 75% of the patients given the drug end up in stratum 2, against 23% of those not given it. This harmful path through blood pressure outweighs the small benefit seen within each stratum. The overall comparison, which includes both paths, is the right one, and the drug does harm.</li>
 </ul>
+<p><a href="#fig-simpson-dags" class="quarto-xref">Figure&nbsp;<span>11.8</span></a> draws the two stories as causal diagrams, in which an arrow means “causes”. The chunk below defines a small plotting function and calls it once for each story, giving the position of each variable (node) and the start and end of each arrow (edge).</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>dag_plot <span class="ot">&lt;-</span> <span class="cf">function</span>(edges, nodes, title) {</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_curve</span>(<span class="at">data =</span> edges, <span class="fu">aes</span>(x, y, <span class="at">xend =</span> xend, <span class="at">yend =</span> yend), <span class="at">curvature =</span> edges<span class="sc">$</span>curv[<span class="dv">1</span>],</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>               <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.25</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>), <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_label</span>(<span class="at">data =</span> nodes, <span class="fu">aes</span>(x, y, <span class="at">label =</span> lab), <span class="at">fill =</span> <span class="st">"#F4F6F8"</span>, <span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.4</span>, <span class="fl">2.4</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.4</span>, <span class="fl">1.3</span>)) <span class="sc">+</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> title) <span class="sc">+</span> <span class="fu">theme_void</span>() <span class="sc">+</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">face =</span> <span class="st">"bold"</span>))</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">lab =</span> <span class="fu">c</span>(<span class="st">"Drug"</span>, <span class="st">"Recovery"</span>, <span class="st">"Sex"</span>))</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>e1 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.9</span>, <span class="fl">1.1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.85</span>, <span class="fl">0.85</span>), <span class="at">xend =</span> <span class="fu">c</span>(<span class="fl">1.65</span>, <span class="fl">0.15</span>, <span class="fl">1.85</span>),</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>                     <span class="at">yend =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.12</span>, <span class="fl">0.12</span>), <span class="at">curv =</span> <span class="dv">0</span>)</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>n2 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">lab =</span> <span class="fu">c</span>(<span class="st">"Drug"</span>, <span class="st">"Recovery"</span>, <span class="st">"Blood</span><span class="sc">\n</span><span class="st">pressure"</span>))</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>e2 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.15</span>, <span class="fl">1.1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.12</span>, <span class="fl">0.8</span>), <span class="at">xend =</span> <span class="fu">c</span>(<span class="fl">1.65</span>, <span class="fl">0.8</span>, <span class="fl">1.85</span>),</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>                     <span class="at">yend =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.85</span>, <span class="fl">0.12</span>), <span class="at">curv =</span> <span class="dv">0</span>)</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(<span class="fu">dag_plot</span>(e1, n1, <span class="st">"Confounder: stratify"</span>),</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">dag_plot</span>(e2, n2, <span class="st">"Mediator: do not stratify"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dag_plot() takes a tibble of arrows (edges, with start x, y, end xend, yend and a curvature),</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># a tibble of variables (nodes, with x, y and a label) and a title. It returns a ggplot of the</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># causal diagram. It is needed so that both diagrams are drawn in exactly the same style.</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>dag_plot <span class="ot">&lt;-</span> <span class="cf">function</span>(edges, nodes, title) {</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_curve</span>(<span class="at">data =</span> edges, <span class="fu">aes</span>(x, y, <span class="at">xend =</span> xend, <span class="at">yend =</span> yend), <span class="at">curvature =</span> edges<span class="sc">$</span>curv[<span class="dv">1</span>],</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>               <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.25</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>), <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_label</span>(<span class="at">data =</span> nodes, <span class="fu">aes</span>(x, y, <span class="at">label =</span> lab), <span class="at">fill =</span> <span class="st">"#F4F6F8"</span>, <span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.4</span>, <span class="fl">2.4</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.4</span>, <span class="fl">1.3</span>)) <span class="sc">+</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> title) <span class="sc">+</span> <span class="fu">theme_void</span>() <span class="sc">+</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="fl">0.5</span>, <span class="at">face =</span> <span class="st">"bold"</span>))</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Confounder: Sex -&gt; Drug, Sex -&gt; Recovery, Drug -&gt; Recovery</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">lab =</span> <span class="fu">c</span>(<span class="st">"Drug"</span>, <span class="st">"Recovery"</span>, <span class="st">"Sex"</span>))</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>e1 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.9</span>, <span class="fl">1.1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.85</span>, <span class="fl">0.85</span>), <span class="at">xend =</span> <span class="fu">c</span>(<span class="fl">1.65</span>, <span class="fl">0.15</span>, <span class="fl">1.85</span>),</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>                     <span class="at">yend =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.12</span>, <span class="fl">0.12</span>), <span class="at">curv =</span> <span class="dv">0</span>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Mediator: Drug -&gt; Blood pressure -&gt; Recovery, Drug -&gt; Recovery</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>n2 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">lab =</span> <span class="fu">c</span>(<span class="st">"Drug"</span>, <span class="st">"Recovery"</span>, <span class="st">"Blood</span><span class="sc">\n</span><span class="st">pressure"</span>))</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>e2 <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.15</span>, <span class="fl">1.1</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.12</span>, <span class="fl">0.8</span>), <span class="at">xend =</span> <span class="fu">c</span>(<span class="fl">1.65</span>, <span class="fl">0.8</span>, <span class="fl">1.85</span>),</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>                     <span class="at">yend =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">0.85</span>, <span class="fl">0.12</span>), <span class="at">curv =</span> <span class="dv">0</span>)</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>patchwork<span class="sc">::</span><span class="fu">wrap_plots</span>(<span class="fu">dag_plot</span>(e1, n1, <span class="st">"Confounder, so stratify"</span>),</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">dag_plot</span>(e2, n2, <span class="st">"Mediator, so do not stratify"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-simpson-dags" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -813,17 +1168,17 @@ Table&nbsp;11.1: Recovery with and without a drug, overall and by subgroup.
 <img src="11-p-values_files/figure-html/fig-simpson-dags-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-simpson-dags-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;11.6: Two causal structures consistent with the same 2×2 tables. Left: the stratifying variable is a confounder; adjust for it. Right: it is a mediator; adjusting for it blocks part of the effect.
+Figure&nbsp;11.8: Two causal structures consistent with the same 2×2 tables. Left, the stratifying variable is a confounder, so adjust for it. Right, it is a mediator, and adjusting for it blocks part of the effect.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>There is no paradox once the causal structure is stated, and no rule based on the numbers alone can choose between the analyses. For meta-analysis, the practical consequence is the one reached in <a href="10-heterogeneity-robustness.html#sec-hetero-simpson" class="quarto-xref"><span>Section 10.2</span></a>: within-study comparisons protect randomisation, and across-study associations must be interpreted with the causal structure in mind.</p>
+<p>In the left diagram sex sends arrows into both drug and recovery, so it opens a non-causal path between them, from drug back through sex to recovery. That path creates an association that is not caused by the drug, and stratifying on sex closes it. In the right diagram blood pressure lies on the path from drug to recovery, so stratifying on it closes part of the drug’s own effect. There is no paradox once the causal structure is stated, and no rule based on the numbers alone can choose between the analyses. For meta-analysis, the practical consequence is the one reached in <a href="10-heterogeneity-robustness.html#sec-hetero-simpson" class="quarto-xref"><span>Section 10.2</span></a>. Within-study comparisons protect randomisation, and across-study associations must be interpreted with the causal structure in mind. Stratifying by study is always on the safe side of this choice, because study cannot be a mediator. Which study a patient is in is fixed before treatment, and the treatment cannot change it, so in the diagrams above “study” can only take the place of sex, never of blood pressure.</p>
 </section>
 <section id="sec-pvalues-report" class="level2" data-number="11.6">
 <h2 data-number="11.6" class="anchored" data-anchor-id="sec-pvalues-report"><span class="header-section-number">11.6</span> What to report instead</h2>
-<p>None of this means <em>P</em> values must be banned. It means that a dichotomy at 0.05 should not carry the weight it is given.</p>
+<p>None of this means <em>P</em> values must be banned. It means that a dichotomy at 0.05 should not carry the weight it is given. <a href="#tbl-pvalues-report" class="quarto-xref">Table&nbsp;<span>11.2</span></a> suggests what to report in place of each common habit.</p>
 <div id="tbl-pvalues-report" class="striped quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pvalues-report-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -867,26 +1222,26 @@ Table&nbsp;11.2: Replacing dichotomous significance.
 </div>
 </figure>
 </div>
-<p>What clinicians usually want to know is the probability that an effect is large enough to matter. A <em>P</em> value cannot answer that; a posterior distribution can, and the next two chapters develop the Bayesian approach that provides it.</p>
+<p>What clinicians usually want to know is the probability that an effect is large enough to matter. A <em>P</em> value cannot answer that. A posterior distribution can, and the next two chapters, <a href="12-bias-bridge-bayes.html" class="quarto-xref"><span>Chapter 12</span></a> and <a href="13-bayesian-meta-analysis.html" class="quarto-xref"><span>Chapter 13</span></a>, develop the Bayesian approach that provides it.</p>
 </section>
 <section id="key-points" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="key-points">Key points</h2>
 <ol type="1">
 <li>A <em>P</em> value is the probability of data at least as extreme as those observed, assuming the null hypothesis and the whole model. It is not the probability that the null is true, and it says nothing about effect size.</li>
-<li><em>P</em> values are very noisy: identical studies with a real effect and 50% power give <em>P</em> values spread over three orders of magnitude.</li>
+<li><em>P</em> values are very noisy. Identical studies with a real effect and 50% power give <em>P</em> values spread over more than three orders of magnitude.</li>
 <li>Under the null, <em>P</em> values are uniformly distributed (exactly for continuous tests, conservatively for discrete ones).</li>
-<li>S values (<span class="math inline">\(-\log_2 P\)</span>) express evidence against a hypothesis in bits, calibrated by runs of heads from a fair coin; <em>P</em> = 0.05 is about 4 bits.</li>
+<li>S values (<span class="math inline">\(-\log_2 P\)</span>) express evidence against a hypothesis in bits, calibrated by runs of heads from a fair coin. <em>P</em> = 0.05 is about 4 bits.</li>
 <li>Compatibility curves show the evidence about every effect size, not just the null. “Not significant” is not “no effect”, as STICH shows.</li>
-<li>Human intuition about randomness is poor: real randomness produces runs.</li>
-<li>Whether to stratify is a causal question; the same tables can require different analyses.</li>
+<li>Human intuition about randomness is poor, and real randomness produces runs.</li>
+<li>Whether to stratify is a causal question, and the same tables can require different analyses.</li>
 </ol>
 </section>
 <section id="exercises" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
 <ol type="1">
-<li>Repeat <code>ten-pvalues</code> with true <em>z</em> = 3 and true <em>z</em> = 1. How does the spread of <em>P</em> values change? What proportion of replications reach <em>P</em> &lt; 0.05 in each case?</li>
-<li>Draw the compatibility curve for the published heparin meta-analysis of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> (OR 0.67, 95% CI 0.44 to 1.02). How many bits of information does it provide against OR = 1, and against OR = 0.67?</li>
-<li>Show by simulation that the expected number of tosses to see five heads in a row is 62.</li>
+<li>Repeat <code>ten-pvalues</code> with true <em>z</em> = 3 and true <em>z</em> = 1. How does the spread of <em>P</em> values change? What proportion of replications reach <em>P</em> &lt; 0.05 in each case? (Ten replications give a very rough proportion, so use 2000, as in <code>fig-pval-noise</code>.)</li>
+<li>Draw the compatibility curve for the published heparin meta-analysis of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> (OR 0.67, 95% CI 0.44 to 1.02). <code>s_curve()</code> works unchanged for an odds ratio, because it uses only the estimate and its 95% CI. How many bits of information does the analysis provide against OR = 1, and against OR = 0.67?</li>
+<li>Show by simulation that the expected number of tosses to see five heads in a row is 62. (A hint. <code>rle()</code> counts runs in a sequence of fixed length, which is a different task. Instead, write a <code>while</code> loop that tosses one coin at a time with <code>rbinom(1, 1, 0.5)</code>, keeps track of the current run of heads, and stops when it reaches 5. Repeat the loop many times with <code>replicate()</code> and average the number of tosses.)</li>
 <li>Construct a 2×2×2 table in which the drug helps in both strata and overall, but with a much larger effect in one stratum. Is there a Simpson’s paradox?</li>
 <li>Read the abstract of a recent trial that reported “no significant difference”. Compute the S value against the null and against an effect you would consider clinically important.</li>
 </ol>
@@ -894,10 +1249,10 @@ Table&nbsp;11.2: Replacing dichotomous significance.
 <section id="further-reading" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
 <ul>
-<li><span class="citation" data-cites="greenland2016stat">(<a href="references.html#ref-greenland2016stat" role="doc-biblioref">1</a>)</span>: 25 misinterpretations of <em>P</em> values, confidence intervals and power.</li>
-<li><span class="citation" data-cites="wasserstein2016">(<a href="references.html#ref-wasserstein2016" role="doc-biblioref">2</a>)</span>: the American Statistical Association’s statement on <em>P</em> values.</li>
-<li><span class="citation" data-cites="rafi2020">(<a href="references.html#ref-rafi2020" role="doc-biblioref">3</a>)</span> on compatibility intervals and S values.</li>
-<li><span class="citation" data-cites="pearl2016primer">(<a href="references.html#ref-pearl2016primer" role="doc-biblioref">5</a>)</span>, Chapter 1, on Simpson’s paradox and causal reasoning.</li>
+<li>Greenland and colleagues <span class="citation" data-cites="greenland2016stat">(<a href="references.html#ref-greenland2016stat" role="doc-biblioref">1</a>)</span> set out 25 misinterpretations of <em>P</em> values, confidence intervals and power.</li>
+<li>Wasserstein and Lazar <span class="citation" data-cites="wasserstein2016">(<a href="references.html#ref-wasserstein2016" role="doc-biblioref">2</a>)</span> wrote the <a href="https://www.amstat.org/">American Statistical Association</a>’s statement on <em>P</em> values.</li>
+<li>Rafi and Greenland <span class="citation" data-cites="rafi2020">(<a href="references.html#ref-rafi2020" role="doc-biblioref">3</a>)</span> on compatibility intervals and S values.</li>
+<li>Pearl, Glymour and Jewell <span class="citation" data-cites="pearl2016primer">(<a href="references.html#ref-pearl2016primer" role="doc-biblioref">6</a>)</span>, <a href="https://bayes.cs.ucla.edu/PRIMER/primer-ch1.pdf">Chapter 1</a>, on Simpson’s paradox and causal reasoning.</li>
 </ul>
 
 
@@ -914,11 +1269,14 @@ Table&nbsp;11.2: Replacing dichotomous significance.
 <div id="ref-velazquez2011stich" class="csl-entry" role="listitem">
 <div class="csl-left-margin">4. </div><div class="csl-right-inline">Velazquez EJ, Lee KL, Deja MA, et al. <a href="https://doi.org/10.1056/NEJMoa1100356">Coronary-artery bypass surgery in patients with left ventricular dysfunction</a>. New England Journal of Medicine. 2011;364(17):1607–16. </div>
 </div>
+<div id="ref-falk1997" class="csl-entry" role="listitem">
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Falk R, Konold C. <a href="https://doi.org/10.1037/0033-295X.104.2.301">Making sense of randomness: Implicit encoding as a basis for judgment</a>. Psychological Review. 1997;104(2):301–18. </div>
+</div>
 <div id="ref-pearl2016primer" class="csl-entry" role="listitem">
-<div class="csl-left-margin">5. </div><div class="csl-right-inline">Pearl J, Glymour M, Jewell NP. Causal inference in statistics: A primer. Chichester: Wiley; 2016. </div>
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Pearl J, Glymour M, Jewell NP. Causal inference in statistics: A primer [Internet]. Chichester: Wiley; 2016. Available from: <a href="https://bayes.cs.ucla.edu/PRIMER/">https://bayes.cs.ucla.edu/PRIMER/</a></div>
 </div>
 <div id="ref-charig1986" class="csl-entry" role="listitem">
-<div class="csl-left-margin">6. </div><div class="csl-right-inline">Charig CR, Webb DR, Payne SR, Wickham JE. <a href="https://doi.org/10.1136/bmj.292.6524.879">Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy</a>. British Medical Journal. 1986;292(6524):879–82. </div>
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Charig CR, Webb DR, Payne SR, Wickham JE. <a href="https://doi.org/10.1136/bmj.292.6524.879">Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy</a>. British Medical Journal. 1986;292(6524):879–82. </div>
 </div>
 </div>
 </section>

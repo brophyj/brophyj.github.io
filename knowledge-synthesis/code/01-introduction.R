@@ -26,20 +26,21 @@ options(dplyr.summarise.inform = FALSE)
 
 ## -----------------------------------------------------------------------------
 #| label: fig-konstam
-#| fig-cap: "Main results of the 2001 pooled analysis of rofecoxib trials: relative risk of the combined end point of cardiovascular, haemorrhagic and unknown deaths, non-fatal myocardial infarction and non-fatal stroke. Squares are sized by patient-years. Data from @konstam2001."
-#| fig-alt: "Forest plot of three comparisons: rofecoxib vs placebo 0.84, vs non-naproxen NSAIDs 0.79, vs naproxen 1.69."
+#| fig-cap: "Main results of the 2001 pooled analysis of rofecoxib trials, showing the relative risk of the combined end point of cardiovascular, haemorrhagic and unknown deaths, non-fatal myocardial infarction and non-fatal stroke. Squares are sized by patient-years. Data from @konstam2001."
+#| fig-alt: "Forest plot of three comparisons, rofecoxib vs placebo 0.84, vs non-naproxen NSAIDs 0.79, vs naproxen 1.69."
 #| fig-width: 8.5
 #| fig-height: 3.2
 #| out-width: "90%"
 #| code-fold: true
 #| code-summary: "Show the code"
+# tibble::tribble() types a small table row by row (column names start with ~)
 konstam <- tibble::tribble(
-  ~comparison,                        ~rr,  ~lo,  ~hi,  ~pyears,
+  ~comparison,                       ~rr,  ~lo,  ~hi,  ~pyears,
   "Rofecoxib vs placebo",              0.84, 0.51, 1.38, 3867,
   "Rofecoxib vs non-naproxen NSAIDs",  0.79, 0.40, 1.55, 2918,
   "Rofecoxib vs naproxen",             1.69, 1.07, 2.69, 8364) |>
   mutate(comparison = factor(comparison, levels = rev(comparison)),
-         label = sprintf("%.2f (%.2f to %.2f)", rr, lo, hi))
+         label = sprintf("%.2f (%.2f to %.2f)", rr, lo, hi))   # text "RR (95% CI)" printed at right
 ggplot(konstam, aes(x = rr, y = comparison)) +
   geom_vline(xintercept = 1, linetype = 2, colour = "grey50") +
   geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.15, linewidth = 0.8) +
@@ -58,7 +59,7 @@ ggplot(konstam, aes(x = rr, y = comparison)) +
 
 ## -----------------------------------------------------------------------------
 #| label: tbl-ross
-#| tbl-cap: "Placebo-controlled rofecoxib trials of 4 weeks or longer conducted by the manufacturer, as listed by @ross2009 (Table 1). Trials 098/103 and 120/121 were reported together, so the 28 rows cover 30 trials. LPO: last patient out."
+#| tbl-cap: "Placebo-controlled rofecoxib trials of 4 weeks or longer conducted by the manufacturer, as listed by @ross2009 (Table 1). Trials 098/103 and 120/121 were reported together, so the 28 rows cover 30 trials. LPO, last patient out (the date the last participant finished the trial)."
 #| code-fold: true
 #| code-summary: "Show the data"
 rofecoxib_trials <- tribble(
@@ -102,15 +103,33 @@ rofecoxib_trials |>
 
 
 ## -----------------------------------------------------------------------------
+#| label: konstam-overlap
+# Placebo-controlled trials included by Konstam et al. 2001, from Ross et al. Table A3
+# (Konstam also included 7 trials with no placebo arm, not listed here)
+konstam_trials <- c("029", "033", "040", "044", "045", "058", "068", "078", "083",
+                    "085", "090", "091", "096", "097", "098 and 103", "120 and 121")
+finished <- rofecoxib_trials |> filter(lpo < as.Date("2001-10-01"))
+n_finished_in_konstam <- sum(finished$trial %in% konstam_trials)
+left_out <- finished$trial[!finished$trial %in% konstam_trials]
+tibble::tibble(Quantity = c("Trial rows finished (LPO) before 1 October 2001",
+                            "of which included by Konstam et al.",
+                            "of which not included (trial numbers)"),
+               Value = c(nrow(finished), n_finished_in_konstam, paste(left_out, collapse = ", "))) |>
+  kable(caption = "Finished placebo-controlled trials and the 2001 pooled analysis.")
+
+
+## -----------------------------------------------------------------------------
 #| label: fig-ross
-#| fig-cap: "Cumulative pooled analysis of cardiovascular thrombotic events or death in the 30 placebo-controlled trials of rofecoxib, by the date each trial's data became available. Filled points and lines: rate ratio and 95% CI published by @ross2009 (red: lower limit above 1; arrows: upper limit beyond 10). Open circles: our reconstruction from the summary data."
-#| fig-alt: "Cumulative forest plot from February 1998 to September 2004: estimates above 1 throughout, with intervals narrowing and excluding 1 from 2002."
+#| fig-cap: "Cumulative pooled analysis of cardiovascular thrombotic events or death in the 30 placebo-controlled trials of rofecoxib, by the date each trial's data became available. Filled points and lines show the rate ratio and 95% CI published by @ross2009, in red where the lower limit is above 1, with arrows where the upper limit is beyond 10. Open circles show our Mantel-Haenszel reconstruction from the summary data."
+#| fig-alt: "Cumulative forest plot from February 1998 to September 2004, with estimates above 1 throughout and intervals narrowing and excluding 1 from 2002."
 #| fig-width: 8.5
 #| fig-height: 7.5
 #| out-width: "90%"
 #| code-fold: true
 #| code-summary: "Show the code"
-library(metafor)
+library(metafor)   # meta-analysis package, used here only for rma.mh()
+# One row per step of Ross and colleagues' Table 3. rr, lo, hi are their published
+# cumulative rate ratio and 95% CI (NA while no placebo patient had an event yet)
 ross_cum <- tibble::tribble(
   ~trial, ~available, ~ev_r, ~pyr_r, ~ev_p, ~pyr_p, ~rr,  ~lo,  ~hi,
   "010", "1996-05",  2,   16,  0,    7,   NA,   NA,    NA,
@@ -147,15 +166,33 @@ ross_cum <- tibble::tribble(
   "122", "2004-09", 64, 3429, 42, 3598, 1.43, 1.16,  1.76) |>
   mutate(available = as.Date(paste0(available, "-01")), step = row_number())
 
-# Our reconstruction: at each step, a Mantel-Haenszel rate ratio over the trials
-# available so far, using the most recent data for each trial (078 was updated twice)
-mh_step <- function(k) {
-  d <- ross_cum[1:k, ] |> group_by(trial) |> slice_tail(n = 1) |> ungroup()
-  if (sum(d$ev_p) == 0) return(NA_real_)
+# mh_step(k, all_rows): our reconstruction of step k.
+#   Takes  k, the number of rows of ross_cum available so far, and all_rows.
+#          all_rows = FALSE (default) keeps only the latest snapshot of each trial,
+#          because the three 078 rows describe the same patients at different dates.
+#          all_rows = TRUE pools every row (it counts the 078 patients three times and
+#          is used only as a sensitivity check below).
+#   Returns a named vector: Mantel-Haenszel rate ratio (rofecoxib vs placebo) and its
+#           95% CI, or NA while no placebo patient has had an event (ratio undefined).
+#   Why    to check the published Cox-model estimates using only summary data.
+mh_step <- function(k, all_rows = FALSE) {
+  d <- ross_cum[1:k, ]
+  if (!all_rows) d <- d |> group_by(trial) |>
+    slice_tail(n = 1) |>   # dplyr: keep the last (most recent) row of each trial
+    ungroup()
+  if (sum(d$ev_p) == 0) return(c(rr = NA_real_, lo = NA_real_, hi = NA_real_))
+  # metafor::rma.mh() pools with the Mantel-Haenszel method; measure = "IRR" asks for
+  # the incidence rate ratio from events (x1i, x2i) and person-time (t1i, t2i)
   fit <- rma.mh(x1i = ev_r, t1i = pyr_r, x2i = ev_p, t2i = pyr_p, data = d, measure = "IRR")
-  exp(fit$beta[1])
+  # the model works on the log scale, so back-transform the estimate and CI limits
+  c(rr = exp(as.numeric(fit$beta)), lo = exp(fit$ci.lb), hi = exp(fit$ci.ub))
 }
-ross_cum$rr_mh <- sapply(ross_cum$step, mh_step)
+mh_all <- t(sapply(ross_cum$step, mh_step))       # one row per step, columns rr, lo, hi
+ross_cum$rr_mh <- mh_all[, "rr"]
+ross_cum$lo_mh <- mh_all[, "lo"]
+ross_cum$hi_mh <- mh_all[, "hi"]
+ross_cum$rr_allrows <- t(sapply(ross_cum$step, mh_step, all_rows = TRUE))[, "rr"]
+# print(ross_cum)   # all 32 steps with published and reconstructed rate ratios, shown in tbl-ross-compare
 
 plot_df <- ross_cum |>
   filter(!is.na(rr)) |>
@@ -182,9 +219,62 @@ ggplot(plot_df, aes(y = label)) +
 
 
 ## -----------------------------------------------------------------------------
+#| label: tbl-ross-mh-toy
+#| tbl-cap: "The Mantel-Haenszel rate ratio by hand at step 7 (data available by May 1998). Each trial adds x1 t2 / T to the numerator and x2 t1 / T to the denominator, where x is events, t person-years, 1 rofecoxib, 2 placebo and T = t1 + t2."
+toy <- ross_cum[1:7, ] |>
+  mutate(T_i   = pyr_r + pyr_p,
+         num_i = ev_r * pyr_p / T_i,     # contribution to the numerator
+         den_i = ev_p * pyr_r / T_i)     # contribution to the denominator
+toy_rr <- sum(toy$num_i) / sum(toy$den_i)
+toy |>
+  select(trial, ev_r, pyr_r, ev_p, pyr_p, num_i, den_i) |>
+  bind_rows(tibble::tibble(trial = "Sum", num_i = sum(toy$num_i), den_i = sum(toy$den_i))) |>
+  mutate(across(c(ev_r, pyr_r, ev_p, pyr_p), ~ ifelse(is.na(.x), "", as.character(.x)))) |>
+  kable(digits = 2, col.names = c("Trial", "Events, rofecoxib", "Person-years, rofecoxib",
+                                  "Events, placebo", "Person-years, placebo",
+                                  "Numerator term", "Denominator term"))
+
+
+## -----------------------------------------------------------------------------
+#| label: tbl-ross-compare
+#| tbl-cap: "Cumulative rate ratio of cardiovascular thrombotic events or death, rofecoxib vs placebo, as published by Ross and colleagues (Cox models on individual patients' data) and as reconstructed here from their summary data (Mantel-Haenszel). The last column pools all three snapshots of trial 078, which counts its patients more than once."
+ross_cum |>
+  filter(!is.na(rr)) |>
+  transmute(available = format(available, "%b %Y"), trial,
+            published = sprintf("%.2f (%.2f to %.2f)", rr, lo, hi),
+            recon     = sprintf("%.2f (%.2f to %.2f)", rr_mh, lo_mh, hi_mh),
+            allrows   = sprintf("%.2f", rr_allrows)) |>
+  kable(col.names = c("Data available", "Trial added", "Published RR (95% CI)",
+                      "Reconstructed MH RR (95% CI)", "MH RR, all 078 rows pooled"))
+
+
+## -----------------------------------------------------------------------------
+#| label: ross-compare-summary
+#| include: false
+# Numbers quoted in the next paragraphs, all taken from ross_cum
+d_late  <- (ross_cum$rr_mh - ross_cum$rr)[22:32]     # differences from Feb 2001 onwards
+mh_sig  <- ross_cum |> filter(!is.na(lo_mh), lo_mh > 1)
+# print(mh_sig)   # steps at which the reconstructed 95% CI excludes 1
+
+
+## -----------------------------------------------------------------------------
+#| label: tbl-konstam-ross
+#| tbl-cap: "Two estimates of the same comparison, rofecoxib vs placebo, from data available in autumn 2001. Features are as described by @ross2009."
+tibble::tribble(
+  ~Feature,               ~`Konstam et al. 2001`,                                    ~`Ross et al. 2009, data to Sep 2001`,
+  "Trials",               paste("23 trials, including", length(konstam_trials), "of the placebo-controlled rows of the trial list, plus active-comparator trials"),
+                          paste("All", nrow(finished), "finished placebo-controlled rows of the trial list plus interim data from 078, including unpublished trials"),
+  "End point",            "APTC end point (cardiovascular, haemorrhagic and unknown deaths, non-fatal MI and stroke)", "Investigator-reported cardiovascular thrombotic event or death from any cause",
+  "Follow-up counted",    "On treatment or within 14 days of stopping (the company's pre-specified window)", "Same, but all follow-up to study end for trials 078 and 091",
+  "Measure",              "Relative risk",                                          "Rate ratio (stratified Cox model)",
+  "Estimate vs placebo (95% CI)", "0.84 (0.51 to 1.38)",                             sprintf("%.2f (%.2f to %.2f)", ross_cum$rr[25], ross_cum$lo[25], ross_cum$hi[25])) |>
+  kable()
+
+
+## -----------------------------------------------------------------------------
 #| label: fig-steps
 #| fig-cap: "The 24 steps of a systematic review and meta-analysis, grouped into six phases. Adapted from the 24-step guide of @muka2020steps."
-#| fig-alt: "Six columns of numbered boxes: Plan (steps 1-6), Search (7-9), Select (10-15), Extract and appraise (16-17), Analyse (18-22) and Report (23-24)."
+#| fig-alt: "Six columns of numbered boxes, Plan (steps 1-6), Search (7-9), Select (10-15), Extract and appraise (16-17), Analyse (18-22) and Report (23-24)."
 #| fig-width: 12
 #| fig-height: 6.2
 #| out-width: "100%"
@@ -223,13 +313,14 @@ ggplot(steps) +
   geom_point(aes(x = col - 0.36, y = row, colour = phase), size = 7.5) +
   geom_text(aes(x = col - 0.36, y = row, label = step), colour = "white",
             fontface = "bold", size = 3.4) +
+  # stringr::str_wrap() breaks each step name into lines of about 20 characters
   geom_text(aes(x = col - 0.27, y = row, label = stringr::str_wrap(text, 20)),
             hjust = 0, size = 3, lineheight = 0.9) +
   scale_y_reverse() +
   scale_fill_manual(values = phase_cols, guide = "none") +
   scale_colour_manual(values = phase_cols, guide = "none") +
   coord_cartesian(xlim = c(0.52, 6.48), clip = "off") +
-  labs(subtitle = "Before step 1: has the question already been answered? Search PROSPERO and the main databases for existing reviews.") +
+  labs(subtitle = "Before step 1, ask whether the question has already been answered. Search PROSPERO and the main databases for existing reviews.") +
   theme_void() +
   theme(plot.subtitle = element_text(size = 11, colour = "grey30", margin = margin(b = 8)),
         plot.margin = margin(5, 10, 5, 10), plot.title.position = "plot")

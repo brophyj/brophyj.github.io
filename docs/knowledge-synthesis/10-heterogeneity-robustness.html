@@ -469,78 +469,145 @@ Learning objectives
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>By the end of this chapter you should be able to:</p>
+<p>By the end of this chapter you should be able to</p>
 <ul>
-<li>fit and interpret a meta-regression, and explain why R² and the residual I² can both be large;</li>
-<li>distinguish an effect modifier from a confounder, and explain why study-level covariates are themselves open to confounding and the ecological fallacy;</li>
-<li>recognise how testing many moderators inflates false-positive findings, and why the Knapp-Hartung adjustment matters in meta-regression;</li>
-<li>compare the results of several defensible analytic methods, and recognise when the Hartung-Knapp interval is anomalously narrow;</li>
-<li>carry out leave-one-out, influence and cumulative analyses;</li>
-<li>compute and interpret a fragility index, and explain why “significant” trials are usually fragile;</li>
-<li>recognise the common pitfalls of meta-analysis and the methods that detect them.</li>
+<li>fit and interpret a meta-regression, and explain why R² and the residual I² can both be large</li>
+<li>distinguish an effect modifier from a confounder, and explain why study-level covariates are themselves open to confounding and the ecological fallacy</li>
+<li>recognise how testing many moderators inflates false-positive findings, and why the Knapp-Hartung adjustment matters in meta-regression</li>
+<li>compare the results of several defensible analytic methods, and recognise when the Hartung-Knapp interval is anomalously narrow</li>
+<li>carry out leave-one-out, influence and cumulative analyses</li>
+<li>compute and interpret a fragility index, and explain why “significant” trials are usually fragile</li>
+<li>recognise the common pitfalls of meta-analysis and the methods that detect them</li>
 </ul>
-<p><strong>R packages:</strong> <code>dplyr</code>, <code>tidyr</code>, <code>purrr</code>, <code>ggplot2</code>, <code>metafor</code>, <code>knitr</code>.</p>
+<p><strong>R packages:</strong> <code>dplyr</code>, <code>tidyr</code>, <code>purrr</code>, <code>ggplot2</code>, <code>patchwork</code>, <code>metafor</code>, <code>knitr</code>.</p>
 </div>
 </div>
-<p><a href="09-meta-analysis-models.html" class="quarto-xref"><span>Chapter 9</span></a> described heterogeneity: how much the true effects vary, and what that means for a new setting. This chapter asks two further questions. Can the heterogeneity be explained? And how robust is the pooled result to the studies included and the methods chosen? The first is answered, cautiously, by meta-regression; the second by a set of sensitivity analyses that every meta-analysis should plan in advance.</p>
+<p><a href="09-meta-analysis-models.html" class="quarto-xref"><span>Chapter 9</span></a> showed how to describe heterogeneity, that is how much the true effects vary and what that means for a new setting (<a href="09-meta-analysis-models.html#sec-models-het" class="quarto-xref"><span>Section 9.4</span></a>, <a href="09-meta-analysis-models.html#sec-models-pi" class="quarto-xref"><span>Section 9.4.1</span></a>). This chapter asks two further questions. Can the heterogeneity be explained? And how robust is the pooled result to the studies included and the methods chosen? Meta-regression answers the first, cautiously. A set of sensitivity analyses, which every meta-analysis should plan in advance, answers the second.</p>
 <section id="sec-hetero-metareg" class="level2" data-number="10.1">
 <h2 data-number="10.1" class="anchored" data-anchor-id="sec-hetero-metareg"><span class="header-section-number">10.1</span> Explaining heterogeneity: meta-regression</h2>
-<p>The 13 BCG vaccine trials of <a href="09-meta-analysis-models.html#sec-models-het" class="quarto-xref"><span>Section 9.4</span></a> disagree far more than chance allows: I² is over 90%, and the prediction interval runs from strong protection to none. Rather than stop at “the pooled effect is unreliable”, we can ask <em>why</em> the trials differ. The hypothesis of long standing, put forward before these trials were assembled, is geographic: BCG protects less near the equator <span class="citation" data-cites="fine1995">(<a href="references.html#ref-fine1995" role="doc-biblioref">1</a>)</span>.</p>
+<p>The 13 BCG vaccine trials of <a href="09-meta-analysis-models.html#sec-models-het" class="quarto-xref"><span>Section 9.4</span></a> disagree far more than chance allows. I² is over 90%, and the prediction interval runs from strong protection to none (<a href="06-certainty-reporting.html#sec-certainty-bcg" class="quarto-xref"><span>Section 6.5.2</span></a>). Rather than stop at “the pooled effect is unreliable”, we can ask <em>why</em> the trials differ. The hypothesis of long standing, put forward before these trials were assembled, is geographic. BCG protects less near the equator <span class="citation" data-cites="fine1995">(<a href="references.html#ref-fine1995" role="doc-biblioref">1</a>)</span>.</p>
+<p>The BCG data are distributed with the <a href="https://www.metafor-project.org"><code>metafor</code></a> package <span class="citation" data-cites="viechtbauer2010">(<a href="references.html#ref-viechtbauer2010" role="doc-biblioref">2</a>)</span> as <code>dat.bcg</code>, taken from the meta-analysis of Colditz and colleagues <span class="citation" data-cites="colditz1994bcg">(<a href="references.html#ref-colditz1994bcg" role="doc-biblioref">3</a>)</span>. For each trial they give the number of vaccinated and control participants who did and did not develop tuberculosis, and the absolute latitude of the trial site (<code>ablat</code>, degrees north or south of the equator). The chunk below computes each trial’s log risk ratio (<code>yi</code>) and its sampling variance (<code>vi</code>) with <code>escalc()</code>, and fits the random-effects model of <a href="09-meta-analysis-models.html#sec-models-random" class="quarto-xref"><span>Section 9.3</span></a> without any covariate (REML estimate of τ², Knapp-Hartung test), as the reference for everything that follows. It also refits the same model with the default Wald interval used in <a href="09-meta-analysis-models.html#sec-models-het" class="quarto-xref"><span>Section 9.4</span></a>, only so that the two intervals can be compared.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>bcg   <span class="ot">&lt;-</span> <span class="fu">escalc</span>(<span class="at">measure =</span> <span class="st">"RR"</span>, <span class="at">ai =</span> tpos, <span class="at">bi =</span> tneg, <span class="at">ci =</span> cpos, <span class="at">di =</span> cneg,</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>                <span class="at">data =</span> dat.bcg, <span class="at">slab =</span> <span class="fu">paste</span>(author, year))</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>m_bcg <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data =</span> bcg, <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>m_bcg <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data =</span> bcg, <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>m_bcg_wald <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">data =</span> bcg, <span class="at">method =</span> <span class="st">"REML"</span>)   <span class="co"># same model, default Wald interval as in chapter 9</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># print(m_bcg)       # remove the # to see the full metafor summary of the model without covariates</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># print(m_bcg_wald)  # the Wald version, whose 95% CI is quoted below for comparison</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p>The chunk’s <code>print()</code> lines are switched off with # to keep the page short, and the key numbers are quoted here instead. Without covariates the pooled risk ratio is 0.49 (95% CI 0.33 to 0.73), with τ² = 0.313 and I² = 92%, the values we now try to explain. The interval is slightly wider than the Wald interval of <a href="09-meta-analysis-models.html#sec-models-het" class="quarto-xref"><span>Section 9.4</span></a>, 0.34 to 0.70 for the same REML fit, because of the Knapp-Hartung adjustment (<a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>).</p>
 <section id="sec-hetero-model" class="level3" data-number="10.1.1">
 <h3 data-number="10.1.1" class="anchored" data-anchor-id="sec-hetero-model"><span class="header-section-number">10.1.1</span> The model</h3>
-<p>The random-effects model of <a href="09-meta-analysis-models.html#sec-models-random" class="quarto-xref"><span>Section 9.3</span></a> has two layers: each observed log RR <span class="math inline">\(y_i\)</span> is the trial’s true effect plus sampling error, and the true effects scatter around a mean μ:</p>
+<p>The random-effects model of <a href="09-meta-analysis-models.html#sec-models-random" class="quarto-xref"><span>Section 9.3</span></a> has two layers. Each observed log RR <span class="math inline">\(y_i\)</span> is the trial’s true effect plus sampling error, and the true effects scatter around a mean μ.</p>
 <p><span class="math display">\[y_i = \theta_i + \varepsilon_i,\quad \varepsilon_i \sim N(0, v_i); \qquad \theta_i = \mu + u_i,\quad u_i \sim N(0, \tau^2).\]</span></p>
-<p>Meta-regression replaces the single mean by a line in a study-level covariate, here the trial’s absolute latitude:</p>
+<p>Meta-regression replaces the single mean by a line in a study-level covariate, here the trial’s absolute latitude.</p>
 <p><span class="math display">\[\theta_i = \alpha + \beta\,\text{latitude}_i + u_i, \qquad u_i \sim N(0, \tau^2_{\text{res}}).\]</span></p>
-<p><span class="math inline">\(\alpha\)</span> is the predicted log RR at the equator, <span class="math inline">\(\beta\)</span> the change in log RR per degree of latitude, and <span class="math inline">\(\tau^2_{\text{res}}\)</span> the heterogeneity left over once latitude is accounted for. The model is a weighted regression in which each trial’s weight is <span class="math inline">\(1/(v_i + \tau^2_{\text{res}})\)</span> <span class="citation" data-cites="berkey1995 thompson2002metareg">(<a href="references.html#ref-berkey1995" role="doc-biblioref">2</a>,<a href="references.html#ref-thompson2002metareg" role="doc-biblioref">3</a>)</span>.</p>
+<p><span class="math inline">\(\alpha\)</span> is the predicted log RR at the equator, <span class="math inline">\(\beta\)</span> the change in log RR per degree of latitude, and <span class="math inline">\(\tau^2_{\text{res}}\)</span> the heterogeneity left over once latitude is accounted for. The model is a weighted regression in which each trial’s weight is <span class="math inline">\(1/(v_i + \tau^2_{\text{res}})\)</span> <span class="citation" data-cites="berkey1995 thompson2002metareg">(<a href="references.html#ref-berkey1995" role="doc-biblioref">4</a>,<a href="references.html#ref-thompson2002metareg" role="doc-biblioref">5</a>)</span>.</p>
+<p>The next chunk fits this model to the 13 BCG trials by adding <code>mods = ~ ablat</code> to the <code>rma()</code> call, again with REML and the Knapp-Hartung test. Rather than print the long <code>metafor</code> summary, it collects the two regression coefficients in <a href="#tbl-bcg-metareg" class="quarto-xref">Table&nbsp;<span>10.1</span></a>, on the log scale and back-transformed to risk ratios.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>m_reg <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> <span class="sc">~</span> ablat, <span class="at">data =</span> bcg, <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>m_reg</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Term                  =</span> <span class="fu">c</span>(<span class="st">"Intercept (predicted at 0°)"</span>, <span class="st">"Latitude (per degree)"</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Estimate (log RR)</span><span class="st">`</span>   <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m_reg<span class="sc">$</span>b[, <span class="dv">1</span>]),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">SE (log RR)</span><span class="st">`</span>         <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m_reg<span class="sc">$</span>se),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">t statistic</span><span class="st">`</span>         <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, m_reg<span class="sc">$</span>zval),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">df</span><span class="st">`</span>                  <span class="ot">=</span> m_reg<span class="sc">$</span>k <span class="sc">-</span> m_reg<span class="sc">$</span>p,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">P                     =</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m_reg<span class="sc">$</span>pval),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">RR (95% CI)</span><span class="st">`</span>         <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f (%.3f to %.3f)"</span>, <span class="fu">exp</span>(m_reg<span class="sc">$</span>b[, <span class="dv">1</span>]),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                                  <span class="fu">exp</span>(m_reg<span class="sc">$</span>ci.lb), <span class="fu">exp</span>(m_reg<span class="sc">$</span>ci.ub))) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrrrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-Mixed-Effects Model (k = 13; tau^2 estimator: REML)
-
-tau^2 (estimated amount of residual heterogeneity):     0.0764 (SE = 0.0591)
-tau (square root of estimated tau^2 value):             0.2763
-I^2 (residual heterogeneity / unaccounted variability): 68.39%
-H^2 (unaccounted variability / sampling variability):   3.16
-R^2 (amount of heterogeneity accounted for):            75.62%
-
-Test for Residual Heterogeneity:
-QE(df = 11) = 30.7331, p-val = 0.0012
-
-Test of Moderators (coefficient 2):
-F(df1 = 1, df2 = 11) = 12.5905, p-val = 0.0046
-
-Model Results:
-
-         estimate      se     tval  df    pval    ci.lb    ci.ub     
-intrcpt    0.2515  0.2839   0.8857  11  0.3948  -0.3735   0.8764     
-ablat     -0.0291  0.0082  -3.5483  11  0.0046  -0.0472  -0.0111  ** 
-
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+<div id="tbl-bcg-metareg" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bcg-metareg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.1: Meta-regression of the 13 BCG trials on absolute latitude (REML, Knapp-Hartung). The estimate and its standard error are on the log risk ratio scale, and the last column back-transforms them to risk ratios with their 95% CI. The intercept is the predicted RR at the equator, an extrapolation because the trials were done between 13° and 55°, and the latitude coefficient is the multiplicative change in RR per degree of latitude.
+</figcaption>
+<div aria-describedby="tbl-bcg-metareg-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 17%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 2%">
+<col style="width: 5%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Term</th>
+<th style="text-align: right;">Estimate (log RR)</th>
+<th style="text-align: right;">SE (log RR)</th>
+<th style="text-align: right;">t statistic</th>
+<th style="text-align: right;">df</th>
+<th style="text-align: right;">P</th>
+<th style="text-align: right;">RR (95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Intercept (predicted at 0°)</td>
+<td style="text-align: right;">0.251</td>
+<td style="text-align: right;">0.284</td>
+<td style="text-align: right;">0.89</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.395</td>
+<td style="text-align: right;">1.286 (0.688 to 2.402)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Latitude (per degree)</td>
+<td style="text-align: right;">-0.029</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">-3.55</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.971 (0.954 to 0.989)</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<p>Each degree of latitude away from the equator multiplies the RR by 0.971 (95% CI 0.954 to 0.989), a further relative reduction in risk of about 2.9% per degree. The predicted RR is 1.29 at the equator, no protection at all, and 0.30 at 50°. <a href="#fig-bcg-regplot" class="quarto-xref">Figure&nbsp;<span>10.1</span></a> shows the fit.</p>
+</figure>
+</div>
+</div>
+<p>The second row is the one that matters. Each degree of latitude away from the equator multiplies the RR by 0.971 (95% CI 0.954 to 0.989), a further relative reduction in risk of about 2.9% per degree. The first row is easier to read as a point on the fitted line. The intercept, 0.251 on the log scale, is the value of the line at latitude 0°, the equator. Back-transformed, it is a predicted RR of 1.29 (95% CI 0.69 to 2.40, <em>P</em> = 0.39). The point estimate is even above 1, but the interval is wide and includes 1, so the line is consistent with no protection at the equator rather than evidence of harm. It is also an extrapolation, because the trials were done between 13° and 55° from the equator, and <a href="#fig-bcg-regplot" class="quarto-xref">Figure&nbsp;<span>10.1</span></a> marks it with a dashed line and an open circle. Within the range of the data the line falls steadily. At 50° from the equator, near the upper end of the trials’ range, the predicted log RR is 0.251 − 0.0291 × 50 = -1.20, and the predicted RR is exp(-1.20) = 0.30, a reduction in tuberculosis of about 70%. The same number is 1.29 × 0.971<sup>50</sup> = 0.30. The per-degree effects multiply, they do not add, which is why 50 steps of a 2.9% reduction give a 77% reduction relative to the equator, and not 50 × 2.9%. <a href="#fig-bcg-regplot" class="quarto-xref">Figure&nbsp;<span>10.1</span></a> shows the fit. The code uses <code>predict()</code> to obtain the fitted line, its 95% confidence interval and the 95% prediction interval across the observed range of latitudes, and <code>weights()</code> to size each trial’s point. The dashed segment extends the line, without its bands, from the lowest trial latitude back to the equator to show where the intercept lies.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">regplot</span>(m_reg, <span class="at">mod =</span> <span class="st">"ablat"</span>, <span class="at">pi =</span> <span class="cn">TRUE</span>, <span class="at">shade =</span> <span class="fu">c</span>(<span class="st">"grey80"</span>, <span class="st">"grey92"</span>),</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">"Absolute latitude (degrees from the equator)"</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">"Log risk ratio (BCG vs control)"</span>, <span class="at">bg =</span> <span class="st">"#B22222"</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">"grey40"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>lat_grid <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fu">min</span>(bcg<span class="sc">$</span>ablat), <span class="fu">max</span>(bcg<span class="sc">$</span>ablat), <span class="at">length.out =</span> <span class="dv">100</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># extrapolated part of the line, from the equator (0 degrees) to the lowest trial latitude</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>extrap   <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">ablat =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">min</span>(bcg<span class="sc">$</span>ablat)),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                           <span class="at">fit =</span> <span class="fu">coef</span>(m_reg)[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">coef</span>(m_reg)[<span class="dv">2</span>] <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">min</span>(bcg<span class="sc">$</span>ablat)))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>pr_grid  <span class="ot">&lt;-</span> <span class="fu">predict</span>(m_reg, <span class="at">newmods =</span> lat_grid)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>reg_line <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">ablat =</span> lat_grid, <span class="at">fit =</span> pr_grid<span class="sc">$</span>pred,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>                           <span class="at">ci_lo =</span> pr_grid<span class="sc">$</span>ci.lb, <span class="at">ci_hi =</span> pr_grid<span class="sc">$</span>ci.ub,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>                           <span class="at">pi_lo =</span> pr_grid<span class="sc">$</span>pi.lb, <span class="at">pi_hi =</span> pr_grid<span class="sc">$</span>pi.ub)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>bcg_pts  <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">ablat =</span> bcg<span class="sc">$</span>ablat, <span class="at">yi =</span> <span class="fu">as.numeric</span>(bcg<span class="sc">$</span>yi),</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>                           <span class="at">weight =</span> <span class="fu">weights</span>(m_reg))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(reg_line, <span class="fu">aes</span>(ablat)) <span class="sc">+</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> pi_lo, <span class="at">ymax =</span> pi_hi), <span class="at">fill =</span> <span class="st">"grey92"</span>) <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> ci_lo, <span class="at">ymax =</span> ci_hi), <span class="at">fill =</span> <span class="st">"grey78"</span>) <span class="sc">+</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> fit), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">data =</span> extrap, <span class="fu">aes</span>(<span class="at">y =</span> fit), <span class="at">linewidth =</span> <span class="fl">0.9</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> extrap[<span class="dv">1</span>, ], <span class="fu">aes</span>(<span class="at">y =</span> fit), <span class="at">shape =</span> <span class="dv">21</span>, <span class="at">size =</span> <span class="dv">3</span>, <span class="at">fill =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">1.5</span>, <span class="at">y =</span> <span class="fu">coef</span>(m_reg)[<span class="dv">1</span>], <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.9</span>, <span class="at">size =</span> <span class="fl">3.5</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"Intercept, log RR %.2f (RR %.2f)"</span>, <span class="fu">coef</span>(m_reg)[<span class="dv">1</span>], <span class="fu">exp</span>(<span class="fu">coef</span>(m_reg)[<span class="dv">1</span>]))) <span class="sc">+</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> bcg_pts, <span class="fu">aes</span>(<span class="at">y =</span> yi, <span class="at">size =</span> weight), <span class="at">shape =</span> <span class="dv">21</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>             <span class="at">fill =</span> <span class="st">"#B22222"</span>, <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">alpha =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_size_area</span>(<span class="at">max_size =</span> <span class="dv">9</span>, <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">sec.axis =</span> <span class="fu">sec_axis</span>(<span class="sc">~</span> <span class="fu">exp</span>(.), <span class="at">name =</span> <span class="st">"Risk ratio"</span>,</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>                                         <span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>))) <span class="sc">+</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Absolute latitude (degrees from the equator)"</span>,</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Log risk ratio (BCG vs control)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-bcg-regplot" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -549,7 +616,7 @@ Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
 <img src="10-heterogeneity-robustness_files/figure-html/fig-bcg-regplot-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bcg-regplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10.1: Meta-regression of the BCG trials on absolute latitude. Point area is proportional to the trial’s weight. Inner band: 95% confidence interval for the mean log RR at each latitude. Outer band: 95% prediction interval for a new trial.
+Figure&nbsp;10.1: Meta-regression of the BCG trials on absolute latitude. Point area is proportional to the trial’s weight in the model. The open circle at 0° is the intercept, and the dashed line leading to it is an extrapolation beyond the trials. The dark band is the 95% confidence interval for the mean log RR at each latitude and the light band the 95% prediction interval for a new trial. The right-hand axis gives the same values as risk ratios.
 </figcaption>
 </figure>
 </div>
@@ -558,16 +625,86 @@ Figure&nbsp;10.1: Meta-regression of the BCG trials on absolute latitude. Point 
 </section>
 <section id="sec-hetero-r2" class="level3" data-number="10.1.2">
 <h3 data-number="10.1.2" class="anchored" data-anchor-id="sec-hetero-r2"><span class="header-section-number">10.1.2</span> R² and residual I²</h3>
-<p>The output reports R² = 76% and a residual I² of 68%. Both are correct, because they measure different things.</p>
-<p><strong>R²</strong> is the proportional reduction in τ² when latitude is added: from 0.313 to 0.076, <span class="math inline">\((\tau^2 - \tau^2_{\text{res}})/\tau^2\)</span> = 76%. <strong>I²</strong> compares the <em>remaining</em> τ² with the trials’ sampling variances. These are mostly large trials with small sampling variances (a typical value is about 0.035), so even the reduced τ² dominates and I² stays high. The residual τ of 0.28 means that at any given latitude the true RRs still vary by a factor of about 1.7 either way. Latitude explains much of the heterogeneity, not all of it.</p>
+<p>The next chunk sets the heterogeneity statistics of the model without covariates (<code>m_bcg</code>) beside those of the meta-regression (<code>m_reg</code>), so that the effect of adding latitude can be read across each row of <a href="#tbl-bcg-het" class="quarto-xref">Table&nbsp;<span>10.2</span></a>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Statistic =</span> <span class="fu">c</span>(<span class="st">"τ² (between-trial variance, log RR scale)"</span>, <span class="st">"τ (SD of the true log RRs)"</span>, <span class="st">"I² (%)"</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                <span class="st">"R² (% of τ² explained)"</span>, <span class="st">"Q test for (residual) heterogeneity"</span>),</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Random effects, no covariate</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m_bcg<span class="sc">$</span>tau2), <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">sqrt</span>(m_bcg<span class="sc">$</span>tau2)),</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.0f"</span>, m_bcg<span class="sc">$</span>I2), <span class="st">"(reference)"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"Q = %.1f on %d df, P %s"</span>, m_bcg<span class="sc">$</span>QE, m_bcg<span class="sc">$</span>k <span class="sc">-</span> m_bcg<span class="sc">$</span>p, <span class="fu">fmt_p</span>(m_bcg<span class="sc">$</span>QEp))),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Meta-regression on latitude</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m_reg<span class="sc">$</span>tau2), <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">sqrt</span>(m_reg<span class="sc">$</span>tau2)),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"%.0f"</span>, m_reg<span class="sc">$</span>I2), <span class="fu">sprintf</span>(<span class="st">"%.0f"</span>, m_reg<span class="sc">$</span>R2),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">"Q = %.1f on %d df, P %s"</span>, m_reg<span class="sc">$</span>QE, m_reg<span class="sc">$</span>k <span class="sc">-</span> m_reg<span class="sc">$</span>p, <span class="fu">fmt_p</span>(m_reg<span class="sc">$</span>QEp)))) <span class="sc">|&gt;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-bcg-het" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bcg-het-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.2: Heterogeneity in the BCG trials before and after adding latitude (REML). R² is the percentage of τ² explained by latitude. The Q test asks whether more heterogeneity remains than sampling error predicts.
+</figcaption>
+<div aria-describedby="tbl-bcg-het-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 41%">
+<col style="width: 29%">
+<col style="width: 28%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Statistic</th>
+<th style="text-align: right;">Random effects, no covariate</th>
+<th style="text-align: right;">Meta-regression on latitude</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">τ² (between-trial variance, log RR scale)</td>
+<td style="text-align: right;">0.313</td>
+<td style="text-align: right;">0.076</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">τ (SD of the true log RRs)</td>
+<td style="text-align: right;">0.560</td>
+<td style="text-align: right;">0.276</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">I² (%)</td>
+<td style="text-align: right;">92</td>
+<td style="text-align: right;">68</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">R² (% of τ² explained)</td>
+<td style="text-align: right;">(reference)</td>
+<td style="text-align: right;">76</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Q test for (residual) heterogeneity</td>
+<td style="text-align: right;">Q = 152.2 on 12 df, P &lt; 0.001</td>
+<td style="text-align: right;">Q = 30.7 on 11 df, P = 0.001</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The meta-regression has R² = 76% and a residual I² of 68%. Both are correct, because they measure different things.</p>
+<p><strong>R²</strong> is the proportional reduction in τ² when latitude is added, from 0.313 to 0.076. By hand, <span class="math inline">\((\tau^2 - \tau^2_{\text{res}})/\tau^2\)</span> = (0.313 − 0.076)/0.313 = 75.6%, the same as the 75.6% that <code>metafor</code> reports. <strong>I²</strong> compares the <em>remaining</em> τ² with the trials’ sampling variances. These are mostly large trials with small sampling variances (a typical value is about 0.035, the value <code>metafor</code> uses to compute I², roughly an average of the trials’ sampling variances), so even the reduced τ² dominates and I² stays high. With the formula of <a href="09-meta-analysis-models.html#sec-models-het" class="quarto-xref"><span>Section 9.4</span></a>, <span class="math inline">\(I^2 \approx \tau^2_{\text{res}}/(\tau^2_{\text{res}} + s^2)\)</span> = 0.076/(0.076 + 0.035) = 0.68, the 68% in the table. The residual τ of 0.28 means that at any given latitude 95% of the true RRs lie between the fitted RR divided by 1.7 and the fitted RR multiplied by 1.7 (exp(1.96 × 0.276) = 1.72). Latitude explains much of the heterogeneity, not all of it.</p>
 </section>
 <section id="sec-hetero-knha" class="level3" data-number="10.1.3">
 <h3 data-number="10.1.3" class="anchored" data-anchor-id="sec-hetero-knha"><span class="header-section-number">10.1.3</span> The Knapp-Hartung adjustment in meta-regression</h3>
-<p>By default, <code>rma()</code> treats the standard errors of the coefficients as known and tests the moderator with a χ² statistic. Those standard errors depend on <span class="math inline">\(\hat\tau^2\)</span>, estimated from 13 trials, so the default tests are too liberal. <code>test = "knha"</code> applies the Hartung-Knapp-Sidik-Jonkman logic of <a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>: it rescales the standard errors by the scatter of the trials around the regression line and uses <em>t</em> and <em>F</em> distributions with <span class="math inline">\(k - p\)</span> degrees of freedom <span class="citation" data-cites="knapp2003">(<a href="references.html#ref-knapp2003" role="doc-biblioref">4</a>)</span>. Here the moderator test becomes <em>F</em>(1, 11) = 12.6, <em>P</em> = 0.005, compared with χ²(1) = 16.4, <em>P</em> = 5.2e-05 by default. The evidence for latitude survives the adjustment; weaker moderators often do not. REML is preferable to ML for τ² in meta-regression for the reason given in <a href="09-meta-analysis-models.html#sec-models-tau" class="quarto-xref"><span>Section 9.3.1</span></a>: ML ignores the degrees of freedom used by the coefficients, and each moderator uses one more.</p>
+<p>By default, <code>rma()</code> treats the standard errors of the coefficients as known and tests the moderator with a z (equivalently χ²) test. Those standard errors depend on <span class="math inline">\(\hat\tau^2\)</span>, estimated from 13 trials, so the default tests are too liberal, that is they reject a true null hypothesis more often than the nominal 5%. <code>test = "knha"</code> applies the Hartung-Knapp-Sidik-Jonkman logic of <a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>. It rescales the standard errors by the scatter of the trials around the regression line and uses <em>t</em> and <em>F</em> distributions with <span class="math inline">\(k - p\)</span> degrees of freedom <span class="citation" data-cites="knapp2003">(<a href="references.html#ref-knapp2003" role="doc-biblioref">6</a>)</span>. Here the moderator test becomes <em>F</em>(1, 11) = 12.6, <em>P</em> = 0.005, compared with χ²(1) = 16.4, <em>P</em> &lt; 0.001 by default. The evidence for latitude survives the adjustment, and weaker moderators often do not. <a href="#sec-hetero-dredge" class="quarto-xref"><span>Section 10.1.6</span></a> shows by simulation how much the adjustment changes the false-positive rate. REML is preferable to ML for τ² in meta-regression for the reason given in <a href="09-meta-analysis-models.html#sec-models-tau" class="quarto-xref"><span>Section 9.3.1</span></a>. There, ML was biased low because it ignores that one mean is estimated, like a sample variance divided by <span class="math inline">\(n\)</span> rather than <span class="math inline">\(n - 1\)</span>. With <span class="math inline">\(p\)</span> coefficients (an intercept plus one per moderator) ML in effect divides by <span class="math inline">\(k\)</span> rather than by <span class="math inline">\(k - p\)</span>, so its bias grows with each moderator added, and REML corrects for all <span class="math inline">\(p\)</span>.</p>
 </section>
 <section id="sec-hetero-dag" class="level3" data-number="10.1.4">
 <h3 data-number="10.1.4" class="anchored" data-anchor-id="sec-hetero-dag"><span class="header-section-number">10.1.4</span> A moderator is not a confounder</h3>
-<p>Latitude here is an <strong>effect modifier</strong>: a characteristic that changes the size of the treatment effect. It is not a confounder of the BCG effect, because within each trial the vaccine was randomised. <a href="#fig-bcg-dag" class="quarto-xref">Figure&nbsp;<span>10.2</span></a> makes the distinction.</p>
+<p>Latitude here is an <strong>effect modifier</strong>, a characteristic that changes the size of the treatment effect. It is not a confounder of the BCG effect, because within each trial the vaccine was randomised. <a href="#fig-bcg-dag" class="quarto-xref">Figure&nbsp;<span>10.2</span></a> makes the distinction. The code simply draws the diagram with <code>ggplot2</code>.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -602,35 +739,48 @@ Figure&nbsp;10.2: Latitude affects the baseline risk of tuberculosis (grey), whi
 </div>
 </div>
 <p>Within a trial everyone shares the same latitude, so there is nothing to “adjust for”. The question “does the BCG effect change with latitude?” is a question about the treatment effect across trials, with the effect estimate as the outcome and latitude as the covariate. Meta-regression is the study-level analogue of a treatment-by-latitude interaction.</p>
-<p>A plausible mechanism, stated before the analysis, is what distinguishes a credible moderator from a lucky one. For latitude there are two. Non-tuberculous mycobacteria in soil and water are more common in warm, humid regions, and childhood exposure to them may give partial immunity, so that BCG adds little, or may block the replication of the live vaccine; and BCG, a live vaccine, may lose viability in tropical conditions <span class="citation" data-cites="fine1995">(<a href="references.html#ref-fine1995" role="doc-biblioref">1</a>)</span>. Latitude is a proxy for these mechanisms, not the mechanism itself.</p>
+<p>A plausible mechanism, stated before the analysis, is what distinguishes a credible moderator from a lucky one. For latitude there are two. Non-tuberculous mycobacteria in soil and water are more common in warm, humid regions, and childhood exposure to them may give partial immunity, so that BCG adds little, or may block the replication of the live vaccine. BCG, being a live vaccine, may also lose viability in tropical conditions <span class="citation" data-cites="fine1995">(<a href="references.html#ref-fine1995" role="doc-biblioref">1</a>)</span>. Latitude is a proxy for these mechanisms, not the mechanism itself.</p>
 </section>
 <section id="sec-hetero-confounded" class="level3" data-number="10.1.5">
 <h3 data-number="10.1.5" class="anchored" data-anchor-id="sec-hetero-confounded"><span class="header-section-number">10.1.5</span> But study-level covariates can be confounded</h3>
-<p>Although the vaccine was randomised within each trial, latitude was not randomised across trials. Trials at different latitudes also differ in when they were done, how they allocated participants, which BCG strain they used and how they diagnosed tuberculosis. Any of these can masquerade as a latitude effect, or hide one. The BCG data record two such characteristics, year of publication and method of allocation.</p>
+<p>Although the vaccine was randomised within each trial, latitude was not randomised across trials. Trials at different latitudes also differ in when they were done, how they allocated participants, which BCG strain they used and how they diagnosed tuberculosis. Any of these can masquerade as a latitude effect, or hide one. The BCG data record two such characteristics, year of publication (<code>year</code>) and method of allocation (<code>alloc</code>, random, alternate or systematic). The chunk below fits four meta-regressions with the same settings as before, on latitude alone, year alone, allocation alone, and latitude and year together, and summarises each in one row.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit_mod <span class="ot">&lt;-</span> <span class="cf">function</span>(f) {</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> f, <span class="at">data =</span> bcg, <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">Moderators =</span> <span class="fu">deparse</span>(f[[<span class="dv">2</span>]]) <span class="sc">|&gt;</span> <span class="fu">sub</span>(<span class="at">pattern =</span> <span class="st">"ablat"</span>, <span class="at">replacement =</span> <span class="st">"latitude"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">sub</span>(<span class="at">pattern =</span> <span class="st">"alloc"</span>, <span class="at">replacement =</span> <span class="st">"allocation method"</span>), <span class="st">`</span><span class="at">R² (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f"</span>, m<span class="sc">$</span>R2),</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>                 <span class="st">`</span><span class="at">Residual I² (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f"</span>, m<span class="sc">$</span>I2),</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>                 <span class="st">`</span><span class="at">Moderator test P</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m<span class="sc">$</span>QMp))</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">map_dfr</span>(<span class="fu">list</span>(<span class="sc">~</span> ablat, <span class="sc">~</span> year, <span class="sc">~</span> alloc, <span class="sc">~</span> ablat <span class="sc">+</span> year), fit_mod) <span class="sc">|&gt;</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrr"</span>,</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="fu">sprintf</span>(<span class="st">"Meta-regressions of the BCG trials (REML, Knapp-Hartung tests). Latitude and year are correlated (r = %.2f)."</span>,</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">cor</span>(bcg<span class="sc">$</span>ablat, bcg<span class="sc">$</span>year)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit_mod() takes a model formula such as ~ ablat, fits the REML Knapp-Hartung</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># meta-regression to the BCG trials and returns one table row with R², residual I²</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># and the P value of the joint test of all moderators in the formula</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>fit_mod <span class="ot">&lt;-</span> <span class="cf">function</span>(f) {</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> f, <span class="at">data =</span> bcg, <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">Moderators =</span> <span class="fu">deparse</span>(f[[<span class="dv">2</span>]]) <span class="sc">|&gt;</span> <span class="fu">sub</span>(<span class="at">pattern =</span> <span class="st">"ablat"</span>, <span class="at">replacement =</span> <span class="st">"latitude"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">sub</span>(<span class="at">pattern =</span> <span class="st">"alloc"</span>, <span class="at">replacement =</span> <span class="st">"allocation method"</span>),</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>                 <span class="st">`</span><span class="at">R² (% of τ² explained)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f"</span>, m<span class="sc">$</span>R2),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>                 <span class="st">`</span><span class="at">Residual I² (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f"</span>, m<span class="sc">$</span>I2),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                 <span class="st">`</span><span class="at">P, test of all moderators (Knapp-Hartung F)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, m<span class="sc">$</span>QMp))</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>m_both <span class="ot">&lt;-</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> <span class="sc">~</span> ablat <span class="sc">+</span> year, <span class="at">data =</span> bcg, <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co"># print(m_both)   # full summary, the separate coefficient P values for latitude and year are quoted below</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># map_dfr() (purrr) applies fit_mod() to each formula and stacks the rows into one table</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">map_dfr</span>(<span class="fu">list</span>(<span class="sc">~</span> ablat, <span class="sc">~</span> year, <span class="sc">~</span> alloc, <span class="sc">~</span> ablat <span class="sc">+</span> year), fit_mod) <span class="sc">|&gt;</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrr"</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="fu">sprintf</span>(<span class="st">"Meta-regressions of the BCG trials (REML, Knapp-Hartung tests). Latitude and year are correlated (r = %.2f)."</span>,</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">cor</span>(bcg<span class="sc">$</span>ablat, bcg<span class="sc">$</span>year)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <caption>Meta-regressions of the BCG trials (REML, Knapp-Hartung tests). Latitude and year are correlated (r = -0.66).</caption>
+<colgroup>
+<col style="width: 17%">
+<col style="width: 22%">
+<col style="width: 15%">
+<col style="width: 43%">
+</colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Moderators</th>
-<th style="text-align: right;">R² (%)</th>
+<th style="text-align: right;">R² (% of τ² explained)</th>
 <th style="text-align: right;">Residual I² (%)</th>
-<th style="text-align: right;">Moderator test P</th>
+<th style="text-align: right;">P, test of all moderators (Knapp-Hartung F)</th>
 </tr>
 </thead>
 <tbody>
@@ -662,35 +812,50 @@ Figure&nbsp;10.2: Latitude affects the baseline risk of tuberculosis (grey), whi
 </table>
 </div>
 </div>
-<p>Year alone explains some heterogeneity, because the later trials were done nearer the equator. With both in the model, latitude still carries most of the explanatory power. (R² is lower with both covariates than with latitude alone; R² is computed from two separately estimated values of τ², and with 13 trials it is itself imprecise.) With only 13 trials, though, that is as far as the data can go: they cannot separate latitude from everything that travels with it. A meta-regression association is observational evidence about effect modification, and is subject to the confounding and bias of any observational study <span class="citation" data-cites="thompson2002metareg">(<a href="references.html#ref-thompson2002metareg" role="doc-biblioref">3</a>)</span>.</p>
+<p>Year alone explains some heterogeneity, because the later trials were done nearer the equator. Allocation method explains none of it. It is a factor with three levels, so <code>rma()</code> enters it as two indicator variables (alternate and systematic, each compared with random allocation) and it uses two coefficients and two degrees of freedom, not one. With both latitude and year in the model, latitude still carries most of the explanatory power. The <em>P</em> = 0.032 in the last row of the table tests latitude and year jointly. The tests of the separate coefficients, which are not in the table, come from <code>m_both$pval</code>. The latitude coefficient alone has <em>P</em> = 0.033, a different test that happens to give almost the same number, against <em>P</em> = 0.91 for year. (R² is lower with both covariates than with latitude alone. This can happen because R² is computed from two separately estimated values of τ², and with 13 trials it is itself imprecise.) With only 13 trials, though, that is as far as the data can go, because they cannot separate latitude from everything that travels with it. A meta-regression association is observational evidence about effect modification, and is subject to the confounding and bias of any observational study <span class="citation" data-cites="thompson2002metareg">(<a href="references.html#ref-thompson2002metareg" role="doc-biblioref">5</a>)</span> (<a href="19-observational-studies.html#sec-obs-pooling" class="quarto-xref"><span>Section 19.1</span></a>).</p>
 <p>Two further problems follow from analysing studies rather than patients.</p>
 <ul>
-<li><strong>The ecological fallacy.</strong> A study-level covariate need not describe the patients within the study. A meta-regression on the mean age of trial participants can find an association that does not exist among individual patients, or miss one that does. Patient-level characteristics are best examined with individual patient data (<a href="16-ipd-meta-analysis.html" class="quarto-xref"><span>Chapter 16</span></a>).</li>
-<li><strong>Aggregation bias.</strong> When a study-level characteristic is related both to the outcome and to the covariate, the association across studies can differ in direction from the association within them (<a href="#sec-hetero-simpson" class="quarto-xref"><span>Section 10.2</span></a>).</li>
+<li><strong>The ecological fallacy.</strong> A study-level covariate need not describe the patients within the study. A meta-regression on the mean age of trial participants can find an association that does not exist among individual patients, or miss one that does. Patient-level characteristics are best examined with individual patient data (<a href="16-ipd-meta-analysis.html#sec-ipd-why" class="quarto-xref"><span>Section 16.1</span></a>).</li>
+<li><strong>Aggregation bias.</strong> When a third study-level factor is related both to the covariate and to the size of the treatment effect, the association across studies can differ in direction from the association within them (<a href="#sec-hetero-simpson" class="quarto-xref"><span>Section 10.2</span></a>).</li>
 </ul>
 </section>
 <section id="sec-hetero-dredge" class="level3" data-number="10.1.6">
 <h3 data-number="10.1.6" class="anchored" data-anchor-id="sec-hetero-dredge"><span class="header-section-number">10.1.6</span> Data dredging</h3>
-<p>Meta-regressions usually have few studies and many candidate moderators: dose, duration, year, setting, risk of bias, mean age, proportion of women. Testing them one at a time, and reporting the “significant” ones, produces false positives. <a href="#fig-dredge" class="quarto-xref">Figure&nbsp;<span>10.3</span></a> simulates meta-analyses of 10 trials with true heterogeneity but <em>no</em> real moderators, and tests five random study-level characteristics in each.</p>
+<p>Meta-regressions usually have few studies and many candidate moderators, such as dose, duration, year, setting, risk of bias, mean age and proportion of women. Testing them one at a time, and reporting the “significant” ones, produces false positives. <a href="#fig-dredge" class="quarto-xref">Figure&nbsp;<span>10.3</span></a> simulates meta-analyses of 10 trials with true heterogeneity but <em>no</em> real moderators, and tests five random study-level characteristics in each.</p>
+<p>The function <code>dredge_once()</code> below generates one such meta-analysis. It draws 10 sampling variances, generates log RRs around a true RR of 0.8 with τ² = 0.1, and adds five moderators of pure noise. It then tests each moderator with the default (z) and the Knapp-Hartung test, and records whether the first moderator alone, and whether any of the five, reached <em>P</em> &lt; 0.05. Repeating this 1000 times gives the false-positive rates (<code>dredge</code>). The fits use <code>control = ctl</code>, the options set at the top of the chapter that let REML take smaller steps and more iterations so that it converges in small data sets. A fit that still fails is caught by <code>tryCatch()</code> and recorded as missing, and the chunk counts these failures (<code>n_failed</code>). It also computes the simulation standard error of each rate (<code>dredge_mcse</code>), because 1000 runs estimate a rate only to within about a percentage point.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>dredge_once <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">k =</span> <span class="dv">10</span>, <span class="at">n_mods =</span> <span class="dv">5</span>, <span class="at">tau2 =</span> <span class="fl">0.1</span>) {</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  vi <span class="ot">&lt;-</span> <span class="fu">runif</span>(k, <span class="fl">0.02</span>, <span class="fl">0.2</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  yi <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k, <span class="fu">log</span>(<span class="fl">0.8</span>), <span class="fu">sqrt</span>(tau2 <span class="sc">+</span> vi))           <span class="co"># no moderator affects yi</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  X  <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(k <span class="sc">*</span> n_mods), k)</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  p  <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="fu">seq_len</span>(n_mods), \(j) {</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">z    =</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> <span class="sc">~</span> X[, j], <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">control =</span> ctl)<span class="sc">$</span>QMp,</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">knha =</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> <span class="sc">~</span> X[, j], <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>, <span class="at">control =</span> ctl)<span class="sc">$</span>QMp)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  }) <span class="sc">|&gt;</span> <span class="fu">do.call</span>(<span class="at">what =</span> rbind)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">z_one =</span> <span class="fu">unname</span>(p[<span class="dv">1</span>, <span class="st">"z"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="at">knha_one =</span> <span class="fu">unname</span>(p[<span class="dv">1</span>, <span class="st">"knha"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>),</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">z_any =</span> <span class="fu">any</span>(p[, <span class="st">"z"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="at">knha_any =</span> <span class="fu">any</span>(p[, <span class="st">"knha"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>))</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">10</span>)</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>dredge <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">tryCatch</span>(<span class="fu">dredge_once</span>(), <span class="at">error =</span> \(e) <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="dv">4</span>))) <span class="sc">|&gt;</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rowMeans</span>(<span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dredge_once() simulates one meta-analysis of k trials with between-trial variance</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># tau2 and n_mods moderators of pure noise. It returns four TRUE/FALSE values, whether</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the first moderator, and whether any moderator, reached P &lt; 0.05 with the default</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># (z) test and with the Knapp-Hartung test. Averaging them over many runs gives the</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># false-positive rates</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>dredge_once <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">k =</span> <span class="dv">10</span>, <span class="at">n_mods =</span> <span class="dv">5</span>, <span class="at">tau2 =</span> <span class="fl">0.1</span>) {</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  vi <span class="ot">&lt;-</span> <span class="fu">runif</span>(k, <span class="fl">0.02</span>, <span class="fl">0.2</span>)</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  yi <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(k, <span class="fu">log</span>(<span class="fl">0.8</span>), <span class="fu">sqrt</span>(tau2 <span class="sc">+</span> vi))           <span class="co"># no moderator affects yi</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  X  <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rnorm</span>(k <span class="sc">*</span> n_mods), k)                  <span class="co"># k x n_mods matrix of noise moderators</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  p  <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="fu">seq_len</span>(n_mods), \(j) {</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">c</span>(<span class="at">z    =</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> <span class="sc">~</span> X[, j], <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">control =</span> ctl)<span class="sc">$</span>QMp,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">knha =</span> <span class="fu">rma</span>(yi, vi, <span class="at">mods =</span> <span class="sc">~</span> X[, j], <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">test =</span> <span class="st">"knha"</span>, <span class="at">control =</span> ctl)<span class="sc">$</span>QMp)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  }) <span class="sc">|&gt;</span> <span class="fu">do.call</span>(<span class="at">what =</span> rbind)    <span class="co"># stack the five (z, knha) pairs into a 5 x 2 matrix of P values</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">z_one =</span> <span class="fu">unname</span>(p[<span class="dv">1</span>, <span class="st">"z"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="at">knha_one =</span> <span class="fu">unname</span>(p[<span class="dv">1</span>, <span class="st">"knha"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>),</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">z_any =</span> <span class="fu">any</span>(p[, <span class="st">"z"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="at">knha_any =</span> <span class="fu">any</span>(p[, <span class="st">"knha"</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>))</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">10</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="co"># 4 x 1000 matrix, one column per simulated meta-analysis. A fit that fails is</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="co"># caught by tryCatch() and recorded as NA</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>dredge_raw <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">1000</span>, <span class="fu">tryCatch</span>(<span class="fu">dredge_once</span>(), <span class="at">error =</span> \(e) <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="dv">4</span>)))</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>n_failed   <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(dredge_raw[<span class="dv">1</span>, ]))             <span class="co"># meta-analyses whose fit failed</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>dredge     <span class="ot">&lt;-</span> <span class="fu">rowMeans</span>(dredge_raw, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)      <span class="co"># the four false-positive rates</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Monte Carlo standard error of each rate, sqrt(p(1 - p)/number of runs)</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>dredge_mcse <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(dredge <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> dredge) <span class="sc">/</span> (<span class="dv">1000</span> <span class="sc">-</span> n_failed))</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="co"># print(round(dredge, 3))       # the four false-positive rates plotted in @fig-dredge</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="co"># print(round(dredge_mcse, 3))  # their simulation standard errors, quoted below</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="co"># n_failed                      # number of failed fits, quoted below</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p>The next chunk plots the four false-positive rates in <a href="#fig-dredge" class="quarto-xref">Figure&nbsp;<span>10.3</span></a>, for one pre-specified moderator and for the best of five, under each test.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -715,26 +880,27 @@ Figure&nbsp;10.2: Latitude affects the baseline risk of tuberculosis (grey), whi
 <img src="10-heterogeneity-robustness_files/figure-html/fig-dredge-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-dredge-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10.3: Probability of at least one ‘significant’ moderator (P &lt; 0.05) when none is real. 1000 simulated meta-analyses of 10 trials with τ² = 0.1; default (z) and Knapp-Hartung tests.
+Figure&nbsp;10.3: False-positive rate (P &lt; 0.05) for one pre-specified moderator, and for the best of five moderators, when no moderator is real. Results from 1000 simulated meta-analyses of 10 trials with τ² = 0.1, using the default (z) and Knapp-Hartung tests. The dashed line marks the nominal 5% error rate.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>With one pre-specified moderator, the Knapp-Hartung test keeps close to its nominal 5% error rate (7%) while the default test exceeds it (8%). Choosing the best of five moderators gives a “significant” result in 24% of meta-analyses with the Knapp-Hartung test and 32% with the default: no adjustment of the test can correct for the selection. The <em>Cochrane Handbook</em> advises that meta-regression should generally not be considered with fewer than ten studies, and that the characteristics examined be pre-specified in the protocol, few in number and with a scientific rationale <span class="citation" data-cites="deeks_ch10">(<a href="references.html#ref-deeks_ch10" role="doc-biblioref">5</a>)</span>.</p>
+<p>All 1000 of the 1000 simulated meta-analyses were fitted without error (<code>n_failed</code> = 0), so every rate is based on 1000 runs. Each rate is itself an estimate, with a simulation (Monte Carlo) standard error of <span class="math inline">\(\sqrt{p(1-p)/1000}\)</span>, between 0.8 and 1.5 percentage points here, so a rate is uncertain by roughly ±2 points for the single moderator and ±3 points for the best of five.</p>
+<p>With one pre-specified moderator the default z test rejects a true null in 8% of meta-analyses and the Knapp-Hartung test in 7%. In this setting, 10 trials with τ² = 0.1, the z test is therefore only mildly liberal, and Knapp-Hartung brings the rate a little closer to the nominal 5%. The difference is small, about the size of the simulation’s own uncertainty. The real damage comes from selection. Choosing the best of five moderators gives a “significant” result in 32% of meta-analyses with the default test and 24% with the Knapp-Hartung test. Here Knapp-Hartung matters. It lowers the false-positive rate by 8 percentage points, well beyond the simulation error, because small liberal errors in each of five tests add up when the best one is chosen. But even with Knapp-Hartung the rate is about 5 times the nominal 5%. No adjustment of the test can correct for the selection itself. Exercise 3 asks how the gap between the two tests changes with fewer or more trials. The <em>Cochrane Handbook</em> advises that meta-regression should generally not be considered with fewer than ten studies, and that the characteristics examined be pre-specified in the protocol (<a href="02-finding-evidence.html#sec-search-protocol" class="quarto-xref"><span>Section 2.1.2</span></a>), few in number and with a scientific rationale <span class="citation" data-cites="deeks_ch10">(<a href="references.html#ref-deeks_ch10" role="doc-biblioref">7</a>)</span>.</p>
 </section>
 </section>
 <section id="sec-hetero-simpson" class="level2" data-number="10.2">
 <h2 data-number="10.2" class="anchored" data-anchor-id="sec-hetero-simpson"><span class="header-section-number">10.2</span> When pooling misleads: Simpson’s paradox</h2>
-<p><a href="09-meta-analysis-models.html#sec-models-simpson" class="quarto-xref"><span>Section 9.6.3</span></a> showed that adding the 2×2 tables of different trials into one table breaks randomisation and can reverse the direction of an effect. The mistake has been made in print: a 1999 meta-analysis of male circumcision and HIV that pooled raw counts found circumcised men at higher risk, while a within-study analysis of the same studies showed the opposite (<a href="06-certainty-reporting.html#sec-certainty-models" class="quarto-xref"><span>Section 6.4</span></a>) <span class="citation" data-cites="vanhowe1999 ofarrell2000">(<a href="references.html#ref-vanhowe1999" role="doc-biblioref">6</a>,<a href="references.html#ref-ofarrell2000" role="doc-biblioref">7</a>)</span>.</p>
-<p>The same paradox has an ecological form that matters for meta-regression and for comparisons across countries. <a href="#fig-simpson-eco" class="quarto-xref">Figure&nbsp;<span>10.4</span></a> simulates countries in two regions. Within each region, countries with more circumcision have less HIV. But the region with more circumcision also has more HIV for other reasons, so a regression across all countries points the wrong way.</p>
+<p><a href="09-meta-analysis-models.html#sec-models-simpson" class="quarto-xref"><span>Section 9.6.3</span></a> showed that adding the 2×2 tables of different trials into one table breaks randomisation and can reverse the direction of an effect. The mistake has been made in print. A 1999 meta-analysis of male circumcision and HIV that pooled raw counts found circumcised men at higher risk, while a within-study analysis of the same studies showed the opposite (<a href="06-certainty-reporting.html#sec-certainty-models" class="quarto-xref"><span>Section 6.4</span></a>) <span class="citation" data-cites="vanhowe1999 ofarrell2000">(<a href="references.html#ref-vanhowe1999" role="doc-biblioref">8</a>,<a href="references.html#ref-ofarrell2000" role="doc-biblioref">9</a>)</span>. Whether the pooled or the stratified answer is the right one cannot be read from the numbers alone. It depends on how the third factor is causally related to treatment and outcome, which is why the paradox is, at heart, a causal question (<a href="11-p-values.html#sec-pvalues-simpson" class="quarto-xref"><span>Section 11.5</span></a>, in the next chapter).</p>
+<p>The same paradox has an ecological form that matters for meta-regression and for comparisons across countries. <a href="#fig-simpson-eco" class="quarto-xref">Figure&nbsp;<span>10.4</span></a> simulates countries in two regions. Within each region, countries with more circumcision have less HIV. But the region with more circumcision also has more HIV for other reasons, so a regression across all countries points the wrong way. The code generates 12 countries per region, in which HIV prevalence falls by 1.5 percentage points for every 10-point rise in circumcision prevalence within a region, and then fits two linear regressions, one ignoring region and one within regions.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>eco <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Region A: high circumcision, high HIV"</span>,</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Region B: low circumcision, low HIV"</span>), <span class="at">each =</span> <span class="dv">12</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">region =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Region A (high circumcision, high HIV)"</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Region B (low circumcision, low HIV)"</span>), <span class="at">each =</span> <span class="dv">12</span>),</span>
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">circ   =</span> <span class="fu">c</span>(<span class="fu">runif</span>(<span class="dv">12</span>, <span class="fl">0.70</span>, <span class="fl">0.95</span>), <span class="fu">runif</span>(<span class="dv">12</span>, <span class="fl">0.10</span>, <span class="fl">0.35</span>))) <span class="sc">|&gt;</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">hiv =</span> <span class="fu">if_else</span>(<span class="fu">startsWith</span>(region, <span class="st">"Region A"</span>), <span class="fl">0.40</span>, <span class="fl">0.12</span>) <span class="sc">-</span> <span class="fl">0.15</span> <span class="sc">*</span> circ <span class="sc">+</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>           <span class="fu">rnorm</span>(<span class="fu">n</span>(), <span class="dv">0</span>, <span class="fl">0.015</span>))</span>
@@ -758,18 +924,28 @@ Figure&nbsp;10.3: Probability of at least one ‘significant’ moderator (P &lt
 <img src="10-heterogeneity-robustness_files/figure-html/fig-simpson-eco-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-simpson-eco-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10.4: Ecological Simpson’s paradox (simulated data). Solid lines: within each region, more circumcision goes with less HIV. Dashed line: ignoring region, the association reverses.
+Figure&nbsp;10.4: Ecological Simpson’s paradox (simulated data). The solid lines show that within each region more circumcision goes with less HIV. The dashed line, which ignores region, shows the association reversed.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Within regions the slope is -0.15 (protective); across all countries it is +0.28 (apparently harmful). Region is a confounder of the between-country comparison, related both to circumcision and to HIV. Studies in a meta-regression are like these countries: they differ in many ways at once, and an association across studies can reverse the association within them. The remedies are the same as for any confounded comparison: compare within strata where possible (within-study comparisons, individual patient data), and treat across-study associations as hypotheses, not findings.</p>
+<p>Within regions the slope is -0.15 (protective), about 1.5 percentage points less HIV for every 10 percentage points more circumcision. Across all countries it is +0.28 (apparently harmful), about 2.8 percentage points <em>more</em> HIV for every 10 points more circumcision. Region is a confounder of the between-country comparison, related both to circumcision and to HIV. Studies in a meta-regression are like these countries. They differ in many ways at once, and an association across studies can reverse the association within them. In the BCG meta-regression a “region” would be any study-level factor, such as era or diagnostic method, that differs between groups of trials and also shifts the effect. If the high-latitude trials were also the early trials with different case definitions, the latitude slope across trials could differ from the effect of latitude within any one setting, which is the concern raised with year in <a href="#sec-hetero-confounded" class="quarto-xref"><span>Section 10.1.5</span></a>. The remedies are the same as for any confounded comparison. Compare within strata where possible (within-study comparisons, individual patient data as in <a href="16-ipd-meta-analysis.html" class="quarto-xref"><span>Chapter 16</span></a>), and treat across-study associations as hypotheses, not findings.</p>
 </section>
 <section id="sec-hetero-methods" class="level2" data-number="10.3">
 <h2 data-number="10.3" class="anchored" data-anchor-id="sec-hetero-methods"><span class="header-section-number">10.3</span> Method sensitivity</h2>
-<p><a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> showed a conclusion that depended on the choice of estimator and interval. A pre-specified primary method, with a set of alternatives as sensitivity analyses, is the defence against both fragility and “method shopping”, in which analyses are tried until one gives the desired answer.</p>
-<p>The data below are <em>simulated</em>: nine hypothetical trials of continuous labour support (by a doula, nurse or midwife) with epidural use as the outcome. The clinical question is borrowed from a real Cochrane topic, but the counts are invented for teaching.</p>
+<p><a href="09-meta-analysis-models.html#sec-models-heparin-choices" class="quarto-xref"><span>Section 9.5.2</span></a> showed a conclusion that depended on the choice of estimator and interval. A pre-specified primary method, with a set of alternatives as sensitivity analyses, is the defence against both fragility and “method shopping”, in which analyses are tried until one gives the desired answer.</p>
+<p>The heparin trials are the example in which the methods disagree. The example here has a different purpose. Its trials are constructed to agree more closely than chance predicts, and they show two things. First, methods can agree on the estimate while their intervals still differ. Second, they show the HKSJ anomaly of <a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>, an interval that is narrower than the Wald interval. Exercise 4 then changes one trial so that the methods disagree.</p>
+<p>The data below are <em>invented</em>. They describe nine hypothetical trials of continuous labour support (by a doula, nurse or midwife) with epidural use as the outcome. The clinical question is borrowed from a real Cochrane review of <a href="https://pubmed.ncbi.nlm.nih.gov/28681500/">continuous support for women during childbirth</a>, but the counts are invented for teaching. The chunk enters the counts, computes log risk ratios with <code>escalc()</code>, and pools them six ways.</p>
+<ul>
+<li>The equal-effects (inverse-variance) model.</li>
+<li>Random effects with the DL estimator of τ² and a Wald interval.</li>
+<li>Random effects with the REML estimator and a Wald interval (<a href="09-meta-analysis-models.html#sec-models-tau" class="quarto-xref"><span>Section 9.3.1</span></a>).</li>
+<li>Random effects with REML and the HKSJ interval (<a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>).</li>
+<li>Random effects with REML and the ad hoc HKSJ interval.</li>
+<li>Mantel-Haenszel (<a href="09-meta-analysis-models.html#sec-models-mh" class="quarto-xref"><span>Section 9.6.1</span></a>).</li>
+</ul>
+<p>The table gives each pooled RR with its 95% CI, the estimated τ², and the width of the CI on the log scale, a direct measure of precision.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -789,24 +965,30 @@ Figure&nbsp;10.4: Ecological Simpson’s paradox (simulated data). Solid lines: 
 <span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Mantel-Haenszel"</span>                  <span class="ot">=</span> <span class="fu">rma.mh</span>(<span class="at">measure =</span> <span class="st">"RR"</span>, <span class="at">ai =</span> ai, <span class="at">n1i =</span> n1i, <span class="at">ci =</span> ci,</span>
 <span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>                                              <span class="at">n2i =</span> n2i, <span class="at">data =</span> cb))</span>
 <span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>cb_tab <span class="ot">&lt;-</span> <span class="fu">imap_dfr</span>(fits, \(m, nm) tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Method =</span> nm, <span class="at">RR =</span> <span class="fu">exp</span>(m<span class="sc">$</span>b[<span class="dv">1</span>]), <span class="at">lo =</span> <span class="fu">exp</span>(m<span class="sc">$</span>ci.lb), <span class="at">hi =</span> <span class="fu">exp</span>(m<span class="sc">$</span>ci.ub)))</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>cb_tab <span class="sc">|&gt;</span></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">RR (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f (%.2f to %.2f)"</span>, RR, lo, hi),</span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">CI width (log scale)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">log</span>(hi) <span class="sc">-</span> <span class="fu">log</span>(lo))) <span class="sc">|&gt;</span></span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Method, <span class="st">`</span><span class="at">RR (95% CI)</span><span class="st">`</span>, <span class="st">`</span><span class="at">CI width (log scale)</span><span class="st">`</span>) <span class="sc">|&gt;</span></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Method =</span> nm, <span class="at">RR =</span> <span class="fu">exp</span>(m<span class="sc">$</span>b[<span class="dv">1</span>]), <span class="at">lo =</span> <span class="fu">exp</span>(m<span class="sc">$</span>ci.lb), <span class="at">hi =</span> <span class="fu">exp</span>(m<span class="sc">$</span>ci.ub),</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">tau2 =</span> <span class="cf">if</span> (<span class="fu">inherits</span>(m, <span class="st">"rma.mh"</span>) <span class="sc">||</span> m<span class="sc">$</span>method <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"EE"</span>, <span class="st">"FE"</span>)) <span class="cn">NA_real_</span> <span class="cf">else</span> m<span class="sc">$</span>tau2))</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>cb_tab <span class="sc">|&gt;</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Pooled RR (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f (%.2f to %.2f)"</span>, RR, lo, hi),</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">τ²</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">if_else</span>(<span class="fu">is.na</span>(tau2), <span class="st">"not estimated"</span>, <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, tau2)),</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">CI width (log scale)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="fu">log</span>(hi) <span class="sc">-</span> <span class="fu">log</span>(lo))) <span class="sc">|&gt;</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Method, <span class="st">`</span><span class="at">Pooled RR (95% CI)</span><span class="st">`</span>, <span class="st">`</span><span class="at">τ²</span><span class="st">`</span>, <span class="st">`</span><span class="at">CI width (log scale)</span><span class="st">`</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrr"</span>,</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="st">"Nine invented trials of continuous labour support, outcome epidural use, pooled six ways. RR below 1 favours support."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
+<caption>Nine invented trials of continuous labour support, outcome epidural use, pooled six ways. RR below 1 favours support.</caption>
 <colgroup>
-<col style="width: 46%">
-<col style="width: 25%">
-<col style="width: 27%">
+<col style="width: 39%">
+<col style="width: 21%">
+<col style="width: 15%">
+<col style="width: 23%">
 </colgroup>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Method</th>
-<th style="text-align: right;">RR (95% CI)</th>
+<th style="text-align: right;">Pooled RR (95% CI)</th>
+<th style="text-align: right;">τ²</th>
 <th style="text-align: right;">CI width (log scale)</th>
 </tr>
 </thead>
@@ -814,54 +996,71 @@ Figure&nbsp;10.4: Ecological Simpson’s paradox (simulated data). Solid lines: 
 <tr class="odd">
 <td style="text-align: left;">Equal effects (inverse variance)</td>
 <td style="text-align: right;">0.61 (0.52 to 0.71)</td>
+<td style="text-align: right;">not estimated</td>
 <td style="text-align: right;">0.313</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Random effects, DL, Wald</td>
 <td style="text-align: right;">0.61 (0.52 to 0.71)</td>
+<td style="text-align: right;">0.000</td>
 <td style="text-align: right;">0.313</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Random effects, REML, Wald</td>
 <td style="text-align: right;">0.61 (0.52 to 0.71)</td>
+<td style="text-align: right;">0.000</td>
 <td style="text-align: right;">0.313</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Random effects, REML, HKSJ</td>
 <td style="text-align: right;">0.61 (0.55 to 0.68)</td>
+<td style="text-align: right;">0.000</td>
 <td style="text-align: right;">0.214</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Random effects, REML, HKSJ (ad hoc)</td>
 <td style="text-align: right;">0.61 (0.51 to 0.73)</td>
+<td style="text-align: right;">0.000</td>
 <td style="text-align: right;">0.368</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Mantel-Haenszel</td>
 <td style="text-align: right;">0.61 (0.52 to 0.71)</td>
+<td style="text-align: right;">not estimated</td>
 <td style="text-align: right;">0.312</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Every method reaches the same conclusion, a reduction in epidural use of about a third, so this conclusion is robust to the method. Two features of the table are worth understanding.</p>
-<p><strong>Four estimates are identical.</strong> Cochran’s Q is 2.7 on 8 degrees of freedom, <em>less</em> than its expectation under homogeneity, so every estimator returns <span class="math inline">\(\hat\tau^2 = 0\)</span>, the random-effects weights equal the fixed-effect weights, and the models coincide. Mantel-Haenszel, with slightly different weights, is almost the same.</p>
-<p><strong>The HKSJ interval is narrower than the Wald interval.</strong> The HKSJ variance is rescaled by roughly Q/(k − 1) = 0.34. When the trials agree more closely than chance predicts, that factor is below 1, and the shrinkage of the standard error (by a factor of 0.58) outweighs the widening from the <em>t</em> multiplier (2.31 instead of 1.96). The net result is an interval 0.68 times as wide as the Wald interval, the anomaly described in <a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>. Real data this homogeneous are unusual (simulated data, and data that have been tidied, are more often too neat), but the anomaly also occurs with real data when there are few studies. The ad hoc version, which never lets the HKSJ variance fall below the Wald variance, restores the Wald interval here.</p>
-<p>When methods disagree, which is most likely with few studies, high heterogeneity, rare events or unbalanced arms, report them all and explain the difference. Sensitivity analyses are a test of robustness, not a menu from which to choose the most favourable result.</p>
+<p>Every method reaches the same conclusion, a reduction in epidural use of about 40%, so this conclusion is robust to the method. Two features of the table are worth understanding.</p>
+<p><strong>The first three rows are identical, and all five inverse-variance analyses share the same point estimate.</strong> Cochran’s Q is 2.7 on 8 degrees of freedom, <em>less</em> than its expectation under homogeneity, so every estimator returns <span class="math inline">\(\hat\tau^2 = 0\)</span>, the random-effects weights equal the fixed-effect weights, and the models coincide. Mantel-Haenszel, with slightly different weights, is almost the same.</p>
+<p><strong>The HKSJ interval is narrower than the Wald interval.</strong> The HKSJ variance is rescaled by roughly Q/(k − 1) = 0.34. When the trials agree more closely than chance predicts, that factor is below 1, and the shrinkage of the standard error (by a factor of 0.58) outweighs the widening from the <em>t</em> multiplier (2.31 instead of 1.96). The net result is an interval about 0.58 × 2.31/1.96 = 0.68 times as wide as the Wald interval (dividing the HKSJ CI width in the table by the Wald CI width gives the same 0.68), the anomaly described in <a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>. Real data this homogeneous are unusual (they are more often a sign of invented or selectively reported data), but the anomaly also occurs with real data when there are few studies. The ad hoc version never lets the HKSJ variance fall below the Wald variance. Here it therefore keeps the Wald standard error but still uses the <em>t</em> multiplier, giving an interval 1.18 times as wide as the Wald interval.</p>
+<p>When methods disagree, which is most likely with few studies, high heterogeneity, rare events (<a href="09-meta-analysis-models.html#sec-models-zero" class="quarto-xref"><span>Section 9.6.4</span></a>) or unbalanced arms, report them all and explain the difference. Sensitivity analyses are a test of robustness, not a menu from which to choose the most favourable result.</p>
 </section>
 <section id="sec-hetero-influence" class="level2" data-number="10.4">
 <h2 data-number="10.4" class="anchored" data-anchor-id="sec-hetero-influence"><span class="header-section-number">10.4</span> Influence and cumulative analyses</h2>
 <section id="sec-hetero-loo" class="level3" data-number="10.4.1">
 <h3 data-number="10.4.1" class="anchored" data-anchor-id="sec-hetero-loo"><span class="header-section-number">10.4.1</span> Leave-one-out</h3>
-<p>A <strong>leave-one-out</strong> analysis repeats the meta-analysis <span class="math inline">\(k\)</span> times, omitting each study in turn. If omitting a single study changes the estimate substantially, or moves it across a decision threshold, the conclusion rests on that study, which then deserves scrutiny: is it larger, older, at higher risk of bias, or from a different population?</p>
+<p>A <strong>leave-one-out</strong> analysis repeats the meta-analysis <span class="math inline">\(k\)</span> times, omitting each study in turn. If omitting a single study changes the estimate substantially, or moves it across a decision threshold, the conclusion rests on that study, which then deserves scrutiny. Is it larger, older, at higher risk of bias, or from a different population?</p>
+<p>The chunk below applies <code>leave1out()</code> to the BCG random-effects model without covariates (<code>m_bcg</code>, REML with the HKSJ interval). It returns 13 pooled risk ratios, each with one trial omitted, which are plotted in <a href="#fig-bcg-loo" class="quarto-xref">Figure&nbsp;<span>10.5</span></a> with their 95% CIs.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>loo <span class="ot">&lt;-</span> <span class="fu">leave1out</span>(m_bcg, <span class="at">transf =</span> exp)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(loo<span class="sc">$</span>estimate, <span class="at">ci.lb =</span> loo<span class="sc">$</span>ci.lb, <span class="at">ci.ub =</span> loo<span class="sc">$</span>ci.ub, <span class="at">slab =</span> loo<span class="sc">$</span>slab,</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">refline =</span> <span class="fu">exp</span>(m_bcg<span class="sc">$</span>b[<span class="dv">1</span>]), <span class="at">header =</span> <span class="fu">c</span>(<span class="st">"Trial omitted"</span>, <span class="st">"RR [95% CI]"</span>),</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlab =</span> <span class="st">"Pooled risk ratio with one trial omitted"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>loo_df <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">trial =</span> loo<span class="sc">$</span>slab, <span class="at">rr =</span> loo<span class="sc">$</span>estimate, <span class="at">lo =</span> loo<span class="sc">$</span>ci.lb, <span class="at">hi =</span> loo<span class="sc">$</span>ci.ub) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">row =</span> <span class="fu">rev</span>(<span class="fu">seq_len</span>(<span class="fu">n</span>())),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.2f (%.2f to %.2f)"</span>, rr, lo, hi))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(loo_df, <span class="fu">aes</span>(rr, row)) <span class="sc">+</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">exp</span>(m_bcg<span class="sc">$</span>b[<span class="dv">1</span>]), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_linerange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi), <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">shape =</span> <span class="dv">15</span>, <span class="at">size =</span> <span class="fl">2.6</span>, <span class="at">colour =</span> <span class="st">"#041E42"</span>) <span class="sc">+</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">0.6</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span>)) <span class="sc">+</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> loo_df<span class="sc">$</span>row, <span class="at">labels =</span> loo_df<span class="sc">$</span>trial,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>                     <span class="at">sec.axis =</span> <span class="fu">dup_axis</span>(<span class="at">labels =</span> loo_df<span class="sc">$</span>label, <span class="at">name =</span> <span class="st">"RR (95% CI)"</span>)) <span class="sc">+</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Pooled risk ratio with one trial omitted (log scale)"</span>, <span class="at">y =</span> <span class="st">"Trial omitted"</span>) <span class="sc">+</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-bcg-loo" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -870,38 +1069,204 @@ Figure&nbsp;10.4: Ecological Simpson’s paradox (simulated data). Solid lines: 
 <img src="10-heterogeneity-robustness_files/figure-html/fig-bcg-loo-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bcg-loo-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10.5: Leave-one-out analysis of the BCG trials (REML, HKSJ). Each row is the pooled risk ratio with that trial omitted. Dashed line: the pooled risk ratio from all 13 trials.
+Figure&nbsp;10.5: Leave-one-out analysis of the BCG trials (REML, HKSJ). Each row is the pooled risk ratio with that trial omitted, and its 95% CI is printed on the right. The dashed line is the pooled risk ratio from all 13 trials.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The estimates range only from 0.45 to 0.53: no single trial drives the average. <code>influence(m_bcg)</code> adds formal diagnostics, such as studentised residuals and Cook’s distances, that flag outlying or influential studies. Robust average, unexplained spread: the leave-one-out analysis shows that the <em>mean</em> effect is stable, but says nothing about the heterogeneity, which is what makes the BCG average hard to apply.</p>
+<p>The estimates range only from 0.45 to 0.53, compared with 0.49 from all 13 trials, so no single trial drives the average.</p>
+<p><code>influence()</code> from <code>metafor</code> adds formal diagnostics. Three are enough to start with. The <strong>studentised residual</strong> is the distance of a trial’s estimate from the pooled estimate of the other trials, divided by its standard error, so values beyond about ±2 mark an outlier. <strong>Cook’s distance</strong> measures how far all the model’s estimates move when the trial is left out, a summary of its influence. The <strong>hat value</strong> is the trial’s share of the total weight, its leverage. <code>metafor</code> marks a trial as influential (an asterisk in its <code>inf</code> column) if any of four cut-offs is exceeded. These are an absolute DFFITS (the standardised change in the trial’s own fitted value) larger than <span class="math inline">\(3\sqrt{p/(k-p)}\)</span>, a Cook’s distance above the median of a χ² distribution with <span class="math inline">\(p\)</span> degrees of freedom, a hat value larger than <span class="math inline">\(3p/k\)</span>, or any DFBETAS (the standardised change in a coefficient) larger than 1. Here <span class="math inline">\(p\)</span> is the number of coefficients, 1 for a model without covariates. The chunk below runs <code>influence(m_bcg)</code> and shows the first three diagnostics and the flag in <a href="#tbl-bcg-influence" class="quarto-xref">Table&nbsp;<span>10.3</span></a>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># influence() (metafor) refits the model without each trial in turn and returns</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># leave-one-out diagnostics, its $inf element is a data frame with one row per trial</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>infl_bcg <span class="ot">&lt;-</span> <span class="fu">influence</span>(m_bcg)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># print(infl_bcg)   # all diagnostics, including DFFITS, DFBETAS and tau^2 with the trial deleted</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>infl_df  <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(infl_bcg<span class="sc">$</span>inf)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">Trial =</span> <span class="fu">rownames</span>(infl_df),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>               <span class="st">`</span><span class="at">Studentised residual</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, infl_df<span class="sc">$</span>rstudent),</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>               <span class="st">`</span><span class="at">Cook's distance</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, infl_df<span class="sc">$</span>cook.d),</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>               <span class="st">`</span><span class="at">Hat value (share of weight)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, infl_df<span class="sc">$</span>hat),</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>               <span class="st">`</span><span class="at">Flagged as influential?</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">if_else</span>(infl_bcg<span class="sc">$</span>is.infl, <span class="st">"Yes"</span>, <span class="st">"No"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-bcg-influence" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bcg-influence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.3: Influence diagnostics for the 13 BCG trials (random-effects model without covariates, REML). A trial is flagged as influential if it exceeds any of metafor’s four cut-offs.
+</figcaption>
+<div aria-describedby="tbl-bcg-influence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 18%">
+<col style="width: 13%">
+<col style="width: 24%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Trial</th>
+<th style="text-align: right;">Studentised residual</th>
+<th style="text-align: right;">Cook’s distance</th>
+<th style="text-align: right;">Hat value (share of weight)</th>
+<th style="text-align: right;">Flagged as influential?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Aronson 1948</td>
+<td style="text-align: right;">-0.21</td>
+<td style="text-align: right;">0.002</td>
+<td style="text-align: right;">0.051</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ferguson &amp; Simes 1949</td>
+<td style="text-align: right;">-1.29</td>
+<td style="text-align: right;">0.112</td>
+<td style="text-align: right;">0.064</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rosenthal et al 1960</td>
+<td style="text-align: right;">-0.74</td>
+<td style="text-align: right;">0.026</td>
+<td style="text-align: right;">0.044</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Hart &amp; Sutherland 1977</td>
+<td style="text-align: right;">-1.41</td>
+<td style="text-align: right;">0.227</td>
+<td style="text-align: right;">0.097</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Frimodt-Moller et al 1973</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">0.089</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Stein &amp; Aronson 1953</td>
+<td style="text-align: right;">-0.12</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Vandiviere et al 1973</td>
+<td style="text-align: right;">-1.30</td>
+<td style="text-align: right;">0.108</td>
+<td style="text-align: right;">0.060</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TPT Madras 1980</td>
+<td style="text-align: right;">1.43</td>
+<td style="text-align: right;">0.197</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Coetzee &amp; Berjak 1968</td>
+<td style="text-align: right;">0.41</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">0.087</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rosenthal et al 1961</td>
+<td style="text-align: right;">-1.11</td>
+<td style="text-align: right;">0.116</td>
+<td style="text-align: right;">0.084</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Comstock et al 1974</td>
+<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">0.057</td>
+<td style="text-align: right;">0.099</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Comstock &amp; Webster 1969</td>
+<td style="text-align: right;">1.31</td>
+<td style="text-align: right;">0.063</td>
+<td style="text-align: right;">0.038</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Comstock et al 1976</td>
+<td style="text-align: right;">1.19</td>
+<td style="text-align: right;">0.121</td>
+<td style="text-align: right;">0.084</td>
+<td style="text-align: right;">No</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>No studentised residual exceeds 1.4 in absolute value, the largest Cook’s distance is 0.23 (Hart &amp; Sutherland 1977), and none of the 13 trials is flagged as influential. This agrees with the leave-one-out analysis. The average is robust, but the spread is unexplained. The leave-one-out analysis shows that the <em>mean</em> effect is stable, but says nothing about the heterogeneity, which is what makes the BCG average hard to apply.</p>
 </section>
 <section id="sec-hetero-cumulative" class="level3" data-number="10.4.2">
 <h3 data-number="10.4.2" class="anchored" data-anchor-id="sec-hetero-cumulative"><span class="header-section-number">10.4.2</span> Cumulative meta-analysis</h3>
-<p>A <strong>cumulative meta-analysis</strong> adds studies one at a time, usually in order of publication, and shows the pooled estimate as it would have been after each one. It answers two questions: when did the evidence first become convincing, and was the answer available before the field acted on it? The classic example is the cumulative meta-analysis by <span class="citation" data-cites="lau1992cumulative">(<a href="references.html#ref-lau1992cumulative" role="doc-biblioref">8</a>)</span> of 33 trials of intravenous streptokinase after myocardial infarction, which are distributed with <code>metafor</code> as <code>dat.lau1992</code>.</p>
+<p>A <strong>cumulative meta-analysis</strong> adds studies one at a time, usually in order of publication, and shows the pooled estimate as it would have been after each one. It answers two questions. When did the evidence first become convincing, and was the answer available before the field acted on it? The classic example is the cumulative meta-analysis by Lau and colleagues <span class="citation" data-cites="lau1992cumulative">(<a href="references.html#ref-lau1992cumulative" role="doc-biblioref">10</a>)</span> of 33 trials of intravenous streptokinase after myocardial infarction, which are distributed with <code>metafor</code> as <code>dat.lau1992</code>.</p>
+<p>The data give deaths and patients in each arm, already sorted by year of publication. The chunk below fits a fixed-effect (equal-effects) model to the odds ratios of death, and <code>cumul()</code> refits it after each trial is added. We use the fixed-effect model, despite the case made for random effects in <a href="09-meta-analysis-models.html#sec-models-random" class="quarto-xref"><span>Section 9.3</span></a>, because it is what Lau and colleagues used, and the aim is to reproduce their analysis. A random-effects version (REML) is the natural sensitivity analysis, so the chunk fits that too. It also records the cumulative number of patients, and finds the trial from which the cumulative 95% CI excluded OR = 1 and never again included it.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>lau   <span class="ot">&lt;-</span> dat.lau1992</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>m_lau <span class="ot">&lt;-</span> <span class="fu">rma</span>(<span class="at">measure =</span> <span class="st">"OR"</span>, <span class="at">ai =</span> ai, <span class="at">n1i =</span> n1i, <span class="at">ci =</span> ci, <span class="at">n2i =</span> n2i, <span class="at">data =</span> lau,</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">method =</span> <span class="st">"EE"</span>, <span class="at">slab =</span> <span class="fu">paste</span>(trial, year))</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>cum_lau <span class="ot">&lt;-</span> <span class="fu">cumul</span>(m_lau)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>n_cum   <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(lau<span class="sc">$</span>n1i <span class="sc">+</span> lau<span class="sc">$</span>n2i)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>k_lau   <span class="ot">&lt;-</span> <span class="fu">length</span>(cum_lau<span class="sc">$</span>estimate)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>sig     <span class="ot">&lt;-</span> cum_lau<span class="sc">$</span>ci.ub <span class="sc">&lt;</span> <span class="dv">0</span>                 <span class="co"># cumulative CI excludes OR = 1</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>first_sig <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">which</span>(<span class="sc">!</span>sig)) <span class="sc">+</span> <span class="dv">1</span>            <span class="co"># significant from here on</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>lau   <span class="ot">&lt;-</span> dat.lau1992</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>m_lau <span class="ot">&lt;-</span> <span class="fu">rma</span>(<span class="at">measure =</span> <span class="st">"OR"</span>, <span class="at">ai =</span> ai, <span class="at">n1i =</span> n1i, <span class="at">ci =</span> ci, <span class="at">n2i =</span> n2i, <span class="at">data =</span> lau,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">method =</span> <span class="st">"EE"</span>, <span class="at">slab =</span> <span class="fu">paste</span>(trial, year))</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>cum_lau <span class="ot">&lt;-</span> <span class="fu">cumul</span>(m_lau)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>n_cum   <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(lau<span class="sc">$</span>n1i <span class="sc">+</span> lau<span class="sc">$</span>n2i)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>k_lau   <span class="ot">&lt;-</span> <span class="fu">length</span>(cum_lau<span class="sc">$</span>estimate)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>sig     <span class="ot">&lt;-</span> cum_lau<span class="sc">$</span>ci.ub <span class="sc">&lt;</span> <span class="dv">0</span>                 <span class="co"># cumulative CI excludes OR = 1</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>first_sig <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">which</span>(<span class="sc">!</span>sig)) <span class="sc">+</span> <span class="dv">1</span>            <span class="co"># significant from here on</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="co"># sensitivity analysis, the same cumulative analysis with a REML random-effects model</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>m_lau_re   <span class="ot">&lt;-</span> <span class="fu">rma</span>(<span class="at">measure =</span> <span class="st">"OR"</span>, <span class="at">ai =</span> ai, <span class="at">n1i =</span> n1i, <span class="at">ci =</span> ci, <span class="at">n2i =</span> n2i, <span class="at">data =</span> lau,</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>                  <span class="at">method =</span> <span class="st">"REML"</span>, <span class="at">slab =</span> <span class="fu">paste</span>(trial, year), <span class="at">control =</span> ctl)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>cum_lau_re <span class="ot">&lt;-</span> <span class="fu">cumul</span>(m_lau_re)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>sig_re     <span class="ot">&lt;-</span> cum_lau_re<span class="sc">$</span>ci.ub <span class="sc">&lt;</span> <span class="dv">0</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>first_sig_re <span class="ot">&lt;-</span> <span class="fu">max</span>(<span class="fu">which</span>(<span class="sc">!</span>sig_re)) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="co"># print(cum_lau)     # cumulative OR, 95% CI and P value after each trial, plotted in @fig-lau-cumul</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="co"># first_sig          # the trial after which the cumulative CI first stays below OR = 1</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co"># print(cum_lau_re)  # the random-effects version, quoted below the figure</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p>The next chunk plots the cumulative odds ratio after each trial in <a href="#fig-lau-cumul" class="quarto-xref">Figure&nbsp;<span>10.6</span></a>, coloured by whether its 95% CI excludes 1, with the cumulative number of patients beside each row.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">forest</span>(cum_lau, <span class="at">atransf =</span> exp, <span class="at">at =</span> <span class="fu">log</span>(<span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>)),</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">7.5</span>, <span class="fl">4.5</span>), <span class="at">ilab =</span> n_cum, <span class="at">ilab.xpos =</span> <span class="sc">-</span><span class="fl">2.6</span>, <span class="at">cex =</span> <span class="fl">0.75</span>,</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">header =</span> <span class="fu">c</span>(<span class="st">"Trial added"</span>, <span class="st">"Cumulative OR [95% CI]"</span>),</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlab =</span> <span class="st">"Cumulative pooled odds ratio for death"</span>)</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(<span class="sc">-</span><span class="fl">2.6</span>, k_lau <span class="sc">+</span> <span class="dv">2</span>, <span class="st">"Patients"</span>, <span class="at">font =</span> <span class="dv">2</span>, <span class="at">cex =</span> <span class="fl">0.75</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cum_df <span class="ot">&lt;-</span> tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">trial =</span> cum_lau<span class="sc">$</span>slab, <span class="at">or =</span> <span class="fu">exp</span>(cum_lau<span class="sc">$</span>estimate),</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>                         <span class="at">lo =</span> <span class="fu">exp</span>(cum_lau<span class="sc">$</span>ci.lb), <span class="at">hi =</span> <span class="fu">exp</span>(cum_lau<span class="sc">$</span>ci.ub),</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">patients =</span> n_cum, <span class="at">excludes_1 =</span> sig) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">row =</span> <span class="fu">rev</span>(<span class="fu">seq_len</span>(<span class="fu">n</span>())),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%s patients   %.2f (%.2f to %.2f)"</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">format</span>(patients, <span class="at">big.mark =</span> <span class="st">","</span>), or, lo, hi))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cum_df, <span class="fu">aes</span>(or, row, <span class="at">colour =</span> excludes_1)) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_linerange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lo, <span class="at">xmax =</span> hi)) <span class="sc">+</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">shape =</span> <span class="dv">15</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"grey55"</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#041E42"</span>), <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>)) <span class="sc">+</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">5</span>)) <span class="sc">+</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> cum_df<span class="sc">$</span>row, <span class="at">labels =</span> cum_df<span class="sc">$</span>trial, <span class="at">expand =</span> <span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>),</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>                     <span class="at">sec.axis =</span> <span class="fu">dup_axis</span>(<span class="at">labels =</span> cum_df<span class="sc">$</span>label,</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>                                         <span class="at">name =</span> <span class="st">"Cumulative patients and OR (95% CI)"</span>)) <span class="sc">+</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Cumulative pooled odds ratio for death (log scale)"</span>, <span class="at">y =</span> <span class="st">"Trial added"</span>) <span class="sc">+</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-lau-cumul" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -910,42 +1275,98 @@ Figure&nbsp;10.5: Leave-one-out analysis of the BCG trials (REML, HKSJ). Each ro
 <img src="10-heterogeneity-robustness_files/figure-html/fig-lau-cumul-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lau-cumul-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10.6: Cumulative fixed-effect meta-analysis of 33 trials of intravenous streptokinase for acute myocardial infarction (mortality), adding trials in order of publication. Data from Lau et al.&nbsp;(1992), as distributed with metafor.
+Figure&nbsp;10.6: Cumulative fixed-effect meta-analysis of 33 trials of intravenous streptokinase for acute myocardial infarction (mortality), adding trials in order of publication. Navy rows are those whose cumulative 95% CI excludes OR = 1, and intervals are cut at the plot edges. The right-hand axis gives the cumulative number of patients and the cumulative OR (95% CI). Data from <span class="citation" data-cites="lau1992cumulative">(<a href="references.html#ref-lau1992cumulative" role="doc-biblioref">10</a>)</span>, as distributed with <code>metafor</code>.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The cumulative estimate first excluded no effect after 4 trials, and did so consistently from 1973 onward. At that point, after 8 trials and 2,432 patients, the cumulative odds ratio was 0.74 (0.60 to 0.93), close to the 0.74 (0.59 to 0.92) that Lau and colleagues reported. The 25 later trials, which enrolled another 34,542 patients through 1988, including the two mega-trials GISSI and ISIS-2, narrowed the interval but hardly moved the estimate (final OR 0.77). Lau and colleagues argued that a cumulative meta-analysis could have established the benefit well before the large trials were done.</p>
-<p>That conclusion needs the same appraisal as any other. The early trials were small, varied in their comparators and their methods, and would now be judged at high risk of bias; a cumulative estimate can only be as trustworthy as the trials it accumulates. Repeated looks at accumulating evidence also inflate the chance of a false-positive result, the multiplicity problem that affects interim analyses of a single trial; trial sequential analysis and Bayesian updating are two responses. And a cumulative estimate that drifts as studies accumulate signals heterogeneity, or small early studies that overstated the effect.</p>
+<p>The cumulative interval first excluded OR = 1 after 4 trials (European 2 1971, the first navy row in <a href="#fig-lau-cumul" class="quarto-xref">Figure&nbsp;<span>10.6</span></a>). It lost significance again with the next 3 trials (the grey rows that follow), and excluded 1 from the 8th trial (1973) onward. Small early trials can move a cumulative interval back and forth across 1 in this way. At the point where significance became permanent, after 8 trials and 2,432 patients, the cumulative odds ratio was 0.74 (0.60 to 0.93), close to the 0.74 (0.59 to 0.92) that Lau and colleagues reported. The 25 later trials, which enrolled another 34,542 patients through 1988, including the two mega-trials <a href="https://pubmed.ncbi.nlm.nih.gov/2868337/">GISSI</a> and <a href="https://pubmed.ncbi.nlm.nih.gov/2899772/">ISIS-2</a>, narrowed the interval but hardly moved the estimate (final OR 0.77). Lau and colleagues argued that a cumulative meta-analysis could have established the benefit well before the large trials were done.</p>
+<p>The random-effects sensitivity analysis (<code>cum_lau_re</code>) tells a similar story more slowly. Its cumulative interval excluded 1 consistently only from the 19th trial (European 3 1979), after 5,194 patients, with a cumulative OR of 0.79 (0.65 to 0.97). Its final OR is 0.77. The date at which the evidence “became convincing” therefore depends on the model, which is one more reason to pre-specify it.</p>
+<p>That conclusion needs the same appraisal as any other. The early trials were small, varied in their comparators and their methods, and would now be judged at high risk of bias (<a href="05-bias-grading.html#sec-bias-rob2" class="quarto-xref"><span>Section 5.5.1</span></a>). A cumulative estimate can only be as trustworthy as the trials it accumulates. Repeated looks at accumulating evidence also inflate the chance of a false-positive result, the multiplicity problem that affects interim analyses of a single trial. Bayesian updating (<a href="13-bayesian-meta-analysis.html#sec-bayes-ma-colch-update" class="quarto-xref"><span>Section 13.3.4</span></a>) and living reviews (<a href="21-cochrane-single-trial.html#sec-single-living" class="quarto-xref"><span>Section 21.2</span></a>) are two responses. Trial sequential analysis, which adjusts the significance threshold for repeated looks, is a third <span class="citation" data-cites="wetterslev2008tsa">(<a href="references.html#ref-wetterslev2008tsa" role="doc-biblioref">11</a>)</span>. And a cumulative estimate that drifts as studies accumulate signals heterogeneity, or small early studies that overstated the effect (<a href="15-publication-bias.html#sec-pubbias-detect" class="quarto-xref"><span>Section 15.2</span></a>).</p>
 </section>
 </section>
 <section id="sec-hetero-fragility" class="level2" data-number="10.5">
 <h2 data-number="10.5" class="anchored" data-anchor-id="sec-hetero-fragility"><span class="header-section-number">10.5</span> The fragility index</h2>
-<p>The <strong>fragility index</strong> of a trial is the smallest number of patients whose outcome would have to change, from non-event to event in the arm with fewer events, to turn a statistically significant result (by Fisher’s exact test) into a non-significant one <span class="citation" data-cites="walsh2014fragility">(<a href="references.html#ref-walsh2014fragility" role="doc-biblioref">9</a>)</span>. In 399 trials in high-impact journals Walsh and colleagues found a median fragility index of 8, and a quarter of trials had an index of 3 or less.</p>
+<p>The <strong>fragility index</strong> of a trial is the smallest number of patients whose outcome would have to change, from non-event to event in the arm with fewer events, to turn a statistically significant result (by Fisher’s exact test) into a non-significant one <span class="citation" data-cites="walsh2014fragility">(<a href="references.html#ref-walsh2014fragility" role="doc-biblioref">12</a>)</span>. In 399 trials in high-impact journals Walsh and colleagues found a median fragility index of 8, and a quarter of trials had an index of 3 or less.</p>
+<p>The chunk below defines two functions. <code>p_trial()</code> returns the Fisher’s exact <em>P</em> value for a trial with <code>e1</code> events among <code>n1</code> treated and <code>e0</code> among <code>n0</code> controls. <code>fragility()</code> adds one event at a time to the arm with the lower event rate until <em>P</em> reaches 0.05, and counts the steps. It then applies them to a hypothetical trial with 30 events among 1000 treated patients and 50 among 1000 controls, and shows each step in a table.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>p_trial <span class="ot">&lt;-</span> <span class="cf">function</span>(e1, n1, e0, n0)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fisher.test</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(e1, n1 <span class="sc">-</span> e1, e0, n0 <span class="sc">-</span> e0), <span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>))<span class="sc">$</span>p.value</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>fragility <span class="ot">&lt;-</span> <span class="cf">function</span>(e1, n1, e0, n0) {</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="dv">0</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">p_trial</span>(e1, n1, e0, n0) <span class="sc">&lt;</span> <span class="fl">0.05</span>) {   <span class="co"># add events to the arm with fewer events</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (e1 <span class="sc">/</span> n1 <span class="sc">&lt;</span> e0 <span class="sc">/</span> n0) e1 <span class="ot">&lt;-</span> e1 <span class="sc">+</span> <span class="dv">1</span> <span class="cf">else</span> e0 <span class="ot">&lt;-</span> e0 <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    k <span class="ot">&lt;-</span> k <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  k</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">p =</span> <span class="fu">p_trial</span>(<span class="dv">30</span>, <span class="dv">1000</span>, <span class="dv">50</span>, <span class="dv">1000</span>), <span class="at">fragility_index =</span> <span class="fu">fragility</span>(<span class="dv">30</span>, <span class="dv">1000</span>, <span class="dv">50</span>, <span class="dv">1000</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># p_trial() takes the events and patients in the treated (e1, n1) and control (e0, n0)</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># arms and returns the two-sided Fisher exact P value for the 2 x 2 table</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>p_trial <span class="ot">&lt;-</span> <span class="cf">function</span>(e1, n1, e0, n0)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fisher.test</span>(<span class="fu">matrix</span>(<span class="fu">c</span>(e1, n1 <span class="sc">-</span> e1, e0, n0 <span class="sc">-</span> e0), <span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>))<span class="sc">$</span>p.value</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co"># fragility() takes the same four counts for a significant trial and returns its</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co"># fragility index, the number of non-events turned into events (in the arm with the</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co"># lower event rate) needed before P is no longer below 0.05</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>fragility <span class="ot">&lt;-</span> <span class="cf">function</span>(e1, n1, e0, n0) {</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> (<span class="fu">p_trial</span>(e1, n1, e0, n0) <span class="sc">&lt;</span> <span class="fl">0.05</span>) {   <span class="co"># add events to the arm with fewer events</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (e1 <span class="sc">/</span> n1 <span class="sc">&lt;</span> e0 <span class="sc">/</span> n0) e1 <span class="ot">&lt;-</span> e1 <span class="sc">+</span> <span class="dv">1</span> <span class="cf">else</span> e0 <span class="ot">&lt;-</span> e0 <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    k <span class="ot">&lt;-</span> k <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  k</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>fi_ex <span class="ot">&lt;-</span> <span class="fu">fragility</span>(<span class="dv">30</span>, <span class="dv">1000</span>, <span class="dv">50</span>, <span class="dv">1000</span>)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Patients whose outcome is changed</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">0</span><span class="sc">:</span>fi_ex,</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>               <span class="st">`</span><span class="at">Events, treated (of 1000)</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">30</span> <span class="sc">+</span> <span class="dv">0</span><span class="sc">:</span>fi_ex,</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>               <span class="st">`</span><span class="at">Events, control (of 1000)</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">50</span>,</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>               <span class="st">`</span><span class="at">Fisher exact P</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">map_dbl</span>(<span class="dv">0</span><span class="sc">:</span>fi_ex, \(j) <span class="fu">p_trial</span>(<span class="dv">30</span> <span class="sc">+</span> j, <span class="dv">1000</span>, <span class="dv">50</span>, <span class="dv">1000</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="st">`</span><span class="at">Significant at 0.05?</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">if_else</span>(<span class="st">`</span><span class="at">Fisher exact P</span><span class="st">`</span> <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="st">"Yes"</span>, <span class="st">"No"</span>),</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Fisher exact P</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.3f"</span>, <span class="st">`</span><span class="at">Fisher exact P</span><span class="st">`</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"rrrrr"</span>,</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>        <span class="at">caption =</span> <span class="st">"Fragility index of a hypothetical trial. Each row changes one more treated patient from non-event to event, until the result is no longer significant. The fragility index is the number in the last row."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
-<div class="cell-output cell-output-stdout">
-<pre><code>              p fragility_index 
-     0.02956235      2.00000000 </code></pre>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Fragility index of a hypothetical trial. Each row changes one more treated patient from non-event to event, until the result is no longer significant. The fragility index is the number in the last row.</caption>
+<colgroup>
+<col style="width: 27%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 12%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Patients whose outcome is changed</th>
+<th style="text-align: right;">Events, treated (of 1000)</th>
+<th style="text-align: right;">Events, control (of 1000)</th>
+<th style="text-align: right;">Fisher exact P</th>
+<th style="text-align: right;">Significant at 0.05?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">0.030</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">0.041</td>
+<td style="text-align: right;">Yes</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">0.055</td>
+<td style="text-align: right;">No</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<p>A trial of 2000 patients with 30 events among 1000 treated and 50 among 1000 controls has <em>P</em> = 0.030, a “significant” 40% reduction. Its fragility index is 2: had 2 of the 2000 patients had a different outcome, it would have been reported as showing no significant difference.</p>
-<p>A small fragility index is not evidence that a result is wrong. <a href="#fig-fragility" class="quarto-xref">Figure&nbsp;<span>10.7</span></a> simulates 2000 trials of a drug that truly reduces risk from 10% to 7% (RR 0.70), with 500 patients per arm.</p>
+<p>A trial of 2000 patients with 30 events among 1000 treated and 50 among 1000 controls has <em>P</em> = 0.030, a “significant” 40% reduction. Its fragility index is 2. Had 2 of the 2000 patients had a different outcome, it would have been reported as showing no significant difference.</p>
+<p>A small fragility index is not evidence that a result is wrong. <a href="#fig-fragility" class="quarto-xref">Figure&nbsp;<span>10.7</span></a> simulates 2000 trials of a drug that truly reduces risk from 10% to 7% (RR 0.70), with 500 patients per arm. The code draws the event counts in each arm from binomial distributions, computes each trial’s observed RR and Fisher <em>P</em> value, and then computes the fragility index of every trial that reached <em>P</em> &lt; 0.05 in favour of the drug.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -955,9 +1376,12 @@ Figure&nbsp;10.6: Cumulative fixed-effect meta-analysis of 33 trials of intraven
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">p   =</span> <span class="fu">map2_dbl</span>(e1, e0, \(a, b) <span class="fu">p_trial</span>(a, <span class="dv">500</span>, b, <span class="dv">500</span>)),</span>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">sig =</span> p <span class="sc">&lt;</span> <span class="fl">0.05</span> <span class="sc">&amp;</span> e1 <span class="sc">&lt;</span> e0)</span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>sig_trials <span class="ot">&lt;-</span> sims <span class="sc">|&gt;</span> <span class="fu">filter</span>(sig) <span class="sc">|&gt;</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fi =</span> <span class="fu">map2_dbl</span>(e1, e0, \(a, b) <span class="fu">fragility</span>(a, <span class="dv">500</span>, b, <span class="dv">500</span>)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fi =</span> <span class="fu">map2_dbl</span>(e1, e0, \(a, b) <span class="fu">fragility</span>(a, <span class="dv">500</span>, b, <span class="dv">500</span>)))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co"># head(sims)        # first simulated trials: events per arm, RR, P value</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co"># head(sig_trials)  # significant trials with their fragility index (fi)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
+<p>The next chunk shows, in <a href="#fig-fragility" class="quarto-xref">Figure&nbsp;<span>10.7</span></a>, the observed risk ratios of all 2000 trials and the fragility indices of the significant ones.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
 <summary>Code</summary>
@@ -981,21 +1405,21 @@ Figure&nbsp;10.6: Cumulative fixed-effect meta-analysis of 33 trials of intraven
 <img src="10-heterogeneity-robustness_files/figure-html/fig-fragility-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-fragility-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10.7: Two thousand simulated trials of a drug with a true risk ratio of 0.70 (500 patients per arm, control risk 10%). Left: observed risk ratios; navy trials reached P &lt; 0.05. Right: fragility indices of the significant trials.
+Figure&nbsp;10.7: Two thousand simulated trials of a drug with a true risk ratio of 0.70 (500 patients per arm, control risk 10%). The left panel shows the observed risk ratios, with trials that reached P &lt; 0.05 in navy. The right panel shows the fragility indices of the significant trials, with the dashed line separating indices of 5 or less.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Although every trial tests the same effective drug, only 35% reach <em>P</em> &lt; 0.05, which is the trials’ power; the rest would be reported as “no significant difference”. Of the significant trials, 54% have a fragility index of 5 or less (median 5). The fragility index re-expresses how close a <em>P</em> value is to 0.05, in units of patients. For a result near the threshold, a small index is the expected finding, not in itself a warning sign, and the deeper lesson is the one of <a href="09-meta-analysis-models.html#sec-models-vote" class="quarto-xref"><span>Section 9.1.1</span></a>: dichotomising results at <em>P</em> = 0.05 makes them look more different than they are. The idea has been extended to meta-analyses, many of whose significant results are similarly fragile <span class="citation" data-cites="atal2019fragility">(<a href="references.html#ref-atal2019fragility" role="doc-biblioref">10</a>)</span>.</p>
+<p>Although every trial tests the same effective drug, only 35% reach <em>P</em> &lt; 0.05, which is the trials’ power. The rest would be reported as “no significant difference”. The left panel shows a second consequence. The significant trials (navy) lie to the left of the true RR of 0.70, and their mean observed RR is 0.56, against 0.72 for all 2000 trials. Selecting trials on significance exaggerates the effect as well as making it fragile, the same selection that drives the small-study effects of <a href="15-publication-bias.html#sec-pubbias-detect" class="quarto-xref"><span>Section 15.2</span></a>. Of the significant trials, 54% have a fragility index of 5 or less (median 5). The fragility index re-expresses how close a <em>P</em> value is to 0.05, in units of patients. The worked table above shows this directly. The 30/50 trial has <em>P</em> = 0.030, not far below 0.05, and 2 patients are enough to cross it. For a result near the threshold, a small index is the expected finding, not in itself a warning sign, and the deeper lesson is the one of <a href="09-meta-analysis-models.html#sec-models-vote" class="quarto-xref"><span>Section 9.1.1</span></a> and <a href="11-p-values.html#sec-pvalues-noise" class="quarto-xref"><span>Section 11.2</span></a>. Dichotomising results at <em>P</em> = 0.05 makes them look more different than they are. The idea has been extended to meta-analyses, many of whose significant results are similarly fragile <span class="citation" data-cites="atal2019fragility">(<a href="references.html#ref-atal2019fragility" role="doc-biblioref">13</a>)</span>.</p>
 </section>
 <section id="sec-hetero-checklist" class="level2" data-number="10.6">
 <h2 data-number="10.6" class="anchored" data-anchor-id="sec-hetero-checklist"><span class="header-section-number">10.6</span> A sensitivity checklist</h2>
-<p>Sensitivity analyses should be pre-specified in the protocol and all reported. A finding that survives them is robust; one that depends on a single choice is fragile, and should be described as such.</p>
+<p>Sensitivity analyses should be pre-specified in the protocol and all reported. A finding that survives them is robust. One that depends on a single choice is fragile, and should be described as such.</p>
 <div id="tbl-sensitivity" class="striped quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;10.1: Pre-specified sensitivity analyses.
+Table&nbsp;10.4: Pre-specified sensitivity analyses.
 </figcaption>
 <div aria-describedby="tbl-sensitivity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="table-striped caption-top table">
@@ -1012,23 +1436,23 @@ Table&nbsp;10.1: Pre-specified sensitivity analyses.
 <tbody>
 <tr class="odd">
 <td>Model</td>
-<td>Fixed vs random effects; τ² estimator (REML, PM, DL); Wald vs HKSJ interval</td>
+<td>Fixed vs random effects, τ² estimator (REML, PM or DL), Wald vs HKSJ interval (<a href="09-meta-analysis-models.html#sec-models-random" class="quarto-xref"><span>Section 9.3</span></a>, <a href="09-meta-analysis-models.html#sec-models-tau" class="quarto-xref"><span>Section 9.3.1</span></a>, <a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>)</td>
 </tr>
 <tr class="even">
 <td>Studies</td>
-<td>Omit studies at high risk of bias; leave-one-out; omit studies with high attrition or unregistered protocols</td>
+<td>Omit studies at high risk of bias, leave-one-out, omit studies with high attrition or unregistered protocols</td>
 </tr>
 <tr class="odd">
 <td>Data</td>
-<td>Intention-to-treat vs per-protocol; handling of zero cells (Mantel-Haenszel, continuity corrections, exact methods); imputed standard deviations</td>
+<td>Intention-to-treat vs per-protocol, handling of zero cells (Mantel-Haenszel, continuity corrections, exact methods, <a href="09-meta-analysis-models.html#sec-models-zero" class="quarto-xref"><span>Section 9.6.4</span></a>), imputed standard deviations (<a href="14-missing-data.html#sec-missing-sd" class="quarto-xref"><span>Section 14.4</span></a>)</td>
 </tr>
 <tr class="even">
 <td>Outcomes</td>
-<td>Narrower vs broader definitions; different time points; components of composite outcomes</td>
+<td>Narrower vs broader definitions, different time points, components of composite outcomes</td>
 </tr>
 <tr class="odd">
 <td>Small-study effects</td>
-<td>Fixed vs random effects comparison; funnel plot and related methods (<a href="15-publication-bias.html" class="quarto-xref"><span>Chapter 15</span></a>)</td>
+<td>Fixed vs random effects comparison (random effects give small studies relatively more weight, so an RE estimate further from 1 than the FE estimate suggests that small studies show larger effects), funnel plot and related methods (<a href="15-publication-bias.html" class="quarto-xref"><span>Chapter 15</span></a>)</td>
 </tr>
 </tbody>
 </table>
@@ -1041,7 +1465,7 @@ Table&nbsp;10.1: Pre-specified sensitivity analyses.
 <div id="tbl-pitfalls" class="striped quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pitfalls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;10.2: Common pitfalls in meta-analysis.
+Table&nbsp;10.5: Common pitfalls in meta-analysis.
 </figcaption>
 <div aria-describedby="tbl-pitfalls-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="table-striped caption-top table">
@@ -1061,57 +1485,57 @@ Table&nbsp;10.2: Common pitfalls in meta-analysis.
 <tr class="odd">
 <td>Pooling incompatible studies</td>
 <td>The summary applies to no real population</td>
-<td>Check PICO before pooling; stratify; consider not pooling</td>
+<td>Check PICO before pooling (<a href="03-question-to-data.html" class="quarto-xref"><span>Chapter 3</span></a>), stratify, consider not pooling (<a href="09-meta-analysis-models.html#sec-models-combine" class="quarto-xref"><span>Section 9.1</span></a>)</td>
 </tr>
 <tr class="even">
 <td>Ignoring heterogeneity</td>
 <td>A single estimate is presented as if all studies agreed</td>
-<td>Report Q, I², τ² and a prediction interval; explore sources</td>
+<td>Report Q, I², τ² and a prediction interval, and explore sources (<a href="09-meta-analysis-models.html#sec-models-het" class="quarto-xref"><span>Section 9.4</span></a>)</td>
 </tr>
 <tr class="odd">
 <td>Trusting I² with few studies</td>
-<td>I² is imprecise: 3% (0% to 50%) for the six heparin trials of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a></td>
+<td>I² is imprecise, 3% (0% to 50%) for the six heparin trials of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> (log OR, REML)</td>
 <td>Report confidence intervals for I² and τ² (<code>confint()</code>)</td>
 </tr>
 <tr class="even">
 <td>No prediction interval</td>
 <td>The interval for the average hides the variation in true effects</td>
-<td><code>predict()</code>; <code>addpred = TRUE</code> in <code>forest()</code></td>
+<td><code>predict()</code>, or <code>addpred = TRUE</code> in <code>forest()</code> (<a href="09-meta-analysis-models.html#sec-models-pi" class="quarto-xref"><span>Section 9.4.1</span></a>)</td>
 </tr>
 <tr class="odd">
 <td>DerSimonian-Laird and Wald intervals with few studies</td>
-<td>τ² underestimated; intervals too narrow</td>
-<td>REML or PM; HKSJ guarded by the ad hoc rule</td>
+<td>τ² underestimated, intervals too narrow</td>
+<td>REML or PM, with HKSJ guarded by the ad hoc rule (<a href="09-meta-analysis-models.html#sec-models-tau" class="quarto-xref"><span>Section 9.3.1</span></a>, <a href="09-meta-analysis-models.html#sec-models-hksj" class="quarto-xref"><span>Section 9.3.2</span></a>)</td>
 </tr>
 <tr class="even">
 <td>Adding 2×2 tables across studies</td>
-<td>Simpson’s paradox; randomisation broken</td>
-<td>Pool within-study effects (inverse variance, Mantel-Haenszel, Peto)</td>
+<td>Simpson’s paradox, randomisation broken</td>
+<td>Pool within-study effects (inverse variance, Mantel-Haenszel, Peto, <a href="09-meta-analysis-models.html#sec-models-simpson" class="quarto-xref"><span>Section 9.6.3</span></a>)</td>
 </tr>
 <tr class="odd">
 <td>No zero-cell sensitivity analysis</td>
 <td>Safety conclusions depend on an arbitrary correction</td>
-<td>Mantel-Haenszel or exact methods as primary; alternatives as sensitivity</td>
+<td>Mantel-Haenszel or exact methods as primary, alternatives as sensitivity (<a href="09-meta-analysis-models.html#sec-models-zero" class="quarto-xref"><span>Section 9.6.4</span></a>)</td>
 </tr>
 <tr class="even">
 <td>Post hoc moderators</td>
 <td>False-positive effect modifiers</td>
-<td>Pre-specify; few moderators; Knapp-Hartung tests</td>
+<td>Pre-specify, use few moderators and Knapp-Hartung tests (<a href="#sec-hetero-dredge" class="quarto-xref"><span>Section 10.1.6</span></a>)</td>
 </tr>
 <tr class="odd">
 <td>Reading meta-regression causally</td>
-<td>Study-level confounding; ecological fallacy</td>
-<td>Treat as hypothesis-generating; individual patient data</td>
+<td>Study-level confounding, ecological fallacy</td>
+<td>Treat as hypothesis-generating, use individual patient data (<a href="#sec-hetero-confounded" class="quarto-xref"><span>Section 10.1.5</span></a>, <a href="16-ipd-meta-analysis.html" class="quarto-xref"><span>Chapter 16</span></a>)</td>
 </tr>
 <tr class="even">
 <td>Method shopping</td>
 <td>The reported analysis is the most favourable of several</td>
-<td>Pre-specify the primary analysis; report all sensitivity analyses</td>
+<td>Pre-specify the primary analysis and report all sensitivity analyses (<a href="#sec-hetero-methods" class="quarto-xref"><span>Section 10.3</span></a>)</td>
 </tr>
 <tr class="odd">
 <td>Vote counting</td>
 <td>“Not significant” read as “no effect”</td>
-<td>Pool effect sizes</td>
+<td>Pool effect sizes (<a href="09-meta-analysis-models.html#sec-models-vote" class="quarto-xref"><span>Section 9.1.1</span></a>)</td>
 </tr>
 </tbody>
 </table>
@@ -1121,40 +1545,40 @@ Table&nbsp;10.2: Common pitfalls in meta-analysis.
 </section>
 <section id="sec-hetero-nma" class="level2" data-number="10.8">
 <h2 data-number="10.8" class="anchored" data-anchor-id="sec-hetero-nma"><span class="header-section-number">10.8</span> Beyond pairwise comparisons</h2>
-<p>Everything so far compares two interventions. Decisions usually involve several: four antiplatelet strategies, five antidepressants. <strong>Network meta-analysis</strong> combines direct evidence (trials of A against B) with indirect evidence (trials of A against C and of B against C). If A against C gives RR 0.70 and B against C gives RR 0.85, the indirect estimate of A against B is 0.70/0.85 ≈ 0.82, a comparison never made in any trial. The method rests on <strong>transitivity</strong>: the trials in different parts of the network must be similar enough, in the distribution of effect modifiers such as latitude for BCG, that the indirect comparison is fair. Whether this holds is a clinical question before it is a statistical one. Later chapters develop network meta-analysis in full.</p>
+<p>Heterogeneity also has a network form. If the effect modifiers of this chapter are distributed differently across the comparisons in a network, indirect estimates are biased. Everything so far compares two interventions. Decisions usually involve several, such as four antiplatelet strategies or five antidepressants. <strong>Network meta-analysis</strong> combines direct evidence (trials of A against B) with indirect evidence (trials of A against C and of B against C). If A against C gives RR 0.70 and B against C gives RR 0.85, the indirect estimate of A against B is 0.70/0.85 ≈ 0.82, a comparison never made in any trial. The method rests on <strong>transitivity</strong> (<a href="17-network-meta-analysis.html#sec-nma-assumptions" class="quarto-xref"><span>Section 17.4</span></a>). The trials in different parts of the network must be similar enough, in the distribution of effect modifiers such as latitude for BCG, that the indirect comparison is fair. Whether this holds is a clinical question before it is a statistical one. <a href="17-network-meta-analysis.html" class="quarto-xref"><span>Chapter 17</span></a> and <a href="18-nma-in-practice.html" class="quarto-xref"><span>Chapter 18</span></a> develop network meta-analysis in full.</p>
 </section>
 <section id="key-points" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="key-points">Key points</h2>
 <ol type="1">
 <li>Heterogeneity should be explained if possible, not just reported. Meta-regression relates effect sizes to study-level characteristics.</li>
-<li>R² is the share of τ² explained; residual I² compares what is left with sampling error. Both can be large at once.</li>
-<li>A moderator modifies the treatment effect; it is not a confounder of a randomised comparison. But study-level covariates are not randomised across studies, so meta-regression associations are observational and can be confounded.</li>
+<li>R² is the share of τ² explained, and residual I² compares what is left with sampling error. Both can be large at once.</li>
+<li>A moderator modifies the treatment effect. It is not a confounder of a randomised comparison. But study-level covariates are not randomised across studies, so meta-regression associations are observational and can be confounded.</li>
 <li>Pre-specify a few plausible moderators, use Knapp-Hartung tests, and treat post hoc findings as hypotheses.</li>
-<li>Aggregating across studies or countries can reverse an association (Simpson’s paradox); compare within studies.</li>
+<li>Aggregating across studies or countries can reverse an association (Simpson’s paradox), so compare within studies.</li>
 <li>Check robustness to the method, to individual studies (leave-one-out) and over time (cumulative meta-analysis), and report all pre-specified sensitivity analyses.</li>
-<li>A small fragility index is expected for results near <em>P</em> = 0.05, even when the treatment works; it is a reminder not to dichotomise evidence.</li>
+<li>A small fragility index is expected for results near <em>P</em> = 0.05, even when the treatment works. It is a reminder not to dichotomise evidence.</li>
 </ol>
 </section>
 <section id="exercises" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
 <ol type="1">
-<li>Fit the BCG meta-regression with <code>method = "DL"</code> and with <code>method = "ML"</code>. How do τ²_res, R² and the slope change?</li>
-<li>Add the moderator <code>alloc</code> to the latitude model. Does it explain additional heterogeneity? How many degrees of freedom are left?</li>
+<li>Fit the BCG meta-regression with <code>method = "DL"</code> and with <code>method = "ML"</code>. How do <span class="math inline">\(\tau^2_{\text{res}}\)</span>, R² and the slope change?</li>
+<li>Add the moderator <code>alloc</code> to the latitude model. Does it explain additional heterogeneity? How many degrees of freedom are left? (Remember that the three-level factor <code>alloc</code> uses two coefficients, <a href="#sec-hetero-confounded" class="quarto-xref"><span>Section 10.1.5</span></a>.)</li>
 <li>Rerun <code>dredge-sim</code> with 20 trials and with 5 trials. How do the false-positive rates change for the default and Knapp-Hartung tests?</li>
 <li>In <code>childbirth</code>, change Trial 5 to 70 epidurals among 135 with support. Recompute the method comparison table. Which methods now disagree?</li>
-<li>Run <code>influence(m_bcg)</code> and <code>plot()</code> it. Which trials, if any, are flagged as influential, and why?</li>
-<li>Compute the fragility index of the pooled heparin trials of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> treated as a single 2×2 table. Why is this the wrong calculation for a meta-analysis? (See <span class="citation" data-cites="atal2019fragility">(<a href="references.html#ref-atal2019fragility" role="doc-biblioref">10</a>)</span>.)</li>
+<li>Run <code>influence(m_bcg)</code> and <code>plot()</code> it. Which trials, if any, are flagged as influential, and why? Use the four cut-offs listed in <a href="#sec-hetero-loo" class="quarto-xref"><span>Section 10.4.1</span></a>, and repeat the exercise for the meta-regression <code>m_reg</code>.</li>
+<li>Compute the fragility index of the pooled heparin trials of <a href="09-meta-analysis-models.html#sec-models-heparin" class="quarto-xref"><span>Section 9.5</span></a> treated as a single 2×2 table. Why is this the wrong calculation for a meta-analysis? (See Atal and colleagues <span class="citation" data-cites="atal2019fragility">(<a href="references.html#ref-atal2019fragility" role="doc-biblioref">13</a>)</span>.)</li>
 </ol>
 </section>
 <section id="further-reading" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="further-reading">Further reading</h2>
 <ul>
-<li><span class="citation" data-cites="thompson2002metareg">(<a href="references.html#ref-thompson2002metareg" role="doc-biblioref">3</a>)</span> on how meta-regression should be done and interpreted; <span class="citation" data-cites="berkey1995">(<a href="references.html#ref-berkey1995" role="doc-biblioref">2</a>)</span> for the BCG analysis.</li>
-<li><span class="citation" data-cites="fine1995">(<a href="references.html#ref-fine1995" role="doc-biblioref">1</a>)</span> on the biology behind the variation in BCG efficacy.</li>
-<li><span class="citation" data-cites="deeks_ch10">(<a href="references.html#ref-deeks_ch10" role="doc-biblioref">5</a>)</span>, Section 10.11, on investigating heterogeneity.</li>
-<li><span class="citation" data-cites="lau1992cumulative">(<a href="references.html#ref-lau1992cumulative" role="doc-biblioref">8</a>)</span> on cumulative meta-analysis.</li>
-<li><span class="citation" data-cites="walsh2014fragility">(<a href="references.html#ref-walsh2014fragility" role="doc-biblioref">9</a>)</span> and <span class="citation" data-cites="atal2019fragility">(<a href="references.html#ref-atal2019fragility" role="doc-biblioref">10</a>)</span> on fragility indices.</li>
-<li><span class="citation" data-cites="jackson2017hk">(<a href="references.html#ref-jackson2017hk" role="doc-biblioref">11</a>)</span> on when the Hartung-Knapp adjustment can mislead.</li>
+<li>Thompson and Higgins <span class="citation" data-cites="thompson2002metareg">(<a href="references.html#ref-thompson2002metareg" role="doc-biblioref">5</a>)</span> on how meta-regression should be done and interpreted, and Berkey and colleagues <span class="citation" data-cites="berkey1995">(<a href="references.html#ref-berkey1995" role="doc-biblioref">4</a>)</span> for the BCG analysis.</li>
+<li>Fine <span class="citation" data-cites="fine1995">(<a href="references.html#ref-fine1995" role="doc-biblioref">1</a>)</span> on the biology behind the variation in BCG efficacy.</li>
+<li>Deeks and colleagues <span class="citation" data-cites="deeks_ch10">(<a href="references.html#ref-deeks_ch10" role="doc-biblioref">7</a>)</span>, Section 10.11, on investigating heterogeneity.</li>
+<li>Lau and colleagues <span class="citation" data-cites="lau1992cumulative">(<a href="references.html#ref-lau1992cumulative" role="doc-biblioref">10</a>)</span> on cumulative meta-analysis.</li>
+<li>Walsh and colleagues <span class="citation" data-cites="walsh2014fragility">(<a href="references.html#ref-walsh2014fragility" role="doc-biblioref">12</a>)</span> and Atal and colleagues <span class="citation" data-cites="atal2019fragility">(<a href="references.html#ref-atal2019fragility" role="doc-biblioref">13</a>)</span> on fragility indices.</li>
+<li>Jackson and colleagues <span class="citation" data-cites="jackson2017hk">(<a href="references.html#ref-jackson2017hk" role="doc-biblioref">14</a>)</span> on when the Hartung-Knapp adjustment can mislead.</li>
 </ul>
 
 
@@ -1162,35 +1586,44 @@ Table&nbsp;10.2: Common pitfalls in meta-analysis.
 <div id="ref-fine1995" class="csl-entry" role="listitem">
 <div class="csl-left-margin">1. </div><div class="csl-right-inline">Fine PEM. <a href="https://doi.org/10.1016/S0140-6736(95)92348-9">Variation in protection by <span>BCG</span>: Implications of and for heterologous immunity</a>. Lancet. 1995;346(8986):1339–45. </div>
 </div>
+<div id="ref-viechtbauer2010" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Viechtbauer W. <a href="https://doi.org/10.18637/jss.v036.i03">Conducting meta-analyses in <span>R</span> with the metafor package</a>. Journal of Statistical Software. 2010;36(3):1–48. </div>
+</div>
+<div id="ref-colditz1994bcg" class="csl-entry" role="listitem">
+<div class="csl-left-margin">3. </div><div class="csl-right-inline">Colditz GA, Brewer TF, Berkey CS, et al. <a href="https://doi.org/10.1001/jama.1994.03510330076038">Efficacy of <span>BCG</span> vaccine in the prevention of tuberculosis: Meta-analysis of the published literature</a>. JAMA. 1994;271:698–702. </div>
+</div>
 <div id="ref-berkey1995" class="csl-entry" role="listitem">
-<div class="csl-left-margin">2. </div><div class="csl-right-inline">Berkey CS, Hoaglin DC, Mosteller F, Colditz GA. <a href="https://doi.org/10.1002/sim.4780140406">A random-effects regression model for meta-analysis</a>. Statistics in Medicine. 1995;14(4):395–411. </div>
+<div class="csl-left-margin">4. </div><div class="csl-right-inline">Berkey CS, Hoaglin DC, Mosteller F, Colditz GA. <a href="https://doi.org/10.1002/sim.4780140406">A random-effects regression model for meta-analysis</a>. Statistics in Medicine. 1995;14(4):395–411. </div>
 </div>
 <div id="ref-thompson2002metareg" class="csl-entry" role="listitem">
-<div class="csl-left-margin">3. </div><div class="csl-right-inline">Thompson SG, Higgins JPT. <a href="https://doi.org/10.1002/sim.1187">How should meta-regression analyses be undertaken and interpreted?</a> Statistics in Medicine. 2002;21(11):1559–73. </div>
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Thompson SG, Higgins JPT. <a href="https://doi.org/10.1002/sim.1187">How should meta-regression analyses be undertaken and interpreted?</a> Statistics in Medicine. 2002;21(11):1559–73. </div>
 </div>
 <div id="ref-knapp2003" class="csl-entry" role="listitem">
-<div class="csl-left-margin">4. </div><div class="csl-right-inline">Knapp G, Hartung J. <a href="https://doi.org/10.1002/sim.1482">Improved tests for a random effects meta-regression with a single covariate</a>. Statistics in Medicine. 2003;22(17):2693–710. </div>
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Knapp G, Hartung J. <a href="https://doi.org/10.1002/sim.1482">Improved tests for a random effects meta-regression with a single covariate</a>. Statistics in Medicine. 2003;22(17):2693–710. </div>
 </div>
 <div id="ref-deeks_ch10" class="csl-entry" role="listitem">
-<div class="csl-left-margin">5. </div><div class="csl-right-inline">Deeks JJ, Higgins JPT, Altman DG. Chapter 10: Analysing data and undertaking meta-analyses. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-10">https://training.cochrane.org/handbook/current/chapter-10</a></div>
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Deeks JJ, Higgins JPT, Altman DG. Chapter 10: Analysing data and undertaking meta-analyses. In: Cochrane handbook for systematic reviews of interventions [Internet]. Cochrane; 2024. Available from: <a href="https://training.cochrane.org/handbook/current/chapter-10">https://training.cochrane.org/handbook/current/chapter-10</a></div>
 </div>
 <div id="ref-vanhowe1999" class="csl-entry" role="listitem">
-<div class="csl-left-margin">6. </div><div class="csl-right-inline">Van Howe RS. <a href="https://doi.org/10.1258/0956462991913015">Circumcision and <span>HIV</span> infection: Review of the literature and meta-analysis</a>. Int J STD AIDS. 1999;10:8–16. </div>
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">Van Howe RS. <a href="https://doi.org/10.1258/0956462991913015">Circumcision and <span>HIV</span> infection: Review of the literature and meta-analysis</a>. Int J STD AIDS. 1999;10:8–16. </div>
 </div>
 <div id="ref-ofarrell2000" class="csl-entry" role="listitem">
-<div class="csl-left-margin">7. </div><div class="csl-right-inline">O’Farrell N, Egger M. <a href="https://doi.org/10.1258/0956462001915480">Circumcision in men and the prevention of <span>HIV</span> infection: A <span>“meta-analysis”</span> revisited</a>. International Journal of STD &amp; AIDS. 2000;11(3):137–42. </div>
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">O’Farrell N, Egger M. <a href="https://doi.org/10.1258/0956462001915480">Circumcision in men and the prevention of <span>HIV</span> infection: A <span>“meta-analysis”</span> revisited</a>. International Journal of STD &amp; AIDS. 2000;11(3):137–42. </div>
 </div>
 <div id="ref-lau1992cumulative" class="csl-entry" role="listitem">
-<div class="csl-left-margin">8. </div><div class="csl-right-inline">Lau J, Antman EM, Jimenez-Silva J, Kupelnick B, Mosteller F, Chalmers TC. <a href="https://doi.org/10.1056/NEJM199207233270406">Cumulative meta-analysis of therapeutic trials for myocardial infarction</a>. New England Journal of Medicine. 1992;327(4):248–54. </div>
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Lau J, Antman EM, Jimenez-Silva J, Kupelnick B, Mosteller F, Chalmers TC. <a href="https://doi.org/10.1056/NEJM199207233270406">Cumulative meta-analysis of therapeutic trials for myocardial infarction</a>. New England Journal of Medicine. 1992;327(4):248–54. </div>
+</div>
+<div id="ref-wetterslev2008tsa" class="csl-entry" role="listitem">
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Wetterslev J, Thorlund K, Brok J, Gluud C. <a href="https://doi.org/10.1016/j.jclinepi.2007.03.013">Trial sequential analysis may establish when firm evidence is reached in cumulative meta-analysis</a>. Journal of Clinical Epidemiology. 2008;61(1):64–75. </div>
 </div>
 <div id="ref-walsh2014fragility" class="csl-entry" role="listitem">
-<div class="csl-left-margin">9. </div><div class="csl-right-inline">Walsh M, Srinathan SK, McAuley DF, Mrkobrada M, Levine O, Ribic C, et al. <a href="https://doi.org/10.1016/j.jclinepi.2013.10.019">The statistical significance of randomized controlled trial results is frequently fragile: A case for a <span>Fragility Index</span></a>. Journal of Clinical Epidemiology. 2014;67(6):622–8. </div>
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">Walsh M, Srinathan SK, McAuley DF, Mrkobrada M, Levine O, Ribic C, et al. <a href="https://doi.org/10.1016/j.jclinepi.2013.10.019">The statistical significance of randomized controlled trial results is frequently fragile: A case for a <span>Fragility Index</span></a>. Journal of Clinical Epidemiology. 2014;67(6):622–8. </div>
 </div>
 <div id="ref-atal2019fragility" class="csl-entry" role="listitem">
-<div class="csl-left-margin">10. </div><div class="csl-right-inline">Atal I, Porcher R, Boutron I, Ravaud P. <a href="https://doi.org/10.1016/j.jclinepi.2019.03.012">The statistical significance of meta-analyses is frequently fragile: Definition of a fragility index for meta-analyses</a>. Journal of Clinical Epidemiology. 2019;111:32–40. </div>
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">Atal I, Porcher R, Boutron I, Ravaud P. <a href="https://doi.org/10.1016/j.jclinepi.2019.03.012">The statistical significance of meta-analyses is frequently fragile: Definition of a fragility index for meta-analyses</a>. Journal of Clinical Epidemiology. 2019;111:32–40. </div>
 </div>
 <div id="ref-jackson2017hk" class="csl-entry" role="listitem">
-<div class="csl-left-margin">11. </div><div class="csl-right-inline">Jackson D, Law M, Rücker G, Schwarzer G. <a href="https://doi.org/10.1002/sim.7411">The <span>Hartung-Knapp</span> modification for random-effects meta-analysis: A useful refinement but are there any residual concerns?</a> Statistics in Medicine. 2017;36(25):3923–34. </div>
+<div class="csl-left-margin">14. </div><div class="csl-right-inline">Jackson D, Law M, Rücker G, Schwarzer G. <a href="https://doi.org/10.1002/sim.7411">The <span>Hartung-Knapp</span> modification for random-effects meta-analysis: A useful refinement but are there any residual concerns?</a> Statistics in Medicine. 2017;36(25):3923–34. </div>
 </div>
 </div>
 </section>
