@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; Introduction to statistical software - R – (Mostly) Clinical Epidemiology with R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03-data-visualization.html" rel="next">
+<link href="./01-introduction.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b419b81bbc74f6972d1e491a8c5f3015.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduction.html">Foundations</a></li><li class="breadcrumb-item"><a href="./02-introduction-to-r.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">(Mostly) Clinical Epidemiology with R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-introduction-to-r.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-data-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis - Data visualization</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Measures and inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-measures-of-association.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Contingency tables, measures of association &amp; R packages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-statistical-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistical inference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Designs and causal inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-study-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-causal-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Causal inference and directed acyclic graphs (DAGs)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Biases</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-confounding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Confounding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-selection-bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-misclassification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#getting-started" id="toc-getting-started" class="nav-link active" data-scroll-target="#getting-started">Getting started</a></li>
+  <li><a href="#r-packages-required-for-this-chapter" id="toc-r-packages-required-for-this-chapter" class="nav-link" data-scroll-target="#r-packages-required-for-this-chapter">R packages required for this chapter</a></li>
+  <li><a href="#sec-soft-r" id="toc-sec-soft-r" class="nav-link" data-scroll-target="#sec-soft-r"><span class="header-section-number">2.1</span> Statistical software - R</a>
+  <ul class="collapse">
+  <li><a href="#sec-soft-packages" id="toc-sec-soft-packages" class="nav-link" data-scroll-target="#sec-soft-packages"><span class="header-section-number">2.1.1</span> Packages</a></li>
+  </ul></li>
+  <li><a href="#sec-soft-data" id="toc-sec-soft-data" class="nav-link" data-scroll-target="#sec-soft-data"><span class="header-section-number">2.2</span> R - Common data and variable manipulations</a>
+  <ul class="collapse">
+  <li><a href="#sec-soft-create" id="toc-sec-soft-create" class="nav-link" data-scroll-target="#sec-soft-create"><span class="header-section-number">2.2.1</span> Creating a data frame</a></li>
+  <li><a href="#sec-soft-read" id="toc-sec-soft-read" class="nav-link" data-scroll-target="#sec-soft-read"><span class="header-section-number">2.2.2</span> Reading a data file</a></li>
+  <li><a href="#sec-soft-missing" id="toc-sec-soft-missing" class="nav-link" data-scroll-target="#sec-soft-missing"><span class="header-section-number">2.2.3</span> Missing values hidden behind a zero</a></li>
+  <li><a href="#sec-soft-variable" id="toc-sec-soft-variable" class="nav-link" data-scroll-target="#sec-soft-variable"><span class="header-section-number">2.2.4</span> Creating a new variable</a></li>
+  <li><a href="#sec-soft-subset" id="toc-sec-soft-subset" class="nav-link" data-scroll-target="#sec-soft-subset"><span class="header-section-number">2.2.5</span> Selecting columns and rows</a></li>
+  <li><a href="#sec-soft-describe" id="toc-sec-soft-describe" class="nav-link" data-scroll-target="#sec-soft-describe"><span class="header-section-number">2.2.6</span> Basic data descriptions</a></li>
+  </ul></li>
+  <li><a href="#sec-soft-later" id="toc-sec-soft-later" class="nav-link" data-scroll-target="#sec-soft-later"><span class="header-section-number">2.3</span> The code of the later chapters</a>
+  <ul class="collapse">
+  <li><a href="#sec-soft-groups" id="toc-sec-soft-groups" class="nav-link" data-scroll-target="#sec-soft-groups"><span class="header-section-number">2.3.1</span> Summaries by group</a></li>
+  <li><a href="#sec-soft-long" id="toc-sec-soft-long" class="nav-link" data-scroll-target="#sec-soft-long"><span class="header-section-number">2.3.2</span> Long and wide data, and a first graph</a></li>
+  <li><a href="#sec-soft-functions" id="toc-sec-soft-functions" class="nav-link" data-scroll-target="#sec-soft-functions"><span class="header-section-number">2.3.3</span> Writing and repeating a function</a></li>
+  <li><a href="#sec-soft-formula" id="toc-sec-soft-formula" class="nav-link" data-scroll-target="#sec-soft-formula"><span class="header-section-number">2.3.4</span> Formulas and regression models</a></li>
+  <li><a href="#sec-soft-random" id="toc-sec-soft-random" class="nav-link" data-scroll-target="#sec-soft-random"><span class="header-section-number">2.3.5</span> Random numbers that can be repeated</a></li>
+  <li><a href="#sec-soft-symbols" id="toc-sec-soft-symbols" class="nav-link" data-scroll-target="#sec-soft-symbols"><span class="header-section-number">2.3.6</span> Symbols</a></li>
+  </ul></li>
+  <li><a href="#sec-soft-rstudio" id="toc-sec-soft-rstudio" class="nav-link" data-scroll-target="#sec-soft-rstudio"><span class="header-section-number">2.4</span> RStudio - <strong>The</strong> IDE for R</a></li>
+  <li><a href="#sec-soft-more" id="toc-sec-soft-more" class="nav-link" data-scroll-target="#sec-soft-more"><span class="header-section-number">2.5</span> R - More than a statistical program</a></li>
+  <li><a href="#sec-soft-licence" id="toc-sec-soft-licence" class="nav-link" data-scroll-target="#sec-soft-licence"><span class="header-section-number">2.6</span> R - General Public License</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduction.html">Foundations</a></li><li class="breadcrumb-item"><a href="./02-introduction-to-r.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-soft" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter you should be able to</p>
+<ul>
+<li>explain why code is preferred to point and click software for research</li>
+<li>install <code>R</code>, RStudio and the packages of this book, and find help</li>
+<li>recognize the main data structures of <code>R</code>, above all the data frame</li>
+<li>read a data file and find missing values that are hidden behind a number</li>
+<li>create variables, select rows and columns, and summarize data by group</li>
+<li>read the code of the later chapters, including the pipe, functions and formulas.</li>
+</ul>
+</div>
+</div>
+<section id="getting-started" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="getting-started">Getting started</h3>
+<ol type="1">
+<li>Install <code>R</code> from <a href="https://cran.r-project.org/">CRAN</a>. On a Mac choose the file for your chip, Apple silicon or Intel (see the Apple menu, About This Mac).</li>
+<li>Install <a href="https://docs.posit.co/ide/user/">RStudio Desktop</a>, which is free, and open it.</li>
+<li>Download <a href="code/clinical_epi_files.zip">all the scripts and data of this book</a> and unzip the file.</li>
+<li>In RStudio choose File, Open Project, and select <code>clinical_epi.Rproj</code> in the unzipped folder.</li>
+<li>Choose File, New File, R Script. A script is a text file with code. Paste some code, put the cursor on a line and press Cmd + Return (Ctrl + Enter on Windows). The result appears in the Console, or under Plots.</li>
+<li>Run the installation code of <a href="#sec-soft-packages" class="quarto-xref"><span>Section 2.1.1</span></a> once.</li>
+</ol>
+<p>When using RStudio, it is generally most helpful to begin by creating a <code>New Project</code> from the <code>File</code> drop down menu. As you will soon appreciate this definitely has file management advantages.</p>
+</section>
+<section id="r-packages-required-for-this-chapter" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="r-packages-required-for-this-chapter">R packages required for this chapter</h3>
+<p>A package is an add-on to <code>R</code>. It is installed once and loaded with <code>library()</code> in every new session. Run this chunk (a block of code) first, the others assume that these packages are loaded. The text after a <code>#</code> is a comment, which <code>R</code> ignores.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)   <span class="co"># dplyr, tidyr, ggplot2, purrr and others</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)       <span class="co"># tidy(), regression results as a table</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)       <span class="co"># kable() tables</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>Loading the tidyverse prints a list of packages and some “Conflicts”, such as <code>dplyr::filter() masks stats::filter()</code>. This is normal. A real failure begins with the word “Error”.</p>
+<p>“Why should I bother learning to code?” Maarten van Smeden answered this question with ten reasons in a <a href="https://twitter.com/MaartenvSmeden/status/995791001825431552">Twitter post</a>. In my words, they are</p>
+<ol type="1">
+<li>your analysis can be repeated, by you and by others</li>
+<li>new or tailor-made statistical methods are easy to add</li>
+<li>you can learn from the code of others, and they from yours</li>
+<li>it is a skill that helps your career</li>
+<li>you will plot your data, and so understand them better</li>
+<li>no more errors from copying and pasting results</li>
+<li>you get exactly the output that you want</li>
+<li>you can build interactive graphs and web applications that help others find and understand your work</li>
+<li>discussions with a statistician become easier</li>
+<li>it can be fun, and it is satisfying when it works.</li>
+</ol>
+<p>In summary, coding has the attributes of flexibility, transparency, and reproducibility which should enhance overall research quality.</p>
+</section>
+<section id="sec-soft-r" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sec-soft-r"><span class="header-section-number">2.1</span> Statistical software - R</h2>
+<p>The most important element in clinical epidemiology is NOT which statistical software is chosen but rather an in-depth understanding of the basic epidemiologic and statistical concepts. Having said that, there are many advantages for <code>R</code>. As early as 2009 the <a href="https://www.nytimes.com/2009/01/07/technology/business-computing/07program.html">New York Times</a> described it as becoming the lingua franca (common language) of data analysts.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Why <code>R</code>?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>It is a free and open source software environment for statistical computing and graphics.</li>
+<li>Open source indicates that the original source code is freely available, and may be redistributed and modified.</li>
+<li>This allows and encourages researchers to modify, extend, and develop additions to the base program.</li>
+<li>These additions are referred to as packages.</li>
+<li>The use of scripts, R Markdown and Quarto encourages reproducible research.</li>
+<li>An active online community facilitates formal courses and the sharing of solutions to coding queries.</li>
+<li><a href="https://docs.posit.co/ide/user/">RStudio</a>, an integrated development environment (IDE), greatly facilitates the <code>R</code> experience.</li>
+<li>With Quarto or R Markdown you can easily create, reproduce and share your work as html or pdf files.</li>
+</ul>
+</div>
+</div>
+<p>This book is not intended to be a first line resource for learning <code>R</code>, as there are many excellent online learning resources. It should be noted that there are at least 2 flavours of <code>R</code>, 1) standard base <code>R</code> and 2) the <a href="https://www.tidyverse.org">tidyverse version</a>, a collection of <code>R</code> packages designed with a common philosophy, grammar, and data structures especially useful for data science.</p>
+<p>Two free books are good places to start. <a href="https://r4ds.hadley.nz">R for Data Science</a> teaches the tidyverse from the beginning, and <a href="https://www.epirhandbook.com/en/">The Epidemiologist R Handbook</a> has epidemiologic examples. After acquiring the basics, many questions are answered with the help of <a href="https://stackoverflow.com/questions/tagged/r">Stack Overflow</a> or good old <a href="https://www.google.com">Google</a>, using “r type your question”.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+More learning and help resources
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li>The definitive online resource is the Comprehensive R Archive Network (<a href="https://cran.r-project.org/">CRAN</a>), which has a number of manuals online, such as <a href="https://cran.r-project.org/doc/manuals/R-intro.html">An Introduction to R</a>.</li>
+<li>Tom Short’s condensed <code>R</code> <a href="https://cran.r-project.org/doc/contrib/Short-refcard.pdf">reference card</a> lists base <code>R</code> functions on four pages.</li>
+<li>The <a href="https://swirlstats.com/">swirl</a> tutorial teaches <code>R</code> programming and data science interactively. Install it with <code>install.packages("swirl")</code>, load it with <code>library(swirl)</code>, and start it with <code>swirl()</code>.</li>
+<li>Helpful cheat sheets can be found at the <a href="https://opensource.posit.co/resources/cheatsheets/">Posit website</a>. Posit is the company that makes RStudio, and was itself called RStudio until 2022.</li>
+<li><a href="https://stats.oarc.ucla.edu/r/">UCLA</a> has worked data analysis examples.</li>
+<li><a href="https://www.datacamp.com/doc/r/category/r-documentation">Quick-R</a> has short pages on common tasks.</li>
+<li><a href="https://www.r-bloggers.com">R-bloggers</a> is a daily compilation of <code>R</code> blogs from all over the internet.</li>
+<li><a href="https://adv-r.hadley.nz">Advanced R</a>, second edition, is for later.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>Artificial intelligence (AI) tools can now write much of this code for you. They also write code that runs without an error and gives a wrong answer, so being able to read code critically matters as much as ever.</p>
+<p>Within the <code>R</code> environment, type a question mark and the name of a function to open its help page, for example <code>?epi.2by2</code> after <code>library(epiR)</code>. RStudio also has a Help pane.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Other ways to find help within R
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>help("epi.2by2")</code> is the same as <code>?epi.2by2</code>.</li>
+<li><code>example("epi.2by2")</code> runs the examples on the help page.</li>
+<li><code>help.search("epi.2by2")</code>, or <code>??epi.2by2</code>, searches all the installed packages.</li>
+<li><code>RSiteSearch("epi.2by2")</code> searches online.</li>
+</ul>
+</div>
+</div>
+</div>
+<section id="sec-soft-packages" class="level3" data-number="2.1.1">
+<h3 data-number="2.1.1" class="anchored" data-anchor-id="sec-soft-packages"><span class="header-section-number">2.1.1</span> Packages</h3>
+<p>The capabilities of base <code>R</code> are greatly extended using “packages”. These are distributed over the internet via <a href="https://cran.r-project.org/">CRAN</a> and can be downloaded directly during an <code>R</code> session by typing the command <code>install.packages("package.name")</code>. Alternatively this can be done via the Packages pane of RStudio, which also provides a directory of all installed packages.</p>
+<p>In the spring of 2010 there were about <a href="https://github.com/cran/Ecdat">2,400 packages</a>, and by the end of 2025 <a href="https://journal.r-project.org/news/RJ-2025-4-cran/">almost 23,000</a>. This rapid growth of these important resources is one of the prime reasons for the ever increasing popularity of <code>R</code>. Of course, there is also a chicken and egg argument that sees the increasing popularity of <code>R</code> as a reason why more people are contributing packages.</p>
+<p>For epidemiologists some of the standard epidemiology packages include <code>epiR</code>, <code>epibasix</code>, <code>epitools</code>, and <code>Epi</code>, but there are many others, including some that are ultra specialized. CRAN keeps a commented list of more than 100 of them, the <a href="https://cran.r-project.org/web/views/Epidemiology.html">Epidemiology Task View</a>. <a href="#tbl-soft-epi" class="quarto-xref">Table&nbsp;<span>2.1</span></a>, in the box below, gives a short selection.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A selection of epidemiology packages
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="tbl-soft-epi" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[22,48,30]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-epi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.1: Some useful packages for epidemiology. An empty cell means that the package is not used in this book.
+</figcaption>
+<div aria-describedby="tbl-soft-epi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 48%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Package</th>
+<th style="text-align: left;">What it is useful for</th>
+<th style="text-align: left;">Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>epiR</code></td>
+<td style="text-align: left;">Measures of association, diagnostic tests, sample size</td>
+<td style="text-align: left;"><a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a>, <a href="06-study-designs.html" class="quarto-xref"><span>Chapter 6</span></a>, <a href="08-confounding.html" class="quarto-xref"><span>Chapter 8</span></a>, <a href="10-misclassification.html" class="quarto-xref"><span>Chapter 10</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>epitools</code></td>
+<td style="text-align: left;">Measures of association, age standardization</td>
+<td style="text-align: left;"><a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a> (optional)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>epibasix</code></td>
+<td style="text-align: left;">Elementary functions for 2 × 2 tables</td>
+<td style="text-align: left;"><a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>Epi</code></td>
+<td style="text-align: left;">Follow-up (cohort) data, rates and multistate models</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>survival</code></td>
+<td style="text-align: left;">Survival analysis, such as Kaplan-Meier curves and the Cox model</td>
+<td style="text-align: left;"><a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>dagitty</code>, <code>ggdag</code></td>
+<td style="text-align: left;">Analysis and drawing of causal diagrams</td>
+<td style="text-align: left;"><a href="07-causal-inference.html" class="quarto-xref"><span>Chapter 7</span></a>, <a href="08-confounding.html" class="quarto-xref"><span>Chapter 8</span></a>, <a href="09-selection-bias.html" class="quarto-xref"><span>Chapter 9</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>EValue</code></td>
+<td style="text-align: left;">Sensitivity to unmeasured confounding</td>
+<td style="text-align: left;"><a href="08-confounding.html" class="quarto-xref"><span>Chapter 8</span></a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>episensr</code></td>
+<td style="text-align: left;">Quantitative bias analysis</td>
+<td style="text-align: left;"><a href="10-misclassification.html" class="quarto-xref"><span>Chapter 10</span></a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>EpiEstim</code></td>
+<td style="text-align: left;">Reproduction number of an epidemic over time</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>The next chunk installs all the packages that are used in this book. It takes several minutes and is needed only once. The packages on the last lines can be skipped. If a package has left CRAN in the meantime, <code>R</code> warns you and installs the others.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># data, tables and graphs</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"tidyverse"</span>, <span class="st">"knitr"</span>, <span class="st">"rmarkdown"</span>, <span class="st">"broom"</span>, <span class="st">"patchwork"</span>, <span class="st">"scales"</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"readxl"</span>, <span class="st">"haven"</span>, <span class="st">"psych"</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># epidemiology and statistics</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"epiR"</span>, <span class="st">"epibasix"</span>, <span class="st">"survival"</span>, <span class="st">"sandwich"</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># causes and biases</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"dagitty"</span>, <span class="st">"ggdag"</span>, <span class="st">"lavaan"</span>, <span class="st">"ipw"</span>, <span class="st">"EValue"</span>, <span class="st">"episensr"</span>,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="co"># maps and data sets</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"maps"</span>, <span class="st">"sf"</span>, <span class="st">"terra"</span>, <span class="st">"MASS"</span>, <span class="st">"dslabs"</span>, <span class="st">"HistData"</span>, <span class="st">"gapminder"</span>))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># optional graphs of the next chapter, can be skipped</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"gganimate"</span>, <span class="st">"gifski"</span>, <span class="st">"leaflet"</span>))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co"># used for one comparison in the chapter on measures of association, can be skipped</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"epitools"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+</section>
+<section id="sec-soft-data" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="sec-soft-data"><span class="header-section-number">2.2</span> R - Common data and variable manipulations</h2>
+<p><code>R</code> is a programming language based on the concept of objects. The arrow <code>&lt;-</code> gives a name to an object, so <code>x &lt;- 3</code> stores the number 3 under the name <code>x</code>, and typing <code>x</code> then shows it. A <strong>function</strong> does something with an object. What we give it inside the parentheses are its <strong>arguments</strong>, as in <code>head(x, n = 3)</code>. Keep <a href="#tbl-soft-symbols" class="quarto-xref">Table&nbsp;<span>2.12</span></a> open in another tab, it explains the symbols.</p>
+<p>The simplest object is a vector, a series of values of the same type. The types are numbers with decimals (<code>double</code>), whole numbers (<code>integer</code>), text (<code>character</code>) and <code>TRUE</code> or <code>FALSE</code> (<code>logical</code>). The function <code>c()</code> combines values into a vector, and <code>NA</code> (not available) is a missing value. The other data structures are ways of organizing vectors, and the main ones are in <a href="#tbl-soft-structures" class="quarto-xref">Table&nbsp;<span>2.2</span></a>. There is also the matrix, with rows and columns but only one type of values, and the array, which can have more than two dimensions.</p>
+<div id="tbl-soft-structures" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[20,55,25]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-structures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.2: The main data structures of <code>R</code>.
+</figcaption>
+<div aria-describedby="tbl-soft-structures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 55%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Structure</th>
+<th style="text-align: left;">What it holds</th>
+<th style="text-align: left;">Created with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Vector</td>
+<td style="text-align: left;">Values of one type</td>
+<td style="text-align: left;"><code>c()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Factor</td>
+<td style="text-align: left;">Categories, stored as integers with text labels (levels)</td>
+<td style="text-align: left;"><code>factor()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">List</td>
+<td style="text-align: left;">Any objects, of any type and length</td>
+<td style="text-align: left;"><code>list()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Data frame</td>
+<td style="text-align: left;">Rows and columns, with one type in each column</td>
+<td style="text-align: left;"><code>data.frame()</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Tibble</td>
+<td style="text-align: left;">The tidyverse version of a data frame</td>
+<td style="text-align: left;"><code>tibble()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A data frame is a special list, in which each element is a vector (a column) and all have the same length. Each column is a variable and each row an observation, often a patient. Data frames are the most common data structure used in epidemiology analyses.</p>
+<p>Here are some common data manipulations in <code>R</code> that represent the minimal knowledge that the reader may like to have to easily follow the code in later chapters.</p>
+<section id="sec-soft-create" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="sec-soft-create"><span class="header-section-number">2.2.1</span> Creating a data frame</h3>
+<p>The next chunk creates a simple data frame with the identification number, age and gender of 4 invented people. The function <code>print()</code> shows it (typing the name alone does the same), and the function <code>str()</code> shows its structure.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># creation of a simple data frame (dat), one vector for each column</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                  <span class="at">Age =</span> <span class="fu">c</span>(<span class="dv">21</span>, <span class="dv">15</span>, <span class="dv">14</span>, <span class="dv">18</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">Gender =</span> <span class="fu">c</span>(<span class="st">"M"</span>, <span class="st">"F"</span>, <span class="st">"F"</span>, <span class="st">"M"</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(dat)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  id Age Gender
+1  1  21      M
+2  2  15      F
+3  3  14      F
+4  4  18      M</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(dat)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>'data.frame':   4 obs. of  3 variables:
+ $ id    : int  1 2 3 4
+ $ Age   : num  21 15 14 18
+ $ Gender: chr  "M" "F" "F" "M"</code></pre>
+</div>
+</div>
+<p>The numbers at the left of the first output are the row numbers. The second output gives the type of each variable, whole numbers (<code>int</code>), numbers with decimals (<code>num</code>) and text (<code>chr</code>). The code <code>1:4</code> means the numbers from 1 to 4.</p>
+<p>The dollar sign takes one column, so <code>dat$Age</code> is the vector of the four ages. Square brackets take <code>[rows, columns]</code>, so <code>dat[1, "Age"]</code> is 21, the age in the first row. An empty place means “all”, so <code>dat[1, ]</code> is the whole first row. With a tibble use <code>dat$Age[1]</code>, because <code>[1, "Age"]</code> returns a tibble with one cell.</p>
+</section>
+<section id="sec-soft-read" class="level3" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="sec-soft-read"><span class="header-section-number">2.2.2</span> Reading a data file</h3>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The data used in this chapter
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The file <code>pima_db.csv</code> holds measurements on 768 women aged at least 21. They took part in a long study of diabetes by the National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK) in the Gila River Indian Community, near Phoenix, Arizona. The data were used in 1988 to test whether an early neural network could forecast the onset of diabetes <span class="citation" data-cites="SmithPima1988">(<a href="references.html#ref-SmithPima1988" role="doc-biblioref">1</a>)</span>, and were given to a public archive for machine learning in 1990 (<a href="https://www2.stat.duke.edu/courses/Fall00/sta290/datasets/pima.info">original description</a>).</p>
+<p>The data set is known as “Pima Indians diabetes”, the name given by science. The people call themselves Akimel O’odham. The historian Joanna Radin describes how their data became a standard exercise for computer scientists, far from the community and from the purpose for which they were collected <span class="citation" data-cites="Radin2017">(<a href="references.html#ref-Radin2017" role="doc-biblioref">2</a>)</span>. We use the data only to practise <code>R</code>. How the women were chosen is only partly described, so nothing here should be generalized to other women, or to this community today.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What each variable means
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>Pregnancies</code> is the number of pregnancies.</li>
+<li><code>Glucose</code> is the plasma glucose, 2 hours into an oral glucose tolerance test (the original description gives no unit, the values correspond to mg/dL).</li>
+<li><code>BloodPressure</code> is the diastolic blood pressure (mm Hg).</li>
+<li><code>SkinThickness</code> is the triceps skin fold thickness (mm).</li>
+<li><code>Insulin</code> is the 2-hour serum insulin (µU/mL).</li>
+<li><code>BMI</code> is the body mass index (kg/m<sup>2</sup>).</li>
+<li><code>DiabetesPedigreeFunction</code> is a score for diabetes in the family.</li>
+<li><code>Age</code> is in years.</li>
+<li><code>Outcome</code> is 1 if the woman tested positive for diabetes and 0 if not.</li>
+</ul>
+</div>
+</div>
+</div>
+<p>The file is in the folder <code>data</code> that you downloaded. You can also <a href="data/pima_db.csv">download it alone</a> and save it in a folder called <code>data</code> inside your project. The message “cannot open file” means that <code>R</code> did not find it there. The next chunk reads the file and shows the first 3 rows (without one long column). The function <code>read.csv()</code> takes the location of a file with values separated by commas and returns a data frame. The function <code>kable()</code> takes a data frame and prints it as a table. In the Console the table is made of bars and dashes. It becomes a real table in a finished document (<a href="#sec-soft-rstudio" class="quarto-xref"><span>Section 2.4</span></a>).</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>dat1_raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/pima_db.csv"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># head() returns the first n rows, [, -7] leaves out column 7</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(dat1_raw[, <span class="sc">-</span><span class="dv">7</span>], <span class="at">n =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span> <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-read" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-read-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.3: The first 3 of the 768 rows of the diabetes data, as they are in the file, without the column DiabetesPedigreeFunction.
+</figcaption>
+<div aria-describedby="tbl-soft-read-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 10%">
+<col style="width: 19%">
+<col style="width: 19%">
+<col style="width: 10%">
+<col style="width: 6%">
+<col style="width: 5%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Pregnancies</th>
+<th style="text-align: right;">Glucose</th>
+<th style="text-align: right;">BloodPressure</th>
+<th style="text-align: right;">SkinThickness</th>
+<th style="text-align: right;">Insulin</th>
+<th style="text-align: right;">BMI</th>
+<th style="text-align: right;">Age</th>
+<th style="text-align: right;">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">33.6</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">26.6</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">23.3</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Every row of <a href="#tbl-soft-read" class="quarto-xref">Table&nbsp;<span>2.3</span></a> is one woman. The symbol <code>|&gt;</code> is the <strong>pipe</strong>. It takes what is on its left and gives it to the function on its right, so <code>x |&gt; kable()</code> is the same as <code>kable(x)</code>. Read it as “and then”. The pipe <code>|&gt;</code> has been a part of <code>R</code> since version 4.1. In older code you will see <code>%&gt;%</code>, the pipe of the tidyverse, which does the same in most cases.</p>
+<p>Use <code>readxl::read_excel()</code> for Excel, and <code>haven::read_sas()</code>, <code>haven::read_dta()</code> and <code>haven::read_sav()</code> for SAS, Stata and SPSS. The two colons mean “the function with this name from this package”.</p>
+</section>
+<section id="sec-soft-missing" class="level3" data-number="2.2.3">
+<h3 data-number="2.2.3" class="anchored" data-anchor-id="sec-soft-missing"><span class="header-section-number">2.2.3</span> Missing values hidden behind a zero</h3>
+<p>Always look at the data before using them. Some values in <a href="#tbl-soft-read" class="quarto-xref">Table&nbsp;<span>2.3</span></a> are 0. The next chunk counts the zeros in the 8 measurements. Two equal signs, <code>==</code>, ask whether two things are equal, so <code>dat1_raw == 0</code> is a table of <code>TRUE</code> and <code>FALSE</code>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># TRUE counts as 1, so the sum of each column is the number of zeros</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>zeros <span class="ot">&lt;-</span> <span class="fu">colSums</span>(dat1_raw <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">Variable =</span> <span class="fu">names</span>(zeros),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>           <span class="at">Zeros =</span> zeros,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>           <span class="at">Percent =</span> <span class="dv">100</span> <span class="sc">*</span> zeros <span class="sc">/</span> <span class="fu">nrow</span>(dat1_raw)) <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Variable <span class="sc">!=</span> <span class="st">"Outcome"</span>) <span class="sc">|&gt;</span>      <span class="co"># all rows except Outcome</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Variable"</span>, <span class="st">"Number of zeros"</span>, <span class="st">"% of women"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-zeros" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-zeros-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.4: Number of women with the value 0 in each variable, among all 768 women in the file.
+</figcaption>
+<div aria-describedby="tbl-soft-zeros-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Number of zeros</th>
+<th style="text-align: right;">% of women</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pregnancies</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: right;">14.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Glucose</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BloodPressure</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">4.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SkinThickness</td>
+<td style="text-align: right;">227</td>
+<td style="text-align: right;">29.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Insulin</td>
+<td style="text-align: right;">374</td>
+<td style="text-align: right;">48.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BMI</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">1.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DiabetesPedigreeFunction</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Age</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>Zero pregnancies is a perfectly good value. But nobody alive has a BMI or a glucose of 0. A diastolic pressure is very rarely recorded as 0, and not in 35 of 768 women. In <a href="#tbl-soft-zeros" class="quarto-xref">Table&nbsp;<span>2.4</span></a> the zeros in <code>Glucose</code>, <code>BloodPressure</code>, <code>SkinThickness</code>, <code>Insulin</code> and <code>BMI</code> are therefore <strong>missing values</strong> that were entered as a number. The original description says that there are no missing values, but a <a href="https://search.r-project.org/CRAN/refmans/mlbench/html/PimaIndiansDiabetes.html">corrected copy</a> of the data treats these zeros as missing. <code>R</code> cannot know this.</p>
+<p>The next chunk replaces these zeros by <code>NA</code> and compares the means. The function <code>mutate()</code> creates or changes columns, and <code>na_if(x, 0)</code> replaces every 0 by <code>NA</code>. The function <code>mean()</code> returns <code>NA</code> when a value is missing, unless we add <code>na.rm = TRUE</code> (remove the <code>NA</code>).</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>dat1 <span class="ot">&lt;-</span> dat1_raw <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Glucose       =</span> <span class="fu">na_if</span>(Glucose, <span class="dv">0</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">BloodPressure =</span> <span class="fu">na_if</span>(BloodPressure, <span class="dv">0</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">SkinThickness =</span> <span class="fu">na_if</span>(SkinThickness, <span class="dv">0</span>),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">Insulin       =</span> <span class="fu">na_if</span>(Insulin, <span class="dv">0</span>),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">BMI           =</span> <span class="fu">na_if</span>(BMI, <span class="dv">0</span>))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">Variable  =</span> <span class="fu">c</span>(<span class="st">"Glucose"</span>, <span class="st">"Insulin"</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">Zero_kept =</span> <span class="fu">c</span>(<span class="fu">mean</span>(dat1_raw<span class="sc">$</span>Glucose),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">mean</span>(dat1_raw<span class="sc">$</span>Insulin)),</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">Zero_NA   =</span> <span class="fu">c</span>(<span class="fu">mean</span>(dat1<span class="sc">$</span>Glucose, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">mean</span>(dat1<span class="sc">$</span>Insulin, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Variable"</span>, <span class="st">"Mean, zeros kept"</span>, <span class="st">"Mean, zeros as missing"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-missing" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-missing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.5: Means of two variables when the zeros are treated as real values, and when they are treated as missing.
+</figcaption>
+<div aria-describedby="tbl-soft-missing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Mean, zeros kept</th>
+<th style="text-align: right;">Mean, zeros as missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Glucose</td>
+<td style="text-align: right;">120.9</td>
+<td style="text-align: right;">121.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Insulin</td>
+<td style="text-align: right;">79.8</td>
+<td style="text-align: right;">155.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>With only 5 missing values the mean glucose hardly changes in <a href="#tbl-soft-missing" class="quarto-xref">Table&nbsp;<span>2.5</span></a>. For insulin, missing in almost half of the women, the mean nearly doubles. The corrected data are in <code>dat1</code>, which is used from here on. Setting the values to <code>NA</code> is honest but does not solve the problem. If the women without a measurement differ from the others, an analysis of the others alone can be biased (<a href="09-selection-bias.html" class="quarto-xref"><span>Chapter 9</span></a>).</p>
+</section>
+<section id="sec-soft-variable" class="level3" data-number="2.2.4">
+<h3 data-number="2.2.4" class="anchored" data-anchor-id="sec-soft-variable"><span class="header-section-number">2.2.4</span> Creating a new variable</h3>
+<p>We now divide the women in two groups by glucose, using a cutoff of 120. This number only illustrates the code, it is not a diagnostic threshold. <code>Glucose_hi</code> is 1 above 120 and 0 for 120 or lower. <code>Age_old</code> is 1 if a woman is older than 50 and 0 otherwise. The function <code>ifelse()</code> takes a condition, the value to return if it is true, and the value to return if it is false. If the condition is unknown, it returns <code>NA</code>.</p>
+<p>To choose the rows of the table, <code>which()</code> returns the numbers of the rows where a condition is <code>TRUE</code>, and <code>is.na()</code> is <code>TRUE</code> where a value is missing.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>dat1 <span class="ot">&lt;-</span> dat1 <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Glucose_hi =</span> <span class="fu">ifelse</span>(Glucose <span class="sc">&gt;</span> <span class="dv">120</span>, <span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">Age_old    =</span> <span class="fu">ifelse</span>(Age <span class="sc">&gt;</span> <span class="dv">50</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="fu">which</span>(<span class="fu">is.na</span>(dat1<span class="sc">$</span>Glucose))[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="fu">which</span>(dat1<span class="sc">$</span>Age <span class="sc">&gt;</span> <span class="dv">50</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>columns <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Glucose"</span>, <span class="st">"Age"</span>, <span class="st">"Outcome"</span>, <span class="st">"Glucose_hi"</span>, <span class="st">"Age_old"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>dat1[rows, columns] <span class="sc">|&gt;</span> <span class="fu">kable</span>(<span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Row"</span>, columns))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-newvar" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-newvar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.6: The new variables in the first 3 women, 2 of the 5 women without a glucose, and the first 2 women older than 50.
+</figcaption>
+<div aria-describedby="tbl-soft-newvar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Row</th>
+<th style="text-align: right;">Glucose</th>
+<th style="text-align: right;">Age</th>
+<th style="text-align: right;">Outcome</th>
+<th style="text-align: right;">Glucose_hi</th>
+<th style="text-align: right;">Age_old</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: right;">85</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">76</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">183</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">10</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In <a href="#tbl-soft-newvar" class="quarto-xref">Table&nbsp;<span>2.6</span></a> <code>Glucose_hi</code> is <code>NA</code> when the glucose is missing, and <code>Age_old</code> is 1 only in the last two rows.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Creating the variable in base R
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The column starts empty and is then filled for the rows that satisfy a condition. Read the fourth line as “in the rows where glucose is above 120, put 1 in the column <code>Glucose_hi</code>”.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>base1 <span class="ot">&lt;-</span> dat1_raw</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>base1<span class="sc">$</span>Glucose[base1<span class="sc">$</span>Glucose <span class="sc">==</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>base1<span class="sc">$</span>Glucose_hi <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>base1[<span class="fu">which</span>(base1<span class="sc">$</span>Glucose <span class="sc">&gt;</span> <span class="dv">120</span>), <span class="st">"Glucose_hi"</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>base1[<span class="fu">which</span>(base1<span class="sc">$</span>Glucose <span class="sc">&lt;=</span> <span class="dv">120</span>), <span class="st">"Glucose_hi"</span>] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">identical</span>(base1<span class="sc">$</span>Glucose_hi, dat1<span class="sc">$</span>Glucose_hi)    <span class="co"># TRUE if the two are the same</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What would have happened without looking at the data
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In the file, the 5 missing values are zeros, and 0 is lower than 120. The original data would have put these 5 women in the low glucose group, without any warning.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(dat1_raw<span class="sc">$</span>Glucose <span class="sc">&lt;=</span> <span class="dv">120</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+FALSE  TRUE 
+  349   419 </code></pre>
+</div>
+</div>
+<p>The low group (<code>TRUE</code>) would have had 419 women, instead of 414. Here the error is small. With insulin and a cutoff of 100, all 374 women without a measurement would have been called “low”. Code that runs is not the same as code that is right.</p>
+</div>
+</div>
+</section>
+<section id="sec-soft-subset" class="level3" data-number="2.2.5">
+<h3 data-number="2.2.5" class="anchored" data-anchor-id="sec-soft-subset"><span class="header-section-number">2.2.5</span> Selecting columns and rows</h3>
+<p>The function <code>filter()</code> keeps the rows that satisfy a condition, and <code>select()</code> keeps the columns that we name. Below we want the women with more than 2 pregnancies <strong>and</strong> a high glucose. Note the need for two equal signs, <code>==</code>, when testing for equality, and the <code>&amp;</code> for “and” (<code>|</code> is “or”).</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>sub1 <span class="ot">&lt;-</span> dat1 <span class="sc">|&gt;</span> <span class="fu">filter</span>(Pregnancies <span class="sc">&gt;</span> <span class="dv">2</span> <span class="sc">&amp;</span> Glucose_hi <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>sub1 <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Pregnancies, Glucose, BMI, Age, Outcome, Glucose_hi) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="at">n =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-filter" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.7: Women with more than 2 pregnancies and a glucose above 120, first 3 rows and six columns.
+</figcaption>
+<div aria-describedby="tbl-soft-filter-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Pregnancies</th>
+<th style="text-align: right;">Glucose</th>
+<th style="text-align: right;">BMI</th>
+<th style="text-align: right;">Age</th>
+<th style="text-align: right;">Outcome</th>
+<th style="text-align: right;">Glucose_hi</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">148</td>
+<td style="text-align: right;">33.6</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">183</td>
+<td style="text-align: right;">23.3</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">125</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(sub1)      <span class="co"># counts the rows</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 217</code></pre>
+</div>
+</div>
+<p>There are 217 such women, and <a href="#tbl-soft-filter" class="quarto-xref">Table&nbsp;<span>2.7</span></a> shows the first 3. The women whose glucose is missing are left out, without a message. If you load a package that also has a function called <code>select()</code>, as <code>MASS</code> does, <code>R</code> may use the wrong one. Writing <code>dplyr::select()</code> solves this.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Selecting in base R
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The function <code>subset()</code> selects rows and columns. Square brackets do the same. Without <code>which()</code> they would add rows full of <code>NA</code> for the women whose glucose is missing.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>sub2 <span class="ot">&lt;-</span> <span class="fu">subset</span>(dat1, <span class="at">subset =</span> Pregnancies <span class="sc">&gt;</span> <span class="dv">2</span> <span class="sc">&amp;</span> Glucose_hi <span class="sc">==</span> <span class="dv">1</span>,</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">select =</span> <span class="fu">c</span>(Pregnancies, Glucose))</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>sub3 <span class="ot">&lt;-</span> dat1[<span class="fu">which</span>(dat1<span class="sc">$</span>Pregnancies <span class="sc">&gt;</span> <span class="dv">2</span> <span class="sc">&amp;</span> dat1<span class="sc">$</span>Glucose_hi <span class="sc">==</span> <span class="dv">1</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>             <span class="fu">c</span>(<span class="st">"Pregnancies"</span>, <span class="st">"Glucose"</span>)]</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="fu">nrow</span>(sub2), <span class="fu">nrow</span>(sub3))      <span class="co"># number of rows found by each method</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 217 217</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-soft-describe" class="level3" data-number="2.2.6">
+<h3 data-number="2.2.6" class="anchored" data-anchor-id="sec-soft-describe"><span class="header-section-number">2.2.6</span> Basic data descriptions</h3>
+<p>The function <code>summary()</code> describes each column of a data frame. Here is its output for three columns.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Base R</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(dat1[, <span class="fu">c</span>(<span class="st">"Glucose"</span>, <span class="st">"Insulin"</span>, <span class="st">"Outcome"</span>)])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>    Glucose         Insulin          Outcome     
+ Min.   : 44.0   Min.   : 14.00   Min.   :0.000  
+ 1st Qu.: 99.0   1st Qu.: 76.25   1st Qu.:0.000  
+ Median :117.0   Median :125.00   Median :0.000  
+ Mean   :121.7   Mean   :155.55   Mean   :0.349  
+ 3rd Qu.:141.0   3rd Qu.:190.00   3rd Qu.:1.000  
+ Max.   :199.0   Max.   :846.00   Max.   :1.000  
+ NA's   :5       NA's   :374                     </code></pre>
+</div>
+</div>
+<p>The quartiles (<code>Qu.</code>) are the values below which 25% and 75% of the women lie. The last line counts the missing values. <code>Outcome</code> is 0 or 1, so its mean is the proportion of women with diabetes, 34.9%.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Another description, with the psych package
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The function <code>describe()</code> in the <code>psych</code> package takes a data frame and returns one row per variable. <a href="#tbl-soft-describe" class="quarto-xref">Table&nbsp;<span>2.8</span></a> shows a few of its statistics.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>dat1 <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Pregnancies<span class="sc">:</span>Age) <span class="sc">|&gt;</span>      <span class="co"># all the columns from Pregnancies to Age</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  psych<span class="sc">::</span><span class="fu">describe</span>() <span class="sc">|&gt;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>() <span class="sc">|&gt;</span>              <span class="co"># makes it an ordinary data frame</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(n, mean, sd, median, min, max) <span class="sc">|&gt;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Variable"</span>, <span class="st">"Women with a value"</span>, <span class="st">"Mean"</span>, <span class="st">"SD"</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"Median"</span>, <span class="st">"Minimum"</span>, <span class="st">"Maximum"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-describe" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-describe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.8: Description of the 8 measurements with the psych package. SD is the standard deviation.
+</figcaption>
+<div aria-describedby="tbl-soft-describe-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 24%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 8%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">Women with a value</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">SD</th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">Minimum</th>
+<th style="text-align: right;">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pregnancies</td>
+<td style="text-align: right;">768</td>
+<td style="text-align: right;">3.8</td>
+<td style="text-align: right;">3.4</td>
+<td style="text-align: right;">3.0</td>
+<td style="text-align: right;">0.0</td>
+<td style="text-align: right;">17.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Glucose</td>
+<td style="text-align: right;">763</td>
+<td style="text-align: right;">121.7</td>
+<td style="text-align: right;">30.5</td>
+<td style="text-align: right;">117.0</td>
+<td style="text-align: right;">44.0</td>
+<td style="text-align: right;">199.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">BloodPressure</td>
+<td style="text-align: right;">733</td>
+<td style="text-align: right;">72.4</td>
+<td style="text-align: right;">12.4</td>
+<td style="text-align: right;">72.0</td>
+<td style="text-align: right;">24.0</td>
+<td style="text-align: right;">122.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SkinThickness</td>
+<td style="text-align: right;">541</td>
+<td style="text-align: right;">29.2</td>
+<td style="text-align: right;">10.5</td>
+<td style="text-align: right;">29.0</td>
+<td style="text-align: right;">7.0</td>
+<td style="text-align: right;">99.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Insulin</td>
+<td style="text-align: right;">394</td>
+<td style="text-align: right;">155.5</td>
+<td style="text-align: right;">118.8</td>
+<td style="text-align: right;">125.0</td>
+<td style="text-align: right;">14.0</td>
+<td style="text-align: right;">846.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BMI</td>
+<td style="text-align: right;">757</td>
+<td style="text-align: right;">32.5</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: right;">32.3</td>
+<td style="text-align: right;">18.2</td>
+<td style="text-align: right;">67.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DiabetesPedigreeFunction</td>
+<td style="text-align: right;">768</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.3</td>
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">2.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Age</td>
+<td style="text-align: right;">768</td>
+<td style="text-align: right;">33.2</td>
+<td style="text-align: right;">11.8</td>
+<td style="text-align: right;">29.0</td>
+<td style="text-align: right;">21.0</td>
+<td style="text-align: right;">81.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-soft-later" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="sec-soft-later"><span class="header-section-number">2.3</span> The code of the later chapters</h2>
+<p>The later chapters use a few more tools again and again. You don’t need to remember them, but come back here when a piece of code is unclear.</p>
+<section id="sec-soft-groups" class="level3" data-number="2.3.1">
+<h3 data-number="2.3.1" class="anchored" data-anchor-id="sec-soft-groups"><span class="header-section-number">2.3.1</span> Summaries by group</h3>
+<p>The next chunk returns the number of women and the percentage with diabetes in each group of glucose. The function <code>factor()</code> turns the values (<code>levels</code>) into categories with <code>labels</code>. Then <code>group_by()</code> marks the groups, and <code>summarise()</code> returns one row per group, where <code>n()</code> counts the rows and <code>sum()</code> adds up the 0 and 1 of <code>Outcome</code>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>dat3 <span class="ot">&lt;-</span> dat1 <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Glucose_group =</span> <span class="fu">factor</span>(Glucose_hi, <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>                                <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"120 or lower"</span>, <span class="st">"Above 120"</span>)))</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>by_glucose <span class="ot">&lt;-</span> dat3 <span class="sc">|&gt;</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Glucose_group) <span class="sc">|&gt;</span></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">Women =</span> <span class="fu">n</span>(), <span class="at">Diabetes =</span> <span class="fu">sum</span>(Outcome)) <span class="sc">|&gt;</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Percent =</span> <span class="dv">100</span> <span class="sc">*</span> Diabetes <span class="sc">/</span> Women)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>by_glucose <span class="sc">|&gt;</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>,</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Glucose"</span>, <span class="st">"Women"</span>, <span class="st">"With diabetes"</span>, <span class="st">"% with diabetes"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-groups" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-groups-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.9: Diabetes by level of glucose in the 768 women.
+</figcaption>
+<div aria-describedby="tbl-soft-groups-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Glucose</th>
+<th style="text-align: right;">Women</th>
+<th style="text-align: right;">With diabetes</th>
+<th style="text-align: right;">% with diabetes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">120 or lower</td>
+<td style="text-align: right;">414</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">17.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Above 120</td>
+<td style="text-align: right;">349</td>
+<td style="text-align: right;">195</td>
+<td style="text-align: right;">55.9</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NA</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">40.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In <a href="#tbl-soft-groups" class="quarto-xref">Table&nbsp;<span>2.9</span></a>, 55.9% of the women with a high glucose have diabetes, against 17.1% of those with a low glucose. Some chapters write <code>summarise(..., .by = Glucose_group)</code>, which does the same as <code>group_by()</code> in one step.</p>
+</section>
+<section id="sec-soft-long" class="level3" data-number="2.3.2">
+<h3 data-number="2.3.2" class="anchored" data-anchor-id="sec-soft-long"><span class="header-section-number">2.3.2</span> Long and wide data, and a first graph</h3>
+<p>A graph often needs the data in a <strong>long</strong> form, with all values in one column and the name of the variable in another. The function <code>pivot_longer()</code> takes the columns to stack and the names of the two new columns. The function <code>pivot_wider()</code> does the reverse.</p>
+<p>Graphs are made with <code>ggplot2</code>, which is explained in <a href="03-data-visualization.html#sec-vis-gapminder" class="quarto-xref"><span>Section 3.3</span></a>. A graph is built in layers that are joined by a <code>+</code>. The function <code>ggplot()</code> takes the data, <code>aes()</code> says which variable goes where, and a function that starts with <code>geom_</code> draws. The next chunk draws a histogram of glucose and one of BMI from the original data.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>dat1_raw <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Glucose, BMI) <span class="sc">|&gt;</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(Glucose, BMI), <span class="at">names_to =</span> <span class="st">"Variable"</span>, <span class="at">values_to =</span> <span class="st">"Value"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Value, <span class="at">fill =</span> Value <span class="sc">==</span> <span class="dv">0</span>)) <span class="sc">+</span>   <span class="co"># the colour marks the zeros</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">40</span>, <span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> Variable, <span class="at">scales =</span> <span class="st">"free"</span>) <span class="sc">+</span>     <span class="co"># one panel per variable</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#0072B2"</span>, <span class="st">"#D55E00"</span>),   <span class="co"># blue and orange</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>                    <span class="at">guide =</span> <span class="st">"none"</span>) <span class="sc">+</span>                   <span class="co"># no legend</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Value in the file"</span>, <span class="at">y =</span> <span class="st">"Number of women"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-soft-hist" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two histograms. BMI has one hump from about 18 to 67, and glucose a wider one from about 45 to 200. In each there is a small orange bar at 0, far from the other values.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-soft-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-introduction-to-r_files/figure-html/fig-soft-hist-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two histograms. BMI has one hump from about 18 to 67, and glucose a wider one from about 45 to 200. In each there is a small orange bar at 0, far from the other values.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-soft-hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.1: Body mass index (BMI) and glucose in the original file, before the correction. The isolated orange bars at 0 are the missing values (11 for BMI and 5 for glucose).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-soft-hist" class="quarto-xref">Figure&nbsp;<span>2.1</span></a> shows at a glance what we found by counting zeros, a good reason to plot the data first.</p>
+</section>
+<section id="sec-soft-functions" class="level3" data-number="2.3.3">
+<h3 data-number="2.3.3" class="anchored" data-anchor-id="sec-soft-functions"><span class="header-section-number">2.3.3</span> Writing and repeating a function</h3>
+<p>When the same calculation is needed several times, we write our own function. <code>function(x) { }</code> creates one. The parentheses hold its arguments, and the last line is what it returns. A value after <code>=</code>, as in <code>function(x, digits = 1)</code>, is a default that is used when nothing else is given. The function below returns the percentage of missing values in a vector, and <code>sapply()</code> applies it to each column.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="co"># percent_missing() takes a vector and returns the % of missing values</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>percent_missing <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="dv">100</span> <span class="sc">*</span> <span class="fu">mean</span>(<span class="fu">is.na</span>(x))</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>dat1 <span class="sc">|&gt;</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Glucose, BloodPressure, SkinThickness, Insulin, BMI) <span class="sc">|&gt;</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sapply</span>(percent_missing) <span class="sc">|&gt;</span>   <span class="co"># the name only, sapply() calls the function</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>(<span class="dv">1</span>)                     <span class="co"># one decimal</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Glucose BloodPressure SkinThickness       Insulin           BMI 
+          0.7           4.6          29.6          48.7           1.4 </code></pre>
+</div>
+</div>
+<p>These are the percentages of <a href="#tbl-soft-zeros" class="quarto-xref">Table&nbsp;<span>2.4</span></a>, as they should be. Open the box below when you meet a function that is not explained here.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Other functions of the later chapters
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><a href="#tbl-soft-other" class="quarto-xref">Table&nbsp;<span>2.10</span></a> gives the purpose and an example of each.</p>
+<div id="tbl-soft-other" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[20,36,44]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-other-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.10: Other functions of the later chapters.
+</figcaption>
+<div aria-describedby="tbl-soft-other-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 36%">
+<col style="width: 44%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Function</th>
+<th style="text-align: left;">Purpose</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>seq()</code>, <code>rep()</code></td>
+<td style="text-align: left;">A sequence, repeated values</td>
+<td style="text-align: left;"><code>seq(0, 10, by = 2)</code>, <code>rep("a", 3)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>arrange()</code></td>
+<td style="text-align: left;">Sorts the rows</td>
+<td style="text-align: left;"><code>dat1 |&gt; arrange(Age)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>bind_rows()</code></td>
+<td style="text-align: left;">Stacks data frames</td>
+<td style="text-align: left;"><code>bind_rows(sub1, dat1)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>tribble()</code></td>
+<td style="text-align: left;">A tibble typed row by row</td>
+<td style="text-align: left;"><code>tribble(~a, ~b, 1, 2)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>list()</code></td>
+<td style="text-align: left;">Joins objects of any kind</td>
+<td style="text-align: left;"><code>list(1:3, "text")</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>if</code>, <code>else</code></td>
+<td style="text-align: left;">Runs one of two pieces of code</td>
+<td style="text-align: left;"><code>if (x &gt; 1) "yes" else "no"</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>case_when()</code></td>
+<td style="text-align: left;">An <code>ifelse()</code> with several conditions</td>
+<td style="text-align: left;"><code>case_when(Age &gt; 50 ~ "old", Age &lt;= 50 ~ "young")</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>across()</code></td>
+<td style="text-align: left;">Applies a function to several columns</td>
+<td style="text-align: left;"><code>summarise(dat1, across(c(Age, BMI), max))</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>expand_grid()</code></td>
+<td style="text-align: left;">All combinations of values</td>
+<td style="text-align: left;"><code>expand_grid(a = 1:2, b = 1:3)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>sprintf()</code></td>
+<td style="text-align: left;">Text with a fixed number of decimals</td>
+<td style="text-align: left;"><code>sprintf("%.2f", 3.14159)</code> gives “3.14”</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>paste0()</code></td>
+<td style="text-align: left;">Joins numbers and text</td>
+<td style="text-align: left;"><code>paste0(29.6, "%")</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>map()</code></td>
+<td style="text-align: left;">As <code>sapply()</code>, but always returns a list, where <code>sapply()</code> returns a vector when it can</td>
+<td style="text-align: left;"><code>map(dat1, mean)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>\(x)</code></td>
+<td style="text-align: left;">Short form of <code>function(x)</code></td>
+<td style="text-align: left;"><code>sapply(1:3, \(x) x + 1)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>lm()</code></td>
+<td style="text-align: left;">Linear regression</td>
+<td style="text-align: left;"><code>lm(BMI ~ Age, data = dat1)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>annotate()</code></td>
+<td style="text-align: left;">Adds text to a graph</td>
+<td style="text-align: left;"><code>annotate("text", x = 1, y = 2, label = "A")</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-soft-formula" class="level3" data-number="2.3.4">
+<h3 data-number="2.3.4" class="anchored" data-anchor-id="sec-soft-formula"><span class="header-section-number">2.3.4</span> Formulas and regression models</h3>
+<p>Regression models are written with a formula, <code>outcome ~ predictor</code>. Read the symbol <code>~</code> as “as a function of”. Several predictors are joined by a <code>+</code>. For example, <code>glm(Outcome ~ Age + BMI, family = binomial, data = dat1)</code> fits a logistic regression. The function <code>tidy()</code> in the <code>broom</code> package turns the result of a model into a data frame. The models are explained in <a href="08-confounding.html" class="quarto-xref"><span>Chapter 8</span></a>. Note that <code>glm()</code> silently leaves out the patients with a missing value.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+An example with glm() and tidy()
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The next chunk compares the odds of diabetes between the two groups of glucose. In a logistic regression the exponential of a coefficient is an odds ratio, which is explained in <a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">glm</span>(Outcome <span class="sc">~</span> Glucose_group, <span class="at">family =</span> binomial, <span class="at">data =</span> dat3)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># exponentiate = TRUE turns the coefficients into odds ratios</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>or_glucose <span class="ot">&lt;-</span> <span class="fu">tidy</span>(model, <span class="at">exponentiate =</span> <span class="cn">TRUE</span>, <span class="at">conf.int =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">!=</span> <span class="st">"(Intercept)"</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>or_glucose <span class="sc">|&gt;</span>            <span class="co"># transmute() is mutate() that keeps only the new columns</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">Comparison =</span> <span class="st">"Glucose above 120 versus 120 or lower"</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Odds ratio</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, estimate),</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">95% CI</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f to %.2f"</span>, conf.low, conf.high)) <span class="sc">|&gt;</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-soft-glm" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-glm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.11: Logistic regression of diabetes on glucose group, in the 763 women with a glucose measurement. CI is the confidence interval.
+</figcaption>
+<div aria-describedby="tbl-soft-glm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Comparison</th>
+<th style="text-align: right;">Odds ratio</th>
+<th style="text-align: right;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Glucose above 120 versus 120 or lower</td>
+<td style="text-align: right;">6.12</td>
+<td style="text-align: right;">4.41 to 8.56</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The odds of diabetes are about 6 times as high in the women with a high glucose (<a href="#tbl-soft-glm" class="quarto-xref">Table&nbsp;<span>2.11</span></a>). We can check this by hand. With the numbers of <a href="#tbl-soft-groups" class="quarto-xref">Table&nbsp;<span>2.9</span></a> the odds are 195 / 154 with a high glucose and 71 / 343 with a low glucose. Their ratio is (195 × 343) / (154 × 71) = 6.12. The usual CI from the standard error, 4.39 to 8.52, differs slightly from <a href="#tbl-soft-glm" class="quarto-xref">Table&nbsp;<span>2.11</span></a> because <code>tidy()</code> gives an interval calculated from the likelihood.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-soft-random" class="level3" data-number="2.3.5">
+<h3 data-number="2.3.5" class="anchored" data-anchor-id="sec-soft-random"><span class="header-section-number">2.3.5</span> Random numbers that can be repeated</h3>
+<p>Several chapters simulate data. <code>R</code> then draws random numbers, and <code>set.seed()</code> fixes the starting point so that everyone obtains the same ones. Any number will do. The function <code>rbinom()</code> below simulates 5 experiments (<code>n</code>) of 10 tosses (<code>size</code>) of a fair coin (<code>prob</code>), and returns the number of heads in each.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">629</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rbinom</span>(<span class="at">n =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5 4 7 5 5</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">629</span>)                           <span class="co"># the same start, so the same numbers</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">rbinom</span>(<span class="at">n =</span> <span class="dv">5</span>, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5 4 7 5 5</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-soft-symbols" class="level3" data-number="2.3.6">
+<h3 data-number="2.3.6" class="anchored" data-anchor-id="sec-soft-symbols"><span class="header-section-number">2.3.6</span> Symbols</h3>
+<p><a href="#tbl-soft-symbols" class="quarto-xref">Table&nbsp;<span>2.12</span></a> can be used as a dictionary when you read code.</p>
+<div id="tbl-soft-symbols" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[20,48,32]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-symbols-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.12: Symbols that are common in the code of this book.
+</figcaption>
+<div aria-describedby="tbl-soft-symbols-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 48%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Symbol</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>&lt;-</code></td>
+<td style="text-align: left;">Give a name to an object</td>
+<td style="text-align: left;"><code>x &lt;- 3</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>=</code></td>
+<td style="text-align: left;">Give a value to an argument of a function</td>
+<td style="text-align: left;"><code>head(dat1, n = 3)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>==</code>, <code>!=</code></td>
+<td style="text-align: left;">Is equal to, is not equal to</td>
+<td style="text-align: left;"><code>Outcome == 1</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>&amp;</code>, <code>!</code></td>
+<td style="text-align: left;">And, not (the vertical bar means “or”)</td>
+<td style="text-align: left;"><code>!is.na(BMI) &amp; Age &gt; 50</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>%in%</code></td>
+<td style="text-align: left;">Is one of</td>
+<td style="text-align: left;"><code>Age %in% c(21, 22)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>$</code></td>
+<td style="text-align: left;">One column of a data frame, or one element of a list</td>
+<td style="text-align: left;"><code>dat1$Age</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>[ , ]</code></td>
+<td style="text-align: left;">Rows and columns</td>
+<td style="text-align: left;"><code>dat1[1:3, "Age"]</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>[[ ]]</code></td>
+<td style="text-align: left;">One element of a list</td>
+<td style="text-align: left;"><code>dat1[["Age"]]</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>|&gt;</code></td>
+<td style="text-align: left;">And then (the pipe)</td>
+<td style="text-align: left;"><code>dat1 |&gt; head()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>~</code></td>
+<td style="text-align: left;">As a function of</td>
+<td style="text-align: left;"><code>Outcome ~ Age</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>::</code></td>
+<td style="text-align: left;">A function from a given package</td>
+<td style="text-align: left;"><code>dplyr::select()</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>NA</code></td>
+<td style="text-align: left;">Missing value</td>
+<td style="text-align: left;"><code>is.na(x)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>#</code></td>
+<td style="text-align: left;">Comment</td>
+<td style="text-align: left;"><code># a note</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+</section>
+<section id="sec-soft-rstudio" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="sec-soft-rstudio"><span class="header-section-number">2.4</span> RStudio - <strong>The</strong> IDE for R</h2>
+<p><a href="https://docs.posit.co/ide/user/">RStudio</a> is an integrated development environment (IDE) for <code>R</code>. For overall convenience, flexibility, educational resources, and ongoing development it is in my opinion an unparalleled environment for working in <code>R</code>. It offers a multi-pane console, a syntax-highlighting editor that supports direct code execution, as well as tools for plotting, history, project and workspace management. There are many tools within RStudio that facilitate coding, including numerous shortcuts which are accessed from the Tools menu within RStudio and can be found <a href="https://docs.posit.co/ide/user/ide/reference/shortcuts.html">here</a>. Several shortcuts that I find most helpful are listed in <a href="#tbl-soft-shortcuts" class="quarto-xref">Table&nbsp;<span>2.13</span></a>.</p>
+<div id="tbl-soft-shortcuts" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-soft-shortcuts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2.13: Very useful RStudio shortcuts, checked against the RStudio documentation in December 2026.
+</figcaption>
+<div aria-describedby="tbl-soft-shortcuts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Windows and Linux</th>
+<th style="text-align: left;">Mac</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Assignment operator <code>&lt;-</code></td>
+<td style="text-align: left;">Alt + -</td>
+<td style="text-align: left;">Option + -</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Comment or uncomment code</td>
+<td style="text-align: left;">Ctrl + Shift + C</td>
+<td style="text-align: left;">Cmd + Shift + C</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Add the pipe</td>
+<td style="text-align: left;">Ctrl + Shift + M</td>
+<td style="text-align: left;">Cmd + Shift + M</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Keyboard shortcut help</td>
+<td style="text-align: left;">Alt + Shift + K</td>
+<td style="text-align: left;">Option + Shift + K</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Move cursor to beginning of line</td>
+<td style="text-align: left;">Home</td>
+<td style="text-align: left;">Cmd + Left</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Move cursor to end of line</td>
+<td style="text-align: left;">End</td>
+<td style="text-align: left;">Cmd + Right</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>To obtain <code>|&gt;</code> and not the older pipe, tick “Use native pipe operator” in the menu Tools, Global Options, Code.</p>
+<p>For individual files, I find it most useful to create documents that combine free text and <code>R</code> code chunks. This version of the book is written with <a href="https://quarto.org/docs/guide/">Quarto</a>, and each chapter is a separate <code>qmd</code> file. Via a synthesis of the <code>markdown</code> language and <code>Pandoc</code>, the output is in the format of your choice (html, LaTeX/pdf, Word). When the data change, every table, figure and number changes too.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A minimal Quarto file, and what became of R Markdown
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="sourceCode" id="cb32"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "My first analysis"</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span><span class="co"> html</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>This is free text, with a word in **bold**. A chunk of code follows.</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="in">dat1 &lt;- read.csv("data/pima_db.csv")</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="in">summary(dat1)</span></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Choose File, New File, Quarto Document, and click on Render to run the code and produce the document. In 2021 this book was written in R Markdown files, with the extension <code>Rmd</code>. R Markdown continues to be maintained, and most <code>Rmd</code> files can be rendered by Quarto <a href="https://quarto.org/docs/faq/rmarkdown.html">without changes</a>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-soft-more" class="level2" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="sec-soft-more"><span class="header-section-number">2.5</span> R - More than a statistical program</h2>
+<p><code>R</code> is much more than a mere statistical program. It is a complete programming language which while highly advantageous does result in a non trivial learning curve. One of the most outstanding attributes of <code>R</code> is the ability to produce publication quality data visualizations with either base <code>R</code> or within the tidyverse universe by using <code>ggplot2</code> (see <a href="03-data-visualization.html" class="quarto-xref"><span>Chapter 3</span></a>). Interactive graphics can also be easily produced. To appreciate the range of graphical activities possible, <a href="#fig-soft-portrait" class="quarto-xref">Figure&nbsp;<span>2.2</span></a> is a self portrait drawn by <code>R</code>.</p>
+<p>The idea and nearly all the code are those of Antonio Sánchez Chinchón, from his <a href="https://github.com/aschinchon/pencil-scribbles">“Pencil Scribbles”</a>. My copy of the script can be found <a href="data/portrait.R">here</a>, and it needs a photograph of your own.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-soft-portrait" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Head and shoulders of a man, formed by thousands of thin, overlapping grey lines.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-soft-portrait-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/brophy.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:33.0%" alt="Head and shoulders of a man, formed by thousands of thin, overlapping grey lines.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-soft-portrait-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.2: Self portrait, drawn with the “Pencil Scribbles” code of Antonio Sánchez Chinchón.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The psychologist and data scientist Danielle Navarro makes beautiful art with <code>R</code>. <a href="#fig-soft-art" class="quarto-xref">Figure&nbsp;<span>2.3</span></a> is one of the examples in her package <code>jasmines</code>, and the accompanying <code>R</code> code can be found <a href="https://jasmines.djnavarro.net">here</a>. There is much more in <a href="https://art.djnavarro.net/gallery/">her gallery</a>.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-soft-art" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Three concentric rings of smoky, folded ribbons in brown, blue and purple on a cream background.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-soft-art-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/navarro_art.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:50.0%" alt="Three concentric rings of smoky, folded ribbons in brown, blue and purple on a cream background.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-soft-art-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2.3: R art. Example 4 of the jasmines package, © 2019 Danielle Navarro, reproduced under the <a href="https://github.com/djnavarro/jasmines/blob/master/LICENSE.md">MIT licence</a>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sec-soft-licence" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="sec-soft-licence"><span class="header-section-number">2.6</span> R - General Public License</h2>
+<p><code>R</code> is free software and comes with absolutely no warranty. You are welcome to redistribute it under the terms of the GNU General Public License, version 2 or version 3. The command <code>license()</code> shows the details, and more information can be found <a href="https://www.r-project.org/Licenses/">here</a>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Key points
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>A data frame has one column per variable and one row per observation. Nearly all the code in this book starts from one.</li>
+<li>Look at the data before you use them. In our example 0 meant “missing”, and <code>R</code> gave no warning.</li>
+<li><code>filter()</code> selects rows, <code>select()</code> selects columns, <code>mutate()</code> creates variables, and <code>group_by()</code> with <code>summarise()</code> describes groups. The pipe joins them.</li>
+<li>Check what happens to missing values at every step, since functions such as <code>filter()</code> and <code>glm()</code> leave them out silently.</li>
+</ul>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body" role="list" style="display: none">
+<div id="ref-SmithPima1988" class="csl-entry" role="listitem">
+<div class="csl-left-margin">1. </div><div class="csl-right-inline">Smith JW, Everhart JE, Dickson WC, Knowler WC, Johannes RS. Using the <span>ADAP</span> learning algorithm to forecast the onset of diabetes mellitus. In: Proceedings of the annual symposium on computer application in medical care [Internet]. 1988. p. 261–5. Available from: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/">https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/</a></div>
+</div>
+<div id="ref-Radin2017" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Radin J. <a href="https://doi.org/10.1086/693853"><span>“<span>Digital Natives</span>”</span>: How medical and <span>Indigenous</span> histories matter for big data</a>. Osiris. 2017;32(1):43–64. </div>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+  const viewSource = window.document.getElementById('quarto-view-source') ||
+                     window.document.getElementById('quarto-code-tools-source');
+  if (viewSource) {
+    const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+    viewSource.addEventListener("click", function(e) {
+      if (sourceUrl) {
+        // rstudio viewer pane
+        if (/\bcapabilities=\b/.test(window.location)) {
+          window.open(sourceUrl);
+        } else {
+          window.location.href = sourceUrl;
+        }
+      } else {
+        const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+        modal.show();
+      }
+      return false;
+    });
+  }
+  function toggleCodeHandler(show) {
+    return function(e) {
+      const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+      for (let i=0; i<detailsSrc.length; i++) {
+        const details = detailsSrc[i].parentElement;
+        if (show) {
+          details.open = true;
+        } else {
+          details.removeAttribute("open");
+        }
+      }
+      const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+      const fromCls = show ? "hidden" : "unhidden";
+      const toCls = show ? "unhidden" : "hidden";
+      for (let i=0; i<cellCodeDivs.length; i++) {
+        const codeDiv = cellCodeDivs[i];
+        if (codeDiv.classList.contains(fromCls)) {
+          codeDiv.classList.remove(fromCls);
+          codeDiv.classList.add(toCls);
+        } 
+      }
+      return false;
+    }
+  }
+  const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+  if (hideAllCode) {
+    hideAllCode.addEventListener("click", toggleCodeHandler(false));
+  }
+  const showAllCode = window.document.getElementById("quarto-show-all-code");
+  if (showAllCode) {
+    showAllCode.addEventListener("click", toggleCodeHandler(true));
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./01-introduction.html" class="pagination-link" aria-label="Introduction">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03-data-visualization.html" class="pagination-link" aria-label="Exploratory Data Analysis - Data visualization">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis - Data visualization</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

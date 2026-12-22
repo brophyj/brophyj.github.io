@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>10&nbsp; Misclassification – (Mostly) Clinical Epidemiology with R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./references.html" rel="next">
+<link href="./09-selection-bias.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b419b81bbc74f6972d1e491a8c5f3015.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-confounding.html">Biases</a></li><li class="breadcrumb-item"><a href="./10-misclassification.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">(Mostly) Clinical Epidemiology with R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-introduction-to-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-data-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis - Data visualization</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Measures and inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-measures-of-association.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Contingency tables, measures of association &amp; R packages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-statistical-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistical inference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Designs and causal inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-study-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-causal-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Causal inference and directed acyclic graphs (DAGs)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Biases</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-confounding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Confounding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-selection-bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-misclassification.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#r-packages-required-for-this-chapter" id="toc-r-packages-required-for-this-chapter" class="nav-link active" data-scroll-target="#r-packages-required-for-this-chapter">R packages required for this chapter</a></li>
+  <li><a href="#sec-intro8" id="toc-sec-intro8" class="nav-link" data-scroll-target="#sec-intro8"><span class="header-section-number">10.1</span> Introduction</a></li>
+  <li><a href="#sec-mis-immortal" id="toc-sec-mis-immortal" class="nav-link" data-scroll-target="#sec-mis-immortal"><span class="header-section-number">10.2</span> Immortal time bias</a></li>
+  <li><a href="#sec-mis-sesp" id="toc-sec-mis-sesp" class="nav-link" data-scroll-target="#sec-mis-sesp"><span class="header-section-number">10.3</span> Sensitivity and specificity of a classification</a>
+  <ul class="collapse">
+  <li><a href="#sec-mis-nondiff" id="toc-sec-mis-nondiff" class="nav-link" data-scroll-target="#sec-mis-nondiff"><span class="header-section-number">10.3.1</span> Non-differential misclassification by hand</a></li>
+  <li><a href="#sec-mis-patterns" id="toc-sec-mis-patterns" class="nav-link" data-scroll-target="#sec-mis-patterns"><span class="header-section-number">10.3.2</span> Other patterns of error</a></li>
+  </ul></li>
+  <li><a href="#sec-mis-qba" id="toc-sec-mis-qba" class="nav-link" data-scroll-target="#sec-mis-qba"><span class="header-section-number">10.4</span> Quantitative bias analysis (QBA)</a></li>
+  <li><a href="#sec-mis-example" id="toc-sec-mis-example" class="nav-link" data-scroll-target="#sec-mis-example"><span class="header-section-number">10.5</span> Medical surveillance bias, a worked example</a>
+  <ul class="collapse">
+  <li><a href="#sec-mis-crude" id="toc-sec-mis-crude" class="nav-link" data-scroll-target="#sec-mis-crude"><span class="header-section-number">10.5.1</span> The crude association</a></li>
+  <li><a href="#sec-mis-error" id="toc-sec-mis-error" class="nav-link" data-scroll-target="#sec-mis-error"><span class="header-section-number">10.5.2</span> Which error do we suspect?</a></li>
+  <li><a href="#sec-mis-hand" id="toc-sec-mis-hand" class="nav-link" data-scroll-target="#sec-mis-hand"><span class="header-section-number">10.5.3</span> Correction by hand</a></li>
+  <li><a href="#sec-mis-misclass" id="toc-sec-mis-misclass" class="nav-link" data-scroll-target="#sec-mis-misclass"><span class="header-section-number">10.5.4</span> The same correction with <code>episensr</code></a></li>
+  <li><a href="#sec-mis-probsens" id="toc-sec-mis-probsens" class="nav-link" data-scroll-target="#sec-mis-probsens"><span class="header-section-number">10.5.5</span> Probabilistic sensitivity analysis</a></li>
+  <li><a href="#sec-mis-interpretation" id="toc-sec-mis-interpretation" class="nav-link" data-scroll-target="#sec-mis-interpretation"><span class="header-section-number">10.5.6</span> Interpretation</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-confounding.html">Biases</a></li><li class="breadcrumb-item"><a href="./10-misclassification.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-mis" class="quarto-section-identifier"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter you should be able to</p>
+<ul>
+<li>define misclassification, information bias, recall bias and detection bias</li>
+<li>explain how misclassified immortal time makes a drug look better than it is</li>
+<li>distinguish non-differential from differential misclassification, and calculate the bias that each produces</li>
+<li>state when non-differential misclassification does not bias an estimate toward the null</li>
+<li>correct a 2 X 2 table for outcome misclassification by hand, and then with the <code>episensr</code> package</li>
+<li>report a quantitative bias analysis without calling its result “significant” or “not significant”.</li>
+</ul>
+</div>
+</div>
+<section id="r-packages-required-for-this-chapter" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="r-packages-required-for-this-chapter">R packages required for this chapter</h3>
+<p>Run this chunk first. The other chunks assume that these packages are loaded. The code needs <code>episensr</code> version 2.1 or later, because the names of several functions and arguments have changed since the older versions.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)       <span class="co"># data manipulation</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)     <span class="co"># figures</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)       <span class="co"># kable() tables</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(epiR)        <span class="co"># epi.2by2(), measures of association</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(episensr)    <span class="co"># misclass() and probsens(), quantitative bias analysis</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="sec-intro8" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="sec-intro8"><span class="header-section-number">10.1</span> Introduction</h2>
+<p>Misclassification is the assignment of an individual, a value or an attribute to a category other than the correct one <span class="citation" data-cites="Porta2014">(<a href="references.html#ref-Porta2014" role="doc-biblioref">1</a>)</span>. Misclassification is the form that measurement error takes when a variable has categories. The bias that it produces in the results is known as information bias, or observational bias.</p>
+<p>Misclassification can occur with regard to exposure status, outcome or both, and may be due to flawed definitions or flawed data collection. In case-control designs, misclassification is most often of exposure and can be differential since exposure is measured after the outcome. In cohort studies, misclassification of exposure is more likely to be non-differential due to its generally prospective measurement. Misclassification of the outcome can also occur in cohort studies and in RCTs, and when the groups differ in how the outcome is looked for this is often categorized as detection bias.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Terms used in this chapter
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Information bias</strong> is the bias caused by errors in the measurement of the exposure, the outcome or a covariate.</li>
+<li><strong>Non-differential misclassification</strong> has the same probabilities of error in the groups being compared. It is <strong>differential</strong> when these probabilities differ.</li>
+<li><strong>Recall bias</strong> arises when the accuracy or completeness of what people remember differs between groups, for example between cases and controls. It is usually an error in the <em>exposure</em>.</li>
+<li><strong>Detection bias</strong> arises when the outcome is searched for, or verified, differently in the exposed and the unexposed. It is an error in the <em>outcome</em>. When the cause is closer medical follow-up of one group, it is also called <strong>surveillance bias</strong>.</li>
+</ul>
+</div>
+</div>
+<p><a href="#fig-mis-cc" class="quarto-xref">Figure&nbsp;<span>10.1</span></a> shows the first situation, a case-control study in which the exposure is misclassified. The chunk uses no data, it only draws the two tables and the arrows between their cells.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>panels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Reference population (truth)"</span>, <span class="st">"Study sample (as recorded)"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>cells <span class="ot">&lt;-</span> <span class="fu">expand.grid</span>(<span class="at">status =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">exposed =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">panel =</span> panels) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">c</span>(<span class="st">"Disease"</span>, <span class="st">"Healthy"</span>)[status], <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">c</span>(<span class="st">"non-exposed"</span>, <span class="st">"exposed"</span>)[exposed]))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>arrows <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">panel =</span> panels[<span class="dv">2</span>],</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">x     =</span> <span class="fu">c</span>(<span class="fl">0.68</span>, <span class="fl">1.32</span>, <span class="fl">1.68</span>, <span class="fl">2.32</span>),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">from  =</span> <span class="fu">c</span>(<span class="fl">1.25</span>, <span class="fl">1.75</span>, <span class="fl">1.25</span>, <span class="fl">1.75</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">to    =</span> <span class="fu">c</span>(<span class="fl">1.75</span>, <span class="fl">1.25</span>, <span class="fl">1.75</span>, <span class="fl">1.25</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">kind  =</span> <span class="fu">c</span>(<span class="st">"recall"</span>, <span class="st">"other"</span>, <span class="st">"other"</span>, <span class="st">"other"</span>))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cells) <span class="sc">+</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="fu">aes</span>(status, exposed), <span class="at">fill =</span> <span class="st">"#E8EEF6"</span>, <span class="at">colour =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(status, exposed <span class="sc">+</span> <span class="fu">ifelse</span>(exposed <span class="sc">==</span> <span class="dv">2</span>, <span class="fl">0.12</span>, <span class="sc">-</span><span class="fl">0.12</span>), <span class="at">label =</span> label),</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">lineheight =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="at">data =</span> arrows, <span class="fu">aes</span>(x, from, <span class="at">xend =</span> x, <span class="at">yend =</span> to, <span class="at">colour =</span> kind, <span class="at">linewidth =</span> kind),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>               <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.3</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> <span class="fu">factor</span>(panel, panels)) <span class="sc">+</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Cases"</span>, <span class="st">"Controls"</span>), <span class="at">position =</span> <span class="st">"top"</span>) <span class="sc">+</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"E-"</span>, <span class="st">"E+"</span>)) <span class="sc">+</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">recall =</span> <span class="st">"#D55E00"</span>, <span class="at">other =</span> <span class="st">"black"</span>)) <span class="sc">+</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linewidth_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">recall =</span> <span class="fl">2.4</span>, <span class="at">other =</span> <span class="fl">0.7</span>)) <span class="sc">+</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(), <span class="at">strip.placement =</span> <span class="st">"outside"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>        <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-mis-cc" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two 2 X 2 tables of exposure by case status, the reference population and the study sample. In the study sample thin arrows run in both directions between exposed and unexposed among controls and from exposed to unexposed among cases. A thick orange arrow runs from unexposed to exposed among cases.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mis-cc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="10-misclassification_files/figure-html/fig-mis-cc-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two 2 X 2 tables of exposure by case status, the reference population and the study sample. In the study sample thin arrows run in both directions between exposed and unexposed among controls and from exposed to unexposed among cases. A thick orange arrow runs from unexposed to exposed among cases.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mis-cc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.1: The most common misclassification in a case-control study. Arrows show subjects who are recorded in the wrong exposure category. The thick orange arrow is recall bias, unexposed cases who report an exposure.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-mis-cc" class="quarto-xref">Figure&nbsp;<span>10.1</span></a> is typical of recall bias, whereby patients with the outcome exhibit increased awareness of past exposures compared to the controls. One potential solution for minimizing recall bias is to validate self-reports with historical or current administrative records, if possible.</p>
+</section>
+<section id="sec-mis-immortal" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="sec-mis-immortal"><span class="header-section-number">10.2</span> Immortal time bias</h2>
+<p>As discussed in <a href="09-selection-bias.html#sec-immortal" class="quarto-xref"><span>Section 9.6</span></a>, immortal time bias has two potential components, a selection bias when the immortal time is excluded and a misclassification bias when it is counted as treated time. The second is shown in <a href="#fig-mis-immortal" class="quarto-xref">Figure&nbsp;<span>10.2</span></a>. The chunk uses the same two invented patients as <a href="09-selection-bias.html#fig-selection-immortal" class="quarto-xref">Figure&nbsp;<span>9.10</span></a> and returns their timelines.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>bars <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">patient =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">1</span>), <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="dv">0</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="fl">6.5</span>, <span class="fl">3.2</span>),</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">time =</span> <span class="fu">c</span>(<span class="st">"Untreated, counted as treated"</span>, <span class="st">"Treated"</span>, <span class="st">"Untreated"</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(bars) <span class="sc">+</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_rect</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> start, <span class="at">xmax =</span> end, <span class="at">ymin =</span> patient <span class="sc">-</span> <span class="fl">0.14</span>, <span class="at">ymax =</span> patient <span class="sc">+</span> <span class="fl">0.14</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">fill =</span> time), <span class="at">colour =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">0.05</span>, <span class="at">xend =</span> <span class="fl">3.95</span>, <span class="at">y =</span> <span class="fl">2.3</span>, <span class="at">yend =</span> <span class="fl">2.3</span>, <span class="at">colour =</span> <span class="st">"#B34700"</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.2</span>, <span class="st">"cm"</span>))) <span class="sc">+</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="fl">2.47</span>, <span class="at">label =</span> <span class="st">"Misclassified immortal time"</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">colour =</span> <span class="st">"#B34700"</span>, <span class="at">size =</span> <span class="fl">4.2</span>) <span class="sc">+</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">4</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="fl">6.5</span>, <span class="fl">3.2</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">size =</span> <span class="dv">4</span>, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">stroke =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="fl">6.5</span>, <span class="dv">0</span>, <span class="fl">3.2</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="fl">1.68</span>, <span class="fl">1.68</span>, <span class="fl">1.68</span>, <span class="fl">0.68</span>, <span class="fl">0.68</span>), <span class="at">size =</span> <span class="fl">3.7</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">lineheight =</span> <span class="fl">0.9</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">c</span>(<span class="st">"Diagnosis</span><span class="sc">\n</span><span class="st">(follow-up starts)"</span>, <span class="st">"First prescription"</span>, <span class="st">"Event"</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"Diagnosis</span><span class="sc">\n</span><span class="st">(follow-up starts)"</span>, <span class="st">"Event"</span>)) <span class="sc">+</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Untreated"</span>, <span class="st">"Treated"</span>),</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>                     <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.45</span>, <span class="fl">2.6</span>)) <span class="sc">+</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fl">0.8</span>)) <span class="sc">+</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Treated"</span> <span class="ot">=</span> <span class="st">"#0072B2"</span>, <span class="st">"Untreated"</span> <span class="ot">=</span> <span class="st">"white"</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"Untreated, counted as treated"</span> <span class="ot">=</span> <span class="st">"#F0B27A"</span>)) <span class="sc">+</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>, <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(), <span class="at">axis.text.x =</span> <span class="fu">element_blank</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-mis-immortal" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two timelines that start at diagnosis. The treated patient has a bar from diagnosis to the event. Its first part, before the first prescription, is coloured orange and labelled misclassified immortal time. The untreated patient has a shorter white bar that ends with an event.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mis-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="10-misclassification_files/figure-html/fig-mis-immortal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two timelines that start at diagnosis. The treated patient has a bar from diagnosis to the event. Its first part, before the first prescription, is coloured orange and labelled misclassified immortal time. The untreated patient has a shorter white bar that ends with an event.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mis-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.2: Misclassified immortal time, a misclassification bias. The time before the first prescription is untreated, but the analysis counts it as treated.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The time until the drug is prescribed is considered immortal because by definition individuals who end up in the treated or exposed group have to survive without an event until the treatment definition is fulfilled. If they have an event before, they are automatically considered to be in the untreated or unexposed group. Whether this period of immortality is misclassified as treated or excluded, the result is bias. One of the advantages of the “target trial emulation” approach to the design of observational studies is that it avoids this bias <span class="citation" data-cites="platt">(<a href="references.html#ref-platt" role="doc-biblioref">2</a>)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Immortal time bias in a study of statins and diabetes progression
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A Canadian cohort study <span class="citation" data-cites="Yee2004">(<a href="references.html#ref-Yee2004" role="doc-biblioref">3</a>)</span> reported a 26% reduction in the risk of diabetes progression, defined as the need to begin insulin therapy, with one year or more of statin treatment (adjusted hazard ratio 0.74, 95% CI 0.56 to 0.97). Lévesque and colleagues <span class="citation" data-cites="Levesque">(<a href="references.html#ref-Levesque" role="doc-biblioref">4</a>)</span> provide an excellent example of immortal time bias by replicating this study in the same databases. With the original time-fixed analysis, which allocated all time before drug exposure to the treated group, they also found a hazard ratio of 0.74 (95% CI 0.58 to 0.95).</p>
+<p>They then performed a time-dependent analysis, where person-days of follow-up were classified as untreated until the study definition of one year of statin use was met, and as treated thereafter. This time-dependent analysis avoids the 3 immortal time periods that were present in the original analysis.</p>
+<ol type="1">
+<li>The first 6 months of follow-up, which had to be statin free to enter the study.</li>
+<li>The time from then until the first statin prescription.</li>
+<li>The time from the first prescription until one year of statin use.</li>
+</ol>
+<p>Here the immortal time therefore continues for a year after the first prescription, longer than in <a href="#fig-mis-immortal" class="quarto-xref">Figure&nbsp;<span>10.2</span></a>, because a user was defined by one year of use.</p>
+<p>The chunk below takes the published person-years and numbers of patients who started insulin. It returns the crude rates and rate ratios for the two analyses.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">analysis =</span> <span class="fu">c</span>(<span class="st">"Time-fixed (biased)"</span>, <span class="st">"Time-dependent (corrected)"</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">py_statin =</span> <span class="fu">c</span>(<span class="dv">3221</span>, <span class="dv">1046</span>),        <span class="co"># 2174 person-years move from the statin users ...</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">py_none   =</span> <span class="fu">c</span>(<span class="dv">53446</span>, <span class="dv">55621</span>)) <span class="sc">|&gt;</span>   <span class="co"># ... to the non-users</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">rate_statin =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="dv">68</span> <span class="sc">/</span> py_statin,      <span class="co"># the 68 and 1350 events do not move</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">rate_none   =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="dv">1350</span> <span class="sc">/</span> py_none) <span class="sc">|&gt;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">Analysis =</span> analysis,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Statin users, events / person-years</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(<span class="st">"68 /"</span>, py_statin),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Non-users, events / person-years</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(<span class="st">"1350 /"</span>, py_none),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate, users</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, rate_statin),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate, non-users</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, rate_none),</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate ratio</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, rate_statin <span class="sc">/</span> rate_none)) <span class="sc">|&gt;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-levesque" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-levesque-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.1: Crude rates of starting insulin when the immortal time of statin users is counted as treated or as untreated. Published events and person-years, rates per 100 person-years.
+</figcaption>
+<div aria-describedby="tbl-mis-levesque-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 24%">
+<col style="width: 8%">
+<col style="width: 11%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Analysis</th>
+<th style="text-align: right;">Statin users, events / person-years</th>
+<th style="text-align: right;">Non-users, events / person-years</th>
+<th style="text-align: right;">Rate, users</th>
+<th style="text-align: right;">Rate, non-users</th>
+<th style="text-align: right;">Rate ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Time-fixed (biased)</td>
+<td style="text-align: right;">68 / 3221</td>
+<td style="text-align: right;">1350 / 53446</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">0.84</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Time-dependent (corrected)</td>
+<td style="text-align: right;">68 / 1046</td>
+<td style="text-align: right;">1350 / 55621</td>
+<td style="text-align: right;">6.5</td>
+<td style="text-align: right;">2.4</td>
+<td style="text-align: right;">2.68</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In <a href="#tbl-mis-levesque" class="quarto-xref">Table&nbsp;<span>10.1</span></a> the events are the same in both rows, and only the person-years change place. The immortal and untreated time was 2174 of the 3221 person-years allocated to statin users (the rounded person-years in the table differ by 2175), or 67.5%, leading to a spuriously low event rate. The corrected, time-dependent and adjusted analysis showed that statin use was associated with an <em>increased</em> rate of progression to insulin (HR 1.97, 95% CI 1.53 to 2.52). Of course this association is not causal, and the authors state that it should not be read as evidence that statins increase the risk. It is likely confounded by indication, as those with diabetes progression are more likely to have heart disease, a strong indication for statins. The authors add that some misclassification remains, because users were counted as treated until the end of follow-up even if they had stopped the drug.</p>
+<p>Interestingly, Lévesque further demonstrated that with the same biased design the point estimates also favoured two drug classes with no known effect on diabetes progression. The hazard ratio was 0.77 (95% CI 0.62 to 0.96) for NSAIDs and 0.90 (95% CI 0.72 to 1.13) for gastric acid suppressing drugs. When the immortal time was correctly classified, they became 1.45 (95% CI 1.16 to 1.83) and 1.84 (95% CI 1.47 to 2.31). Finally, the larger the amount of immortal time, the larger the bias, and as mentioned previously (<a href="09-selection-bias.html#sec-immortal" class="quarto-xref"><span>Section 9.6</span></a>) this may lead to magnitudes of bias far exceeding those of the more commonly recognized confounding bias.</p>
+</div>
+</div>
+</section>
+<section id="sec-mis-sesp" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="sec-mis-sesp"><span class="header-section-number">10.3</span> Sensitivity and specificity of a classification</h2>
+<p>When thinking about misclassification or measurement error, it is often helpful to use the framework of sensitivity and specificity, as with diagnostic tests. For an exposure</p>
+<ul>
+<li><strong>sensitivity</strong> is the proportion of all truly exposed individuals correctly classified as exposed by the study</li>
+<li><strong>specificity</strong> is the proportion of all truly unexposed individuals correctly classified as unexposed by the study.</li>
+</ul>
+<p>For an outcome the definitions are the same, with “with the outcome” in the place of “exposed”. It is therefore essential to say which variable is misclassified, and in which groups. <a href="#tbl-mis-types" class="quarto-xref">Table&nbsp;<span>10.2</span></a> shows how the type of misclassification follows from these notions.</p>
+<div id="tbl-mis-types" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.2: Non-differential and differential misclassification of an exposure and of an outcome
+</figcaption>
+<div aria-describedby="tbl-mis-types-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 27%">
+<col style="width: 19%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable misclassified</th>
+<th style="text-align: left;">Sensitivity and specificity are compared between</th>
+<th style="text-align: left;">Same in both groups</th>
+<th style="text-align: left;">Different</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Exposure</td>
+<td style="text-align: left;">those with and without the outcome (cases and controls)</td>
+<td style="text-align: left;">non-differential</td>
+<td style="text-align: left;">differential, for example recall bias</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Outcome</td>
+<td style="text-align: left;">exposed and unexposed</td>
+<td style="text-align: left;">non-differential</td>
+<td style="text-align: left;">differential, for example detection bias</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The direction of the bias depends on the type.</p>
+<ul>
+<li><strong>Non-differential</strong>, the bias is usually toward the null, if the variable has only 2 categories, the classification is better than chance (sensitivity + specificity above 1), its errors are independent of other errors and there are no other biases.</li>
+<li><strong>Differential</strong>, the direction can’t be predicted from the word “differential” alone. It depends on which group has the better classification, and by how much.</li>
+</ul>
+<section id="sec-mis-nondiff" class="level3" data-number="10.3.1">
+<h3 data-number="10.3.1" class="anchored" data-anchor-id="sec-mis-nondiff"><span class="header-section-number">10.3.1</span> Non-differential misclassification by hand</h3>
+<p>Consider a case-control study with 100 cases, of whom 50 are truly exposed, and 100 controls, of whom 20 are truly exposed. Assume that 30% of the exposed are recorded as unexposed, in both cases and controls (sensitivity 0.7), and that nobody unexposed is recorded as exposed (specificity 1). Then</p>
+<ul>
+<li>30% of 50 = 15 exposed cases move to the unexposed row, leaving 50 − 15 = 35 exposed and 50 + 15 = 65 unexposed</li>
+<li>30% of 20 = 6 exposed controls move to the unexposed row, leaving 20 − 6 = 14 exposed and 80 + 6 = 86 unexposed.</li>
+</ul>
+<p>The function below does the same calculation for any sensitivity and specificity. We need it again to compare several situations.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># observe_exposure() misclassifies the exposure in a case-control table.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Takes  true_exp, the number truly exposed among cases and among controls</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">#        n,        the number of cases and of controls</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">#        se, sp,   the sensitivity and specificity, for cases and for controls</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns a data frame with the true and the observed counts.</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>observe_exposure <span class="ot">&lt;-</span> <span class="cf">function</span>(true_exp, n, se, sp) {</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  observed <span class="ot">&lt;-</span> se <span class="sc">*</span> true_exp <span class="sc">+</span> (<span class="dv">1</span> <span class="sc">-</span> sp) <span class="sc">*</span> (n <span class="sc">-</span> true_exp)   <span class="co"># true positives + false positives</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">group =</span> <span class="fu">c</span>(<span class="st">"Cases"</span>, <span class="st">"Controls"</span>),</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>             true_exp, <span class="at">true_unexp =</span> n <span class="sc">-</span> true_exp,</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>             <span class="at">obs_exp =</span> observed, <span class="at">obs_unexp =</span> n <span class="sc">-</span> observed)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co"># odds_ratio() takes the exposed and unexposed counts, cases first, and returns</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># the odds of exposure in cases divided by the odds in controls.</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>odds_ratio <span class="ot">&lt;-</span> <span class="cf">function</span>(exposed, unexposed) {</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  (exposed[<span class="dv">1</span>] <span class="sc">/</span> unexposed[<span class="dv">1</span>]) <span class="sc">/</span> (exposed[<span class="dv">2</span>] <span class="sc">/</span> unexposed[<span class="dv">2</span>])</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>nondiff <span class="ot">&lt;-</span> <span class="fu">observe_exposure</span>(<span class="at">true_exp =</span> <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">20</span>), <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>), <span class="at">se =</span> <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.7</span>), <span class="at">sp =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>or_true <span class="ot">&lt;-</span> <span class="fu">odds_ratio</span>(nondiff<span class="sc">$</span>true_exp, nondiff<span class="sc">$</span>true_unexp)</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>or_obs  <span class="ot">&lt;-</span> <span class="fu">odds_ratio</span>(nondiff<span class="sc">$</span>obs_exp, nondiff<span class="sc">$</span>obs_unexp)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">Classification =</span> <span class="fu">c</span>(<span class="st">"True"</span>, <span class="st">"True"</span>, <span class="st">"Observed"</span>, <span class="st">"Observed"</span>),</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">Exposure =</span> <span class="fu">c</span>(<span class="st">"E+"</span>, <span class="st">"E-"</span>, <span class="st">"E+"</span>, <span class="st">"E-"</span>),</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">Cases    =</span> <span class="fu">c</span>(nondiff<span class="sc">$</span>true_exp[<span class="dv">1</span>], nondiff<span class="sc">$</span>true_unexp[<span class="dv">1</span>], nondiff<span class="sc">$</span>obs_exp[<span class="dv">1</span>], nondiff<span class="sc">$</span>obs_unexp[<span class="dv">1</span>]),</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">Controls =</span> <span class="fu">c</span>(nondiff<span class="sc">$</span>true_exp[<span class="dv">2</span>], nondiff<span class="sc">$</span>true_unexp[<span class="dv">2</span>], nondiff<span class="sc">$</span>obs_exp[<span class="dv">2</span>], nondiff<span class="sc">$</span>obs_unexp[<span class="dv">2</span>]),</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Odds ratio, calculation</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"(50/50) / (20/80)"</span>, <span class="st">""</span>, <span class="st">"(35/65) / (14/86)"</span>, <span class="st">""</span>),</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="st">`</span><span class="at">Odds ratio</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, or_true), <span class="st">""</span>, <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, or_obs), <span class="st">""</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"llrrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-sens" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-sens-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.3: Example of non-differential misclassification of the exposure, with a sensitivity of 0.7 and a specificity of 1 in both cases and controls
+</figcaption>
+<div aria-describedby="tbl-mis-sens-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 12%">
+<col style="width: 8%">
+<col style="width: 12%">
+<col style="width: 32%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Classification</th>
+<th style="text-align: left;">Exposure</th>
+<th style="text-align: right;">Cases</th>
+<th style="text-align: right;">Controls</th>
+<th style="text-align: right;">Odds ratio, calculation</th>
+<th style="text-align: right;">Odds ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">True</td>
+<td style="text-align: left;">E+</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">(50/50) / (20/80)</td>
+<td style="text-align: right;">4.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">True</td>
+<td style="text-align: left;">E-</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Observed</td>
+<td style="text-align: left;">E+</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">(35/65) / (14/86)</td>
+<td style="text-align: right;">3.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Observed</td>
+<td style="text-align: left;">E-</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">86</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In <a href="#tbl-mis-sens" class="quarto-xref">Table&nbsp;<span>10.3</span></a> the true odds ratio is 4.0 and the observed odds ratio is 3.3. The errors were the same in cases and controls, and the estimate moved toward the null value of 1.</p>
+</section>
+<section id="sec-mis-patterns" class="level3" data-number="10.3.2">
+<h3 data-number="10.3.2" class="anchored" data-anchor-id="sec-mis-patterns"><span class="header-section-number">10.3.2</span> Other patterns of error</h3>
+<p>The next chunk keeps the same study but changes the sensitivity and specificity. In the last two rows there is truly no association, with 20 exposed in both groups. It returns the true and observed odds ratios.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># one_pattern() takes a description, the true numbers exposed, and the sensitivity and</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># specificity in cases and controls. It returns one row of the table.</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>one_pattern <span class="ot">&lt;-</span> <span class="cf">function</span>(pattern, true_exp, se, sp) {</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">observe_exposure</span>(true_exp, <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>), se, sp)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">Pattern =</span> pattern,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Sensitivity, cases / controls</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(se, <span class="at">collapse =</span> <span class="st">" / "</span>),</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Specificity, cases / controls</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(sp, <span class="at">collapse =</span> <span class="st">" / "</span>),</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">True OR</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="fu">odds_ratio</span>(d<span class="sc">$</span>true_exp, d<span class="sc">$</span>true_unexp)),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Observed OR</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="fu">odds_ratio</span>(d<span class="sc">$</span>obs_exp, d<span class="sc">$</span>obs_unexp)))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">one_pattern</span>(<span class="st">"Non-differential, sensitivity only"</span>, <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">20</span>), <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.7</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>)),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">one_pattern</span>(<span class="st">"Non-differential, both"</span>, <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">20</span>), <span class="fu">c</span>(<span class="fl">0.7</span>, <span class="fl">0.7</span>), <span class="fu">c</span>(<span class="fl">0.9</span>, <span class="fl">0.9</span>)),</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">one_pattern</span>(<span class="st">"Differential, cases recall better"</span>, <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">20</span>), <span class="fu">c</span>(<span class="fl">0.95</span>, <span class="fl">0.7</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>)),</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">one_pattern</span>(<span class="st">"Differential, controls recall better"</span>, <span class="fu">c</span>(<span class="dv">50</span>, <span class="dv">20</span>), <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.9</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>)),</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">one_pattern</span>(<span class="st">"Differential, cases recall better, no true association"</span>,</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>              <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">20</span>), <span class="fu">c</span>(<span class="fl">0.95</span>, <span class="fl">0.7</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>)),</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">one_pattern</span>(<span class="st">"Differential, cases over-report, no true association"</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>              <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">20</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>), <span class="fu">c</span>(<span class="fl">0.9</span>, <span class="dv">1</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lcccc"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-patterns" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.4: Observed odds ratio for different patterns of exposure misclassification, 100 cases and 100 controls
+</figcaption>
+<div aria-describedby="tbl-mis-patterns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 39%">
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 6%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Pattern</th>
+<th style="text-align: center;">Sensitivity, cases / controls</th>
+<th style="text-align: center;">Specificity, cases / controls</th>
+<th style="text-align: center;">True OR</th>
+<th style="text-align: center;">Observed OR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Non-differential, sensitivity only</td>
+<td style="text-align: center;">0.7 / 0.7</td>
+<td style="text-align: center;">1 / 1</td>
+<td style="text-align: center;">4.0</td>
+<td style="text-align: center;">3.3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Non-differential, both</td>
+<td style="text-align: center;">0.7 / 0.7</td>
+<td style="text-align: center;">0.9 / 0.9</td>
+<td style="text-align: center;">4.0</td>
+<td style="text-align: center;">2.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Differential, cases recall better</td>
+<td style="text-align: center;">0.95 / 0.7</td>
+<td style="text-align: center;">1 / 1</td>
+<td style="text-align: center;">4.0</td>
+<td style="text-align: center;">5.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Differential, controls recall better</td>
+<td style="text-align: center;">0.5 / 0.9</td>
+<td style="text-align: center;">1 / 1</td>
+<td style="text-align: center;">4.0</td>
+<td style="text-align: center;">1.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Differential, cases recall better, no true association</td>
+<td style="text-align: center;">0.95 / 0.7</td>
+<td style="text-align: center;">1 / 1</td>
+<td style="text-align: center;">1.0</td>
+<td style="text-align: center;">1.4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Differential, cases over-report, no true association</td>
+<td style="text-align: center;">1 / 1</td>
+<td style="text-align: center;">0.9 / 1</td>
+<td style="text-align: center;">1.0</td>
+<td style="text-align: center;">1.6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><a href="#tbl-mis-patterns" class="quarto-xref">Table&nbsp;<span>10.4</span></a> shows three things. Non-differential errors move the odds ratio toward 1, and a small loss of specificity adds to the effect. Differential errors can move it in either direction. Recall bias can also create an association where there is none, and it can act in two ways. Cases may remember true exposures better (a higher sensitivity), or report exposures that did not happen (a lower specificity, the orange arrow in <a href="#fig-mis-cc" class="quarto-xref">Figure&nbsp;<span>10.1</span></a>).</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Non-differential misclassification does not always bias toward the null
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>“Bias toward the null” is often used to claim that the true effect must be larger than the estimate. This is not a safe claim. Yland and colleagues <span class="citation" data-cites="Yland2022">(<a href="references.html#ref-Yland2022" role="doc-biblioref">5</a>)</span> list 7 exceptions, among them the following.</p>
+<ul>
+<li><strong>A single study.</strong> The bias is an average over many repetitions. By chance, one estimate can still be larger than the truth <span class="citation" data-cites="Jurek2005">(<a href="references.html#ref-Jurek2005" role="doc-biblioref">6</a>)</span>.</li>
+<li><strong>An exposure with 3 or more categories.</strong> The estimates for the intermediate categories can be biased away from the null or change direction <span class="citation" data-cites="Dosemeci1990">(<a href="references.html#ref-Dosemeci1990" role="doc-biblioref">7</a>)</span>.</li>
+<li><strong>Dependent errors.</strong> If the errors in the exposure and the outcome are related, for example because both come from the same questionnaire, the bias can be in either direction.</li>
+<li><strong>A misclassified confounder.</strong> Adjustment is then incomplete, and the estimate lies between the unadjusted and the true value.</li>
+<li><strong>A misclassified outcome with perfect specificity.</strong> If the sensitivity is the same in exposed and unexposed, both risks are multiplied by the same number. The risk <em>ratio</em> is then not biased, although the risk <em>difference</em> is, and the odds ratio still moves slightly toward 1.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-mis-qba" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="sec-mis-qba"><span class="header-section-number">10.4</span> Quantitative bias analysis (QBA)</h2>
+<p>Very often study biases, whether selection, confounding or misclassification bias, are only evaluated qualitatively and not quantitatively. Lash and colleagues have written a book that addresses the issue of quantitative bias analysis <span class="citation" data-cites="Lash_book">(<a href="references.html#ref-Lash_book" role="doc-biblioref">8</a>)</span>, now in its second edition <span class="citation" data-cites="Fox2021">(<a href="references.html#ref-Fox2021" role="doc-biblioref">9</a>)</span>, and provide <a href="https://sites.google.com/site/biasanalysis">spreadsheets</a> to perform these analyses. Of course, there exists an <code>R</code> package, <code>episensr</code>, that performs these calculations. These sensitivity analyses attempt to quantify the direction, magnitude, and uncertainty of the bias affecting an observed estimate of association.</p>
+</section>
+<section id="sec-mis-example" class="level2" data-number="10.5">
+<h2 data-number="10.5" class="anchored" data-anchor-id="sec-mis-example"><span class="header-section-number">10.5</span> Medical surveillance bias, a worked example</h2>
+<p>A Mayo Clinic study <span class="citation" data-cites="Hasin2016">(<a href="references.html#ref-Hasin2016" role="doc-biblioref">10</a>)</span> reported that patients who develop heart failure (HF) after myocardial infarction (MI) have an increased risk of an incident cancer diagnosis. (An earlier study by the same group compared patients with heart failure to community controls <span class="citation" data-cites="RN1597">(<a href="references.html#ref-RN1597" role="doc-biblioref">11</a>)</span>.) The authors performed a time to event analysis, with a hazard ratio of 2.16 (95% CI 1.39 to 3.35), and of 1.71 (95% CI 1.07 to 2.73) after adjustment for age, sex and comorbidity. For this example we will only compare the proportions of those with and without heart failure who develop cancer, since we do not have access to the full dataset.</p>
+<section id="sec-mis-crude" class="level3" data-number="10.5.1">
+<h3 data-number="10.5.1" class="anchored" data-anchor-id="sec-mis-crude"><span class="header-section-number">10.5.1</span> The crude association</h3>
+<p>There were 28 incident cancers among the 228 patients with heart failure and 70 cancers among the 853 patients without heart failure. Heart failure is the exposure and cancer is the outcome. The next chunk enters the four counts and calculates the measures of association.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>hf_tab <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">28</span>, <span class="dv">200</span>,     <span class="co"># with heart failure, cancer and no cancer</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>                   <span class="dv">70</span>, <span class="dv">783</span>),    <span class="co"># without heart failure, cancer and no cancer</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">nrow =</span> <span class="dv">2</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">"Heart failure"</span>, <span class="st">"No heart failure"</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">c</span>(<span class="st">"Cancer"</span>, <span class="st">"No cancer"</span>)))</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>hf_tab</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 Cancer No cancer
+Heart failure        28       200
+No heart failure     70       783</code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>crude <span class="ot">&lt;-</span> <span class="fu">epi.2by2</span>(hf_tab, <span class="at">method =</span> <span class="st">"cohort.count"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>crude</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Outcome +    Outcome -      Total                 Inc risk *
+Exposed +           28          200        228      12.28 (8.32 to 17.26)
+Exposed -           70          783        853       8.21 (6.45 to 10.25)
+Total               98          983       1081       9.07 (7.42 to 10.94)
+
+Point estimates and 95% CIs:
+-------------------------------------------------------------------
+Inc risk ratio                                 1.50 (0.99, 2.26)
+Inc odds ratio                                 1.57 (0.98, 2.49)
+Attrib risk in the exposed *                   4.07 (-0.57, 8.72)
+Attrib fraction in the exposed (%)            33.18 (-1.01, 55.79)
+Attrib risk in the population *                0.86 (-1.65, 3.37)
+Attrib fraction in the population (%)         9.48 (-1.91, 19.60)
+-------------------------------------------------------------------
+Uncorrected chi2 test that OR = 1: chi2(1) = 3.623 Pr&gt;chi2 = 0.057
+Fisher exact test that OR = 1: Pr&gt;chi2 = 0.068
+ Wald confidence limits
+ CI: confidence interval
+ * Outcomes per 100 population units </code></pre>
+</div>
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># keep the two ratios for the text. ci() takes one of them and returns "estimate (95% CI)"</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>crude_rr <span class="ot">&lt;-</span> crude<span class="sc">$</span>massoc.detail<span class="sc">$</span>RR.strata.wald</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>crude_or <span class="ot">&lt;-</span> crude<span class="sc">$</span>massoc.detail<span class="sc">$</span>OR.strata.wald</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>ci <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">sprintf</span>(<span class="st">"%.2f (95%% CI %.2f to %.2f)"</span>, x<span class="sc">$</span>est, x<span class="sc">$</span>lower, x<span class="sc">$</span>upper)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>The lines of this output are explained in <a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a>. The risk of cancer was 12.3% with heart failure and 8.2% without. The risk ratio is 1.50 (95% CI 0.99 to 2.26) and the odds ratio is 1.57 (95% CI 0.98 to 2.49).</p>
+<p>Why is this risk ratio smaller than the authors’ hazard ratio of 2.16? The patients with heart failure were followed for less time, so they had less time in which to be diagnosed with cancer. Per 1000 person-years there were 33.7 cancers with heart failure and 15.6 without, a ratio of 2.16. The 2 X 2 table ignores this and understates the association.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Two functions, two table layouts
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>epi.2by2()</code> needs the exposure in the rows and the outcome in the columns, as in <code>hf_tab</code>. The functions of <code>episensr</code> need the opposite, the outcome in the rows and the exposure in the columns. The odds ratio is the same in both layouts, so it gives no warning of a mistake. The risk ratio is not the same. If the table is given to <code>epi.2by2()</code> the wrong way round, it returns a “risk ratio” of 1.40, or (28/98) / (200/983), which is the proportion with heart failure in those with cancer divided by the proportion in those without. The solution is to transpose the table with <code>t()</code>.</p>
+</div>
+</div>
+</section>
+<section id="sec-mis-error" class="level3" data-number="10.5.2">
+<h3 data-number="10.5.2" class="anchored" data-anchor-id="sec-mis-error"><span class="header-section-number">10.5.2</span> Which error do we suspect?</h3>
+<p>Patients with heart failure see physicians more often and have more tests than patients without heart failure. It seems quite reasonable to assume that a cancer is then more likely to be found. In other words, the sensitivity to detect the <strong>outcome</strong> (a cancer diagnosis) is greater in the <strong>exposed</strong> (heart failure) than in the unexposed. This is differential misclassification of the outcome, a detection or surveillance bias, and it would make the observed association too strong.</p>
+<p>The authors discuss this possibility. They argue against it as a major explanation because the extra cancers appeared about 1.5 years after the heart failure diagnosis, whereas most of the extra medical care occurs in the first year. They also had access to the linked records of all medical care in the county, for both groups. These records cannot, however, contain a cancer that nobody looked for.</p>
+<p>Let us assume that the sensitivity to detect cancer is 0.9 in the patients with heart failure and 0.8 in the patients without. We also assume that every recorded cancer is real, a specificity of 1. These values are assumptions, not data. The question is how much the result would change if they were true.</p>
+</section>
+<section id="sec-mis-hand" class="level3" data-number="10.5.3">
+<h3 data-number="10.5.3" class="anchored" data-anchor-id="sec-mis-hand"><span class="header-section-number">10.5.3</span> Correction by hand</h3>
+<p>In each exposure group with <span class="math inline">\(N\)</span> patients, the observed cancers are the true cancers that are detected plus any false diagnoses</p>
+<p><span id="eq-mis-observed"><span class="math display">\[\text{observed} = Se \times \text{true} + (1 - Sp) \times (N - \text{true}) \tag{10.1}\]</span></span></p>
+<p>where <span class="math inline">\(Se\)</span> and <span class="math inline">\(Sp\)</span> are the sensitivity and specificity in that group. Collecting the terms with the true number gives <span class="math inline">\(\text{observed} - (1 - Sp) \times N = \text{true} \times (Se - (1 - Sp))\)</span>, and therefore</p>
+<p><span id="eq-mis-true"><span class="math display">\[\text{true} = \frac{\text{observed} - (1 - Sp) \times N}{Se - (1 - Sp)} \tag{10.2}\]</span></span></p>
+<p>With <span class="math inline">\(Sp = 1\)</span>, <a href="#eq-mis-true" class="quarto-xref">Equation&nbsp;<span>10.2</span></a> is simply the observed number divided by the sensitivity.</p>
+<ol type="1">
+<li>With heart failure, 28 / 0.9 = 31.1 true cancers, so about 3 were missed.</li>
+<li>Without heart failure, 70 / 0.8 = 87.5 true cancers, so 17.5 were missed.</li>
+<li>The totals do not change, so 228 − 31.1 = 196.9 and 853 − 87.5 = 765.5 patients are truly free of cancer.</li>
+<li>The corrected odds ratio is (31.1 / 196.9) / (87.5 / 765.5) = 1.38.</li>
+<li>The corrected risk ratio is (31.1 / 228) / (87.5 / 853) = 1.33.</li>
+</ol>
+<p>(These are expected numbers, so they need not be whole numbers.) The next chunk applies <a href="#eq-mis-true" class="quarto-xref">Equation&nbsp;<span>10.2</span></a> to the same counts and returns the corrected table.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># true_cancers() takes the observed number of cancers, the group size n and the assumed</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co"># sensitivity and specificity. It returns the expected true number of cancers.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>true_cancers <span class="ot">&lt;-</span> <span class="cf">function</span>(observed, n, se, sp) (observed <span class="sc">-</span> (<span class="dv">1</span> <span class="sc">-</span> sp) <span class="sc">*</span> n) <span class="sc">/</span> (se <span class="sc">-</span> (<span class="dv">1</span> <span class="sc">-</span> sp))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>n_hf <span class="ot">&lt;-</span> <span class="dv">228</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>n_no <span class="ot">&lt;-</span> <span class="dv">853</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">true_cancers</span>(<span class="dv">28</span>, n_hf, <span class="at">se =</span> <span class="fl">0.9</span>, <span class="at">sp =</span> <span class="dv">1</span>)     <span class="co"># heart failure</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>B <span class="ot">&lt;-</span> <span class="fu">true_cancers</span>(<span class="dv">70</span>, n_no, <span class="at">se =</span> <span class="fl">0.8</span>, <span class="at">sp =</span> <span class="dv">1</span>)     <span class="co"># no heart failure</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>or_hand <span class="ot">&lt;-</span> (A <span class="sc">/</span> (n_hf <span class="sc">-</span> A)) <span class="sc">/</span> (B <span class="sc">/</span> (n_no <span class="sc">-</span> B))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>rr_hand <span class="ot">&lt;-</span> (A <span class="sc">/</span> n_hf) <span class="sc">/</span> (B <span class="sc">/</span> n_no)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">Table =</span> <span class="fu">c</span>(<span class="st">"Observed"</span>, <span class="st">"Observed"</span>, <span class="st">"Corrected"</span>, <span class="st">"Corrected"</span>),</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">Group =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Heart failure"</span>, <span class="st">"No heart failure"</span>), <span class="dv">2</span>),</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>       <span class="at">Cancer =</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="fu">c</span>(<span class="dv">28</span>, <span class="dv">70</span>, A, B)),</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">No cancer</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">783</span>, n_hf <span class="sc">-</span> A, n_no <span class="sc">-</span> B)),</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Risk (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="dv">100</span> <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">28</span> <span class="sc">/</span> n_hf, <span class="dv">70</span> <span class="sc">/</span> n_no, A <span class="sc">/</span> n_hf, B <span class="sc">/</span> n_no)),</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Odds ratio</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, crude_or<span class="sc">$</span>est), <span class="st">""</span>, <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, or_hand), <span class="st">""</span>),</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Risk ratio</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, crude_rr<span class="sc">$</span>est), <span class="st">""</span>, <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, rr_hand), <span class="st">""</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"llrrrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-hand" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-hand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.5: Correction by hand for a sensitivity to detect cancer of 0.9 with heart failure and 0.8 without, and a specificity of 1
+</figcaption>
+<div aria-describedby="tbl-mis-hand-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 22%">
+<col style="width: 9%">
+<col style="width: 13%">
+<col style="width: 12%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Table</th>
+<th style="text-align: left;">Group</th>
+<th style="text-align: right;">Cancer</th>
+<th style="text-align: right;">No cancer</th>
+<th style="text-align: right;">Risk (%)</th>
+<th style="text-align: right;">Odds ratio</th>
+<th style="text-align: right;">Risk ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Observed</td>
+<td style="text-align: left;">Heart failure</td>
+<td style="text-align: right;">28.0</td>
+<td style="text-align: right;">200.0</td>
+<td style="text-align: right;">12.3</td>
+<td style="text-align: right;">1.57</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Observed</td>
+<td style="text-align: left;">No heart failure</td>
+<td style="text-align: right;">70.0</td>
+<td style="text-align: right;">783.0</td>
+<td style="text-align: right;">8.2</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Corrected</td>
+<td style="text-align: left;">Heart failure</td>
+<td style="text-align: right;">31.1</td>
+<td style="text-align: right;">196.9</td>
+<td style="text-align: right;">13.6</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: right;">1.33</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Corrected</td>
+<td style="text-align: left;">No heart failure</td>
+<td style="text-align: right;">87.5</td>
+<td style="text-align: right;">765.5</td>
+<td style="text-align: right;">10.3</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In <a href="#tbl-mis-hand" class="quarto-xref">Table&nbsp;<span>10.5</span></a> both corrected risks are higher than the observed ones, but the risk without heart failure increases more because more of these cancers were missed. The odds ratio therefore moves from 1.57 to 1.38.</p>
+</section>
+<section id="sec-mis-misclass" class="level3" data-number="10.5.4">
+<h3 data-number="10.5.4" class="anchored" data-anchor-id="sec-mis-misclass"><span class="header-section-number">10.5.4</span> The same correction with <code>episensr</code></h3>
+<p>This can also be done with the <code>misclass()</code> function, which was called <code>misclassification()</code> in older versions of the package. It takes the table with the outcome in the rows. The argument <code>type = "outcome"</code> states which variable is misclassified, and with this choice the four values of <code>bias_parms</code> are, <strong>in this order</strong>,</p>
+<ol type="1">
+<li>the sensitivity to detect cancer in the exposed (heart failure), 0.9</li>
+<li>the sensitivity to detect cancer in the unexposed, 0.8</li>
+<li>the specificity in the exposed, 1</li>
+<li>the specificity in the unexposed, 1.</li>
+</ol>
+<p>With <code>type = "exposure"</code> the same four positions would be the sensitivities and specificities of the <em>exposure</em> in the cases and in the controls. The function would run without a warning, and answer a different question.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>qba <span class="ot">&lt;-</span> <span class="fu">misclass</span>(<span class="fu">t</span>(hf_tab), <span class="at">type =</span> <span class="st">"outcome"</span>, <span class="at">bias_parms =</span> <span class="fu">c</span>(<span class="fl">0.9</span>, <span class="fl">0.8</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(qba<span class="sc">$</span>corr_data, <span class="at">digits =</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-misclass" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-misclass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.6: Corrected counts from misclass()
+</figcaption>
+<div aria-describedby="tbl-mis-misclass-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Heart failure</th>
+<th style="text-align: right;">No heart failure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Cancer</td>
+<td style="text-align: right;">31.1</td>
+<td style="text-align: right;">87.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">No cancer</td>
+<td style="text-align: right;">196.9</td>
+<td style="text-align: right;">765.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">Measure =</span> <span class="fu">c</span>(<span class="st">"Risk ratio"</span>, <span class="st">"Odds ratio"</span>),</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">Observed =</span> qba<span class="sc">$</span>obs_measures[, <span class="dv">1</span>],</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">Corrected =</span> qba<span class="sc">$</span>adj_measures[, <span class="dv">1</span>]) <span class="sc">|&gt;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-misclass-or" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-misclass-or-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.7: Corrected measures of association from misclass()
+</figcaption>
+<div aria-describedby="tbl-mis-misclass-or-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Measure</th>
+<th style="text-align: right;">Observed</th>
+<th style="text-align: right;">Corrected</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Risk ratio</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">1.33</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Odds ratio</td>
+<td style="text-align: right;">1.57</td>
+<td style="text-align: right;">1.38</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><a href="#tbl-mis-misclass" class="quarto-xref">Table&nbsp;<span>10.6</span></a> and <a href="#tbl-mis-misclass-or" class="quarto-xref">Table&nbsp;<span>10.7</span></a> agree with the hand calculation. Details about the package can be found with <code>help(package = "episensr")</code>, and <code>browseVignettes("episensr")</code> opens its vignettes. While we are demonstrating the utility of this package for misclassification, similar functions <code>selection()</code> and <code>confounders()</code> exist to correct for selection bias and residual confounding.</p>
+<p>As expected, correcting for the bias has moved the estimate toward the null. <code>misclass()</code> does not calculate a confidence interval for outcome misclassification, but this does not mean that the corrected estimate is exact. It still has the random error of the study, and we give an interval in <a href="#tbl-mis-probsens" class="quarto-xref">Table&nbsp;<span>10.10</span></a>. We also do not know the sensitivities. How different must they be to remove the association completely? When the specificity is 1, the corrected risk ratio is the observed one multiplied by the ratio of the sensitivities, here 0.8 / 0.9. If we keep a sensitivity of 0.9 with heart failure, the corrected risk ratio would be 1 with a sensitivity of 0.9 / 1.50 = 0.60 without heart failure. Surveillance bias would then explain the whole crude association if about 4 in 10 cancers were missed in the patients without heart failure, against 1 in 10 in those with it.</p>
+</section>
+<section id="sec-mis-probsens" class="level3" data-number="10.5.5">
+<h3 data-number="10.5.5" class="anchored" data-anchor-id="sec-mis-probsens"><span class="header-section-number">10.5.5</span> Probabilistic sensitivity analysis</h3>
+<p>To further investigate, one could perform a probabilistic sensitivity analysis using the <code>probsens()</code> function. Rather than assuming fixed sensitivities, one samples them from a probability distribution, corrects the table with each sample, and looks at the spread of the corrected estimates. For example, assume uniform distributions, where every value in the range is equally likely.</p>
+<div id="tbl-mis-params" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.8: Bias parameters of the probabilistic analysis with <code>type = "outcome"</code>. The names of the arguments come from the case-control design, so “ca” is here the exposed group and “exp” the unexposed group.
+</figcaption>
+<div aria-describedby="tbl-mis-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 54%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Argument</th>
+<th style="text-align: left;">Meaning here</th>
+<th style="text-align: left;">Range</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>seca</code></td>
+<td style="text-align: left;">sensitivity to detect cancer with heart failure</td>
+<td style="text-align: left;">0.85 to 0.95</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>seexp</code></td>
+<td style="text-align: left;">sensitivity to detect cancer without heart failure</td>
+<td style="text-align: left;">0.70 to 0.90</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>spca</code></td>
+<td style="text-align: left;">specificity of a cancer diagnosis with heart failure</td>
+<td style="text-align: left;">0.99 to 1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>spexp</code></td>
+<td style="text-align: left;">specificity of a cancer diagnosis without heart failure</td>
+<td style="text-align: left;">0.99 to 1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>corr_se</code></td>
+<td style="text-align: left;">correlation between the two sensitivities</td>
+<td style="text-align: left;">0.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>corr_sp</code></td>
+<td style="text-align: left;">correlation between the two specificities</td>
+<td style="text-align: left;">0.8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The correlations in <a href="#tbl-mis-params" class="quarto-xref">Table&nbsp;<span>10.8</span></a> state that the two sensitivities tend to be high or low together, because the same tests and the same health system serve both groups, even if one group is tested more often. (Without any correlation the median would be the same but the interval for the bias would be wider.) The chunk draws 20,000 samples, with a seed so that the result can be reproduced. For each sample the function also draws a random error of the size expected in a study with these counts. It returns the median of the simulated values and the limits that contain their central 95%, a simulation interval that depends on our assumed ranges and not only on the data.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2021</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>prob <span class="ot">&lt;-</span> <span class="fu">probsens</span>(<span class="fu">t</span>(hf_tab), <span class="at">type =</span> <span class="st">"outcome"</span>, <span class="at">reps =</span> <span class="dv">20000</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">seca  =</span> <span class="fu">list</span>(<span class="st">"uniform"</span>, <span class="fu">c</span>(<span class="fl">0.85</span>, <span class="fl">0.95</span>)),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">seexp =</span> <span class="fu">list</span>(<span class="st">"uniform"</span>, <span class="fu">c</span>(<span class="fl">0.70</span>, <span class="fl">0.90</span>)),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                 <span class="at">spca  =</span> <span class="fu">list</span>(<span class="st">"uniform"</span>, <span class="fu">c</span>(<span class="fl">0.99</span>, <span class="dv">1</span>)),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>                 <span class="at">spexp =</span> <span class="fu">list</span>(<span class="st">"uniform"</span>, <span class="fu">c</span>(<span class="fl">0.99</span>, <span class="dv">1</span>)),</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>                 <span class="at">corr_se =</span> <span class="fl">0.8</span>, <span class="at">corr_sp =</span> <span class="fl">0.8</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>adj <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(prob<span class="sc">$</span>adj_measures)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(adj) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Risk ratio, systematic"</span>, <span class="st">"Risk ratio, total"</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"Odds ratio, systematic"</span>, <span class="st">"Odds ratio, total"</span>)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(adj, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Median"</span>, <span class="st">"2.5% limit"</span>, <span class="st">"97.5% limit"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-probsens-raw" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-probsens-raw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.9: Corrected measures returned by probsens(). The systematic rows contain the uncertainty in the bias only, the total rows add the random error.
+</figcaption>
+<div aria-describedby="tbl-mis-probsens-raw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">2.5% limit</th>
+<th style="text-align: right;">97.5% limit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Risk ratio, systematic</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">1.49</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Risk ratio, total</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">0.86</td>
+<td style="text-align: right;">2.12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Odds ratio, systematic</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.26</td>
+<td style="text-align: right;">1.57</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Odds ratio, total</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">2.34</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The next chunk puts these odds ratios beside the crude and the simple ones. It adds the interval for the simple correction. It comes from the delta method, which divides the standard error of each observed risk by the sensitivity and converts it to the log odds scale.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># var_logodds() takes the observed cancers, the group size n and a sensitivity (specificity 1).</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># It returns the variance of the log odds of the corrected risk (delta method).</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>var_logodds <span class="ot">&lt;-</span> <span class="cf">function</span>(observed, n, se) {</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> observed <span class="sc">/</span> n                 <span class="co"># observed risk</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  q <span class="ot">&lt;-</span> p <span class="sc">/</span> se                       <span class="co"># corrected risk</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  (p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">/</span> n) <span class="sc">/</span> (se <span class="sc">*</span> q <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> q))<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>se_hand <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">var_logodds</span>(<span class="dv">28</span>, n_hf, <span class="fl">0.9</span>) <span class="sc">+</span> <span class="fu">var_logodds</span>(<span class="dv">70</span>, n_no, <span class="fl">0.8</span>))</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>ci_hand <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">log</span>(or_hand) <span class="sc">+</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>) <span class="sc">*</span> <span class="fl">1.96</span> <span class="sc">*</span> se_hand)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>or_sys <span class="ot">&lt;-</span> <span class="fu">unlist</span>(adj[<span class="st">"Odds ratio, systematic"</span>, ])</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>or_tot <span class="ot">&lt;-</span> <span class="fu">unlist</span>(adj[<span class="st">"Odds ratio, total"</span>, ])</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>above1 <span class="ot">&lt;-</span> <span class="fu">mean</span>(prob<span class="sc">$</span>sim_df<span class="sc">$</span>tot_OR <span class="sc">&gt;</span> <span class="dv">1</span>)    <span class="co"># proportion of simulated odds ratios above 1</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">Analysis =</span> <span class="fu">c</span>(<span class="st">"Crude"</span>, <span class="st">"Simple correction, fixed sensitivities"</span>,</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"Probabilistic, uncertainty in the bias only"</span>,</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"Probabilistic, uncertainty in the bias and random error"</span>),</span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Odds ratio</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, <span class="fu">c</span>(crude_or<span class="sc">$</span>est, or_hand, or_sys[<span class="dv">1</span>], or_tot[<span class="dv">1</span>])),</span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">95% interval</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">"%.2f to %.2f"</span>, crude_or<span class="sc">$</span>lower, crude_or<span class="sc">$</span>upper),</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">sprintf</span>(<span class="st">"%.2f to %.2f"</span>, ci_hand[<span class="dv">1</span>], ci_hand[<span class="dv">2</span>]),</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">sprintf</span>(<span class="st">"%.2f to %.2f"</span>, or_sys[<span class="dv">2</span>], or_sys[<span class="dv">3</span>]),</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">sprintf</span>(<span class="st">"%.2f to %.2f"</span>, or_tot[<span class="dv">2</span>], or_tot[<span class="dv">3</span>])),</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Simulations above 1</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">""</span>, <span class="st">""</span>, <span class="st">""</span>, <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> above1))) <span class="sc">|&gt;</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-mis-probsens" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mis-probsens-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;10.10: Odds ratio for cancer, heart failure versus no heart failure, before and after correction for detection bias. The interval is a 95% CI for the first two rows and a 95% simulation interval for the probabilistic analyses.
+</figcaption>
+<div aria-describedby="tbl-mis-probsens-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 56%">
+<col style="width: 11%">
+<col style="width: 13%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Analysis</th>
+<th style="text-align: right;">Odds ratio</th>
+<th style="text-align: right;">95% interval</th>
+<th style="text-align: right;">Simulations above 1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Crude</td>
+<td style="text-align: right;">1.57</td>
+<td style="text-align: right;">0.98 to 2.49</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Simple correction, fixed sensitivities</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: right;">0.86 to 2.22</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Probabilistic, uncertainty in the bias only</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">1.26 to 1.57</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Probabilistic, uncertainty in the bias and random error</td>
+<td style="text-align: right;">1.41</td>
+<td style="text-align: right;">0.85 to 2.34</td>
+<td style="text-align: right;">91%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The third row of <a href="#tbl-mis-probsens" class="quarto-xref">Table&nbsp;<span>10.10</span></a> contains only our uncertainty about the sensitivities and specificities. The last row adds the random error of a study with 98 cancers, and is the one to compare with the crude interval. The median is slightly higher than in the simple correction because the specificity can now be below 1, which removes a few false diagnoses, relatively more of them in the group with the lower risk.</p>
+</section>
+<section id="sec-mis-interpretation" class="level3" data-number="10.5.6">
+<h3 data-number="10.5.6" class="anchored" data-anchor-id="sec-mis-interpretation"><span class="header-section-number">10.5.6</span> Interpretation</h3>
+<p>It would be easy to write that the signal has disappeared because the last interval includes 1. This would be wrong for two reasons. First, the crude interval (0.98 to 2.49) already included 1. Second, as discussed in <a href="05-statistical-inference.html" class="quarto-xref"><span>Chapter 5</span></a>, an interval that includes 1 is not evidence of no association. What the correction did was to shift the best estimate from 1.57 to 1.41. The data and our assumptions remain compatible with anything from a small reduction (0.85) to more than a doubling (2.34) of the odds of cancer, and 91% of the simulated odds ratios were above 1.</p>
+<p>What happens to the authors’ hazard ratio, which does account for follow-up and counts the time before the diagnosis of heart failure as unexposed? If the ratio of sensitivities also applied to the rates, the adjusted estimate would become about 1.71 × 0.8 / 0.9 = 1.52, with limits 1.07 × 0.8 / 0.9 = 0.95 and 2.73 × 0.8 / 0.9 = 2.43. This is an approximation. Here the lower limit does pass 1, but this small shift should not change our reading from an effect to no effect. The estimated association is weaker, and the data remain compatible with no association and with a more than doubled rate.</p>
+<p>Note we are not implying that quantitative bias analysis provides the exact unbiased answer. Its results depend on the assumed values, and here it corrects for only one bias. It does plainly show that the size of the association, and how compatible the data are with no association, depend on quite reasonable assumptions about the detection of cancer. In this sense QBA calls into question the rather definitive conclusion advanced by the authors, “Patients who develop HF after MI have an increased risk of cancer” <span class="citation" data-cites="Hasin2016">(<a href="references.html#ref-Hasin2016" role="doc-biblioref">10</a>)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Key points
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Always state which variable is misclassified, the exposure or the outcome, and in which groups the sensitivity and specificity apply.</li>
+<li>Counting immortal time as treated time makes the event rate of the treated spuriously low, and can reverse the direction of an association.</li>
+<li>Non-differential misclassification of a binary exposure, with errors independent of other errors, biases toward the null on average, but there are several exceptions, and it never guarantees that a given estimate is too small.</li>
+<li>Differential misclassification can bias in either direction. If sensitivity and specificity can be estimated, the bias can be calculated.</li>
+<li><code>epi.2by2()</code> and <code>episensr</code> need opposite table layouts. The odds ratio does not reveal the mistake, but the risk ratio does.</li>
+<li>A bias analysis shows how much an estimate moves under stated assumptions. Report the new estimate and its interval, not whether a threshold was crossed.</li>
+</ul>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body" role="list" style="display: none">
+<div id="ref-Porta2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">1. </div><div class="csl-right-inline">Porta M, editor. A dictionary of epidemiology [Internet]. 6th ed. Oxford: Oxford University Press; 2014. Available from: <a href="https://search.worldcat.org/oclc/878109125">https://search.worldcat.org/oclc/878109125</a></div>
+</div>
+<div id="ref-platt" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Hernan MA, Sauer BC, Hernandez-Diaz S, Platt R, Shrier I. Specifying a target trial prevents immortal time bias and other self-inflicted injuries in observational analyses. J Clin Epidemiol [Internet]. 2016;79:70–5. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/27237061">https://www.ncbi.nlm.nih.gov/pubmed/27237061</a></div>
+</div>
+<div id="ref-Yee2004" class="csl-entry" role="listitem">
+<div class="csl-left-margin">3. </div><div class="csl-right-inline">Yee A, Majumdar SR, Simpson SH, McAlister FA, Tsuyuki RT, Johnson JA. <a href="https://doi.org/10.1111/j.1464-5491.2004.01263.x">Statin use in type 2 diabetes mellitus is associated with a delay in starting insulin</a>. Diabet Med. 2004;21(9):962–7. </div>
+</div>
+<div id="ref-Levesque" class="csl-entry" role="listitem">
+<div class="csl-left-margin">4. </div><div class="csl-right-inline">Levesque LE, Hanley JA, Kezouh A, Suissa S. Problem of immortal time bias in cohort studies: Example using statins for preventing progression of diabetes. BMJ [Internet]. 2010;340:b5087. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/20228141">https://www.ncbi.nlm.nih.gov/pubmed/20228141</a></div>
+</div>
+<div id="ref-Yland2022" class="csl-entry" role="listitem">
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Yland JJ, Wesselink AK, Lash TL, Fox MP. <a href="https://doi.org/10.1093/aje/kwac035">Misconceptions about the direction of bias from nondifferential misclassification</a>. Am J Epidemiol. 2022;191(8):1485–95. </div>
+</div>
+<div id="ref-Jurek2005" class="csl-entry" role="listitem">
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Jurek AM, Greenland S, Maldonado G, Church TR. <a href="https://doi.org/10.1093/ije/dyi060">Proper interpretation of non-differential misclassification effects: Expectations vs observations</a>. Int J Epidemiol. 2005;34(3):680–7. </div>
+</div>
+<div id="ref-Dosemeci1990" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Dosemeci M, Wacholder S, Lubin JH. <a href="https://doi.org/10.1093/oxfordjournals.aje.a115716">Does nondifferential misclassification of exposure always bias a true effect toward the null value?</a> Am J Epidemiol. 1990;132(4):746–8. </div>
+</div>
+<div id="ref-Lash_book" class="csl-entry" role="listitem">
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">Lash TL, Fox MP, Fink AK. <a href="https://doi.org/10.1007/978-0-387-87959-8">Applying quantitative bias analysis to epidemiologic data</a>. New York: Springer; 2009. </div>
+</div>
+<div id="ref-Fox2021" class="csl-entry" role="listitem">
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">Fox MP, MacLehose RF, Lash TL. <a href="https://doi.org/10.1007/978-3-030-82673-4">Applying quantitative bias analysis to epidemiologic data</a>. 2nd ed. Cham: Springer; 2021. </div>
+</div>
+<div id="ref-Hasin2016" class="csl-entry" role="listitem">
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Hasin T, Gerber Y, Weston SA, Jiang R, Killian JM, Manemann SM, et al. <a href="https://doi.org/10.1016/j.jacc.2016.04.053">Heart failure after myocardial infarction is associated with increased risk of cancer</a>. J Am Coll Cardiol. 2016;68(3):265–71. </div>
+</div>
+<div id="ref-RN1597" class="csl-entry" role="listitem">
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Hasin T, Gerber Y, McNallan SM, Weston SA, Kushwaha SS, Nelson TJ, et al. Patients with heart failure have an increased risk of incident cancer. J Am Coll Cardiol [Internet]. 2013;62(10):881–6. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/23810869">https://www.ncbi.nlm.nih.gov/pubmed/23810869</a></div>
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+  const viewSource = window.document.getElementById('quarto-view-source') ||
+                     window.document.getElementById('quarto-code-tools-source');
+  if (viewSource) {
+    const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+    viewSource.addEventListener("click", function(e) {
+      if (sourceUrl) {
+        // rstudio viewer pane
+        if (/\bcapabilities=\b/.test(window.location)) {
+          window.open(sourceUrl);
+        } else {
+          window.location.href = sourceUrl;
+        }
+      } else {
+        const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+        modal.show();
+      }
+      return false;
+    });
+  }
+  function toggleCodeHandler(show) {
+    return function(e) {
+      const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+      for (let i=0; i<detailsSrc.length; i++) {
+        const details = detailsSrc[i].parentElement;
+        if (show) {
+          details.open = true;
+        } else {
+          details.removeAttribute("open");
+        }
+      }
+      const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+      const fromCls = show ? "hidden" : "unhidden";
+      const toCls = show ? "unhidden" : "hidden";
+      for (let i=0; i<cellCodeDivs.length; i++) {
+        const codeDiv = cellCodeDivs[i];
+        if (codeDiv.classList.contains(fromCls)) {
+          codeDiv.classList.remove(fromCls);
+          codeDiv.classList.add(toCls);
+        } 
+      }
+      return false;
+    }
+  }
+  const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+  if (hideAllCode) {
+    hideAllCode.addEventListener("click", toggleCodeHandler(false));
+  }
+  const showAllCode = window.document.getElementById("quarto-show-all-code");
+  if (showAllCode) {
+    showAllCode.addEventListener("click", toggleCodeHandler(true));
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./09-selection-bias.html" class="pagination-link" aria-label="Selection bias">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./references.html" class="pagination-link" aria-label="References">
+        <span class="nav-page-text">References</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

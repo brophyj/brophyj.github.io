@@ -78,5 +78,6 @@ ii) Pharmacoepidemiology study using Quebec administrative databases (manuscript
 
 # (Mostly) Clinical Epidemiology with R      
 
-This is some introductory teaching material related to [clinical epidemiology using R](https://bookdown.org/jbrophy115/bookdown-clinepi/).     
-Hopefully at some point this material will be updated, expanded and repackaged using **Quarto** 
+A free online textbook, in 10 chapters, on the methods of clinical epidemiology for graduate students and clinical residents. It covers data visualization, measures of association, statistical inference, study designs, causal diagrams, confounding, selection bias and misclassification, with all the R code shown and explained. This is the revised 2026 version of a book first written in 2021.
+
+[**Read the book**](clinical-epidemiology/index.html)

@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>References – (Mostly) Clinical Epidemiology with R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10-misclassification.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b419b81bbc74f6972d1e491a8c5f3015.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./references.html">References</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">(Mostly) Clinical Epidemiology with R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-introduction-to-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-data-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis - Data visualization</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Measures and inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-measures-of-association.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Contingency tables, measures of association &amp; R packages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-statistical-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistical inference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Designs and causal inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-study-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-causal-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Causal inference and directed acyclic graphs (DAGs)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Biases</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-confounding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Confounding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-selection-bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-misclassification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">References</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div id="refs" class="references csl-bib-body" role="list">
+<div id="ref-Gordis" class="csl-entry" role="listitem">
+<div class="csl-left-margin">1. </div><div class="csl-right-inline">Celentano DD, Szklo M, Farag YMK. Gordis
+epidemiology [Internet]. 7th ed. Philadelphia, PA: Elsevier; 2025.
+Available from: <a href="https://shop.elsevier.com/books/gordis-epidemiology/celentano/9780323877756">https://shop.elsevier.com/books/gordis-epidemiology/celentano/9780323877756</a></div>
+</div>
+<div id="ref-Rothman" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Rothman KJ, Huybrechts KF, Murray EJ.
+Epidemiology: An introduction [Internet]. 3rd ed. New York, NY: Oxford
+University Press; 2024. Available from: <a href="https://www.oupjapan.co.jp/en/products/detail/65273">https://www.oupjapan.co.jp/en/products/detail/65273</a></div>
+</div>
+<div id="ref-RGL" class="csl-entry" role="listitem">
+<div class="csl-left-margin">3. </div><div class="csl-right-inline">Lash
+TL, VanderWeele TJ, Haneuse S, Rothman KJ. Modern epidemiology
+[Internet]. 4th ed. Philadelphia, PA: Wolters Kluwer; 2021. Available
+from: <a href="https://search.worldcat.org/title/Modern-epidemiology/oclc/1236198056">https://search.worldcat.org/title/Modern-epidemiology/oclc/1236198056</a></div>
+</div>
+<div id="ref-SN" class="csl-entry" role="listitem">
+<div class="csl-left-margin">4. </div><div class="csl-right-inline">Szklo M, Nieto FJ. Epidemiology: Beyond the
+basics [Internet]. 4th ed. Burlington, MA: Jones &amp; Bartlett
+Learning; 2019. Available from: <a href="https://search.worldcat.org/oclc/1019839414">https://search.worldcat.org/oclc/1019839414</a></div>
+</div>
+<div id="ref-Prasad" class="csl-entry" role="listitem">
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Kim
+C, Prasad V. Cancer drugs approved on the basis of a surrogate end point
+and subsequent overall survival: An analysis of 5 years of US food and
+drug administration approvals. JAMA Internal Medicine [Internet].
+2015;175(12):1992–4. Available from: <a href="https://doi.org/10.1001/jamainternmed.2015.5868">https://doi.org/10.1001/jamainternmed.2015.5868</a></div>
+</div>
+<div id="ref-econ" class="csl-entry" role="listitem">
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Worth a thousand words. The Economist
+[Internet]. 2007 Dec; Available from: <a href="https://www.economist.com/christmas-specials/2013/10/07/worth-a-thousand-words">https://www.economist.com/christmas-specials/2013/10/07/worth-a-thousand-words</a></div>
+</div>
+<div id="ref-Last" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Last
+JM, editor. A dictionary of epidemiology [Internet]. 4th ed. New York,
+NY: Oxford University Press; 2001. Available from: <a href="https://link.springer.com/referenceworkentry/10.1007/978-1-4020-5614-7_1006">https://link.springer.com/referenceworkentry/10.1007/978-1-4020-5614-7_1006</a></div>
+</div>
+<div id="ref-Hernan_book" class="csl-entry" role="listitem">
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">Hernán MA, Robins JM. Causal inference: What if
+[Internet]. Boca Raton: Chapman &amp; Hall/CRC; 2020. Available from: <a href="https://miguelhernan.org/whatifbook">https://miguelhernan.org/whatifbook</a></div>
+</div>
+<div id="ref-Westreich" class="csl-entry" role="listitem">
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">Westreich D. Epidemiology by design: A causal
+approach to the health sciences [Internet]. New York: Oxford University
+Press; 2019. Available from: <a href="https://academic.oup.com/book/32358">https://academic.oup.com/book/32358</a></div>
+</div>
+<div id="ref-Pearl_causality" class="csl-entry" role="listitem">
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Pearl J. <a href="https://doi.org/10.1017/CBO9780511803161">Causality: Models,
+reasoning, and inference</a>. 2nd ed. Cambridge: Cambridge University
+Press; 2009. </div>
+</div>
+<div id="ref-pearl_intro" class="csl-entry" role="listitem">
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Pearl J, Glymour M, Jewell NP. Causal inference
+in statistics: A primer [Internet]. Chichester: John Wiley &amp; Sons;
+2016. Available from: <a href="https://bayes.cs.ucla.edu/PRIMER/primer-ch1.pdf">https://bayes.cs.ucla.edu/PRIMER/primer-ch1.pdf</a></div>
+</div>
+<div id="ref-cword" class="csl-entry" role="listitem">
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">Hernan MA. The c-word: Scientific euphemisms do
+not improve causal inference from observational data. Am J Public Health
+[Internet]. 2018;108(5):616–9. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/29565659">https://www.ncbi.nlm.nih.gov/pubmed/29565659</a></div>
+</div>
+<div id="ref-emulate" class="csl-entry" role="listitem">
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">Hernan MA, Robins JM. Using big data to emulate
+a target trial when a randomized trial is not available. Am J Epidemiol
+[Internet]. 2016;183(8):758–64. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/26994063">https://www.ncbi.nlm.nih.gov/pubmed/26994063</a></div>
+</div>
+<div id="ref-Knol" class="csl-entry" role="listitem">
+<div class="csl-left-margin">14. </div><div class="csl-right-inline">Knol MJ, Vandenbroucke JP, Scott P, Egger M.
+What do case-control studies estimate? Survey of methods and assumptions
+in published case-control research. Am J Epidemiol [Internet].
+2008;168(9):1073–81. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/18794220">https://www.ncbi.nlm.nih.gov/pubmed/18794220</a></div>
+</div>
+<div id="ref-Wakefield" class="csl-entry" role="listitem">
+<div class="csl-left-margin">15. </div><div class="csl-right-inline">Wakefield AJ, Murch SH, Anthony A, Linnell J,
+Casson DM, Malik M, et al. <a href="https://doi.org/10.1016/s0140-6736(97)11096-0"><span>RETRACTED</span>:
+<span>Ileal</span>-lymphoid-nodular hyperplasia, non-specific colitis,
+and pervasive developmental disorder in children</a>. Lancet.
+1998;351(9103):637–41. </div>
+</div>
+<div id="ref-Goodman1" class="csl-entry" role="listitem">
+<div class="csl-left-margin">16. </div><div class="csl-right-inline">Goodman SN. Toward evidence-based medical
+statistics. 1: The p value fallacy. Ann Intern Med [Internet].
+1999;130(12):995–1004. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/10383371">https://www.ncbi.nlm.nih.gov/pubmed/10383371</a></div>
+</div>
+<div id="ref-Goodman2" class="csl-entry" role="listitem">
+<div class="csl-left-margin">17. </div><div class="csl-right-inline">Goodman SN. Toward evidence-based medical
+statistics. 2: The bayes factor. Ann Intern Med [Internet].
+1999;130(12):1005–13. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/10383350">https://www.ncbi.nlm.nih.gov/pubmed/10383350</a></div>
+</div>
+<div id="ref-pvalue" class="csl-entry" role="listitem">
+<div class="csl-left-margin">18. </div><div class="csl-right-inline">Wasserstein RL, Schirm AL, Lazar NA. <a href="https://doi.org/10.1080/00031305.2019.1583913">Moving to a world
+beyond <span>“p &lt; 0.05”</span></a>. The American Statistician.
+2019;73(sup1):1–19. </div>
+</div>
+<div id="ref-retire" class="csl-entry" role="listitem">
+<div class="csl-left-margin">19. </div><div class="csl-right-inline">Amrhein V, Greenland S, McShane B. <a href="https://doi.org/10.1038/d41586-019-00857-9">Retire statistical
+significance</a>. Nature. 2019;567(7748):305–7. </div>
+</div>
+<div id="ref-Gelman_false" class="csl-entry" role="listitem">
+<div class="csl-left-margin">20. </div><div class="csl-right-inline">Gelman A. Confirmationist and falsificationist
+paradigms of science [Internet]. 2014. Available from: <a href="https://statmodeling.stat.columbia.edu/2014/09/05/confirmationist-falsificationist-paradigms-science/">https://statmodeling.stat.columbia.edu/2014/09/05/confirmationist-falsificationist-paradigms-science/</a></div>
+</div>
+<div id="ref-Gelman06" class="csl-entry" role="listitem">
+<div class="csl-left-margin">21. </div><div class="csl-right-inline">Gelman A, Stern H. <a href="https://doi.org/10.1198/000313006X152649">The difference between
+<span>“significant”</span> and <span>“not significant”</span> is not
+itself statistically significant</a>. The American Statistician.
+2006;60(4):328–31. </div>
+</div>
+<div id="ref-Greenland_17" class="csl-entry" role="listitem">
+<div class="csl-left-margin">22. </div><div class="csl-right-inline">Greenland S. Invited commentary: The need for
+cognitive science in methodology. Am J Epidemiol [Internet].
+2017;186(6):639–45. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/28938712">https://www.ncbi.nlm.nih.gov/pubmed/28938712</a></div>
+</div>
+<div id="ref-Wasserstein_16" class="csl-entry" role="listitem">
+<div class="csl-left-margin">23. </div><div class="csl-right-inline">Wasserstein RL, Lazar NA. <a href="https://doi.org/10.1080/00031305.2016.1154108">The
+<span>ASA</span>’s statement on p-values: Context, process, and
+purpose</a>. The American Statistician. 2016;70(2):129–33. </div>
+</div>
+<div id="ref-Rafi" class="csl-entry" role="listitem">
+<div class="csl-left-margin">24. </div><div class="csl-right-inline">Rafi Z, Greenland S. Semantic and cognitive
+tools to aid statistical science: Replace confidence and significance by
+compatibility and surprise. BMC Med Res Methodol [Internet].
+2020;20(1):244. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/32998683">https://www.ncbi.nlm.nih.gov/pubmed/32998683</a></div>
+</div>
+<div id="ref-Gelman_book" class="csl-entry" role="listitem">
+<div class="csl-left-margin">25. </div><div class="csl-right-inline">Gelman A, Carlin JB, Stern HS, Dunson DB,
+Vehtari A, Rubin DB. Bayesian data analysis [Internet]. 3rd ed. Boca
+Raton: CRC Press; 2014. Available from: <a href="https://sites.stat.columbia.edu/gelman/book">https://sites.stat.columbia.edu/gelman/book</a></div>
+</div>
+<div id="ref-thinking" class="csl-entry" role="listitem">
+<div class="csl-left-margin">26. </div><div class="csl-right-inline">Kahneman D. Thinking, fast and slow [Internet].
+New York: Farrar, Straus; Giroux; 2011. Available from: <a href="https://academic.macmillan.com/academictrade/9780374533557/thinkingfastandslow">https://academic.macmillan.com/academictrade/9780374533557/thinkingfastandslow</a></div>
+</div>
+<div id="ref-GG" class="csl-entry" role="listitem">
+<div class="csl-left-margin">27. </div><div class="csl-right-inline">Goodman S, Greenland S. Why most published
+research findings are false: Problems in the analysis. PLoS Med
+[Internet]. 2007;4(4):e168. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/17456002">https://www.ncbi.nlm.nih.gov/pubmed/17456002</a></div>
+</div>
+<div id="ref-Smith2020b" class="csl-entry" role="listitem">
+<div class="csl-left-margin">28. </div><div class="csl-right-inline">Smith LH. <a href="https://doi.org/10.1007/s40471-020-00241-6">Selection mechanisms
+and their consequences: Understanding and addressing selection bias</a>.
+Current Epidemiology Reports. 2020;7:179–89. </div>
+</div>
+<div id="ref-Haneuse" class="csl-entry" role="listitem">
+<div class="csl-left-margin">29. </div><div class="csl-right-inline">Haneuse S. Distinguishing selection bias and
+confounding bias in comparative effectiveness research. Med Care
+[Internet]. 2016;54(4):e23–9. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/24309675">https://www.ncbi.nlm.nih.gov/pubmed/24309675</a></div>
+</div>
+<div id="ref-Hernan_04" class="csl-entry" role="listitem">
+<div class="csl-left-margin">30. </div><div class="csl-right-inline">Hernan MA, Hernandez-Diaz S, Robins JM. A
+structural approach to selection bias. Epidemiology [Internet].
+2004;15(5):615–25. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/15308962">https://www.ncbi.nlm.nih.gov/pubmed/15308962</a></div>
+</div>
+<div id="ref-platt" class="csl-entry" role="listitem">
+<div class="csl-left-margin">31. </div><div class="csl-right-inline">Hernan MA, Sauer BC, Hernandez-Diaz S, Platt R,
+Shrier I. Specifying a target trial prevents immortal time bias and
+other self-inflicted injuries in observational analyses. J Clin
+Epidemiol [Internet]. 2016;79:70–5. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/27237061">https://www.ncbi.nlm.nih.gov/pubmed/27237061</a></div>
+</div>
+<div id="ref-Levesque" class="csl-entry" role="listitem">
+<div class="csl-left-margin">32. </div><div class="csl-right-inline">Levesque LE, Hanley JA, Kezouh A, Suissa S.
+Problem of immortal time bias in cohort studies: Example using statins
+for preventing progression of diabetes. BMJ [Internet]. 2010;340:b5087.
+Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/20228141">https://www.ncbi.nlm.nih.gov/pubmed/20228141</a></div>
+</div>
+<div id="ref-Lash_book" class="csl-entry" role="listitem">
+<div class="csl-left-margin">33. </div><div class="csl-right-inline">Lash TL, Fox MP, Fink AK. <a href="https://doi.org/10.1007/978-0-387-87959-8">Applying quantitative
+bias analysis to epidemiologic data</a>. New York: Springer; 2009.
+</div>
+</div>
+<div id="ref-RN1597" class="csl-entry" role="listitem">
+<div class="csl-left-margin">34. </div><div class="csl-right-inline">Hasin T, Gerber Y, McNallan SM, Weston SA,
+Kushwaha SS, Nelson TJ, et al. Patients with heart failure have an
+increased risk of incident cancer. J Am Coll Cardiol [Internet].
+2013;62(10):881–6. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/23810869">https://www.ncbi.nlm.nih.gov/pubmed/23810869</a></div>
+</div>
+<div id="ref-Greenland_Robins_88" class="csl-entry" role="listitem">
+<div class="csl-left-margin">35. </div><div class="csl-right-inline">Greenland S, Robins JM. <a href="https://doi.org/10.1093/oxfordjournals.aje.a115073">Conceptual
+problems in the definition and interpretation of attributable
+fractions</a>. American Journal of Epidemiology. 1988;128(6):1185–97.
+</div>
+</div>
+<div id="ref-Rockhill_98" class="csl-entry" role="listitem">
+<div class="csl-left-margin">36. </div><div class="csl-right-inline">Rockhill B, Newman B, Weinberg C. <a href="https://doi.org/10.2105/ajph.88.1.15">Use and misuse of population
+attributable fractions</a>. American Journal of Public Health.
+1998;88(1):15–9. </div>
+</div>
+<div id="ref-Darrow_11" class="csl-entry" role="listitem">
+<div class="csl-left-margin">37. </div><div class="csl-right-inline">Darrow LA, Steenland NK. <a href="https://doi.org/10.1097/EDE.0b013e3181fce49b">Confounding and bias
+in the attributable fraction</a>. Epidemiology. 2011;22(1):53–8. </div>
+</div>
+<div id="ref-Fay_97" class="csl-entry" role="listitem">
+<div class="csl-left-margin">38. </div><div class="csl-right-inline">Fay
+MP, Feuer EJ. Confidence intervals for directly standardized rates: A
+method based on the gamma distribution. Statistics in Medicine
+[Internet]. 1997;16(7):791–801. Available from: <a href="https://pubmed.ncbi.nlm.nih.gov/9131766/">https://pubmed.ncbi.nlm.nih.gov/9131766/</a></div>
+</div>
+<div id="ref-Hosmer_08" class="csl-entry" role="listitem">
+<div class="csl-left-margin">39. </div><div class="csl-right-inline">Hosmer DW, Lemeshow S, May S. Applied survival
+analysis: Regression modeling of time-to-event data [Internet]. 2nd ed.
+Hoboken, NJ: Wiley-Interscience; 2008. Available from: <a href="https://www.stata.com/bookstore/applied-survival-analysis/">https://www.stata.com/bookstore/applied-survival-analysis/</a></div>
+</div>
+<div id="ref-Schmidt2011" class="csl-entry" role="listitem">
+<div class="csl-left-margin">40. </div><div class="csl-right-inline">Schmidt M, Christiansen CF, Mehnert F, Rothman
+KJ, Sørensen HT. <a href="https://doi.org/10.1136/bmj.d3450">Non-steroidal anti-inflammatory
+drug use and risk of atrial fibrillation or flutter: Population based
+case-control study</a>. BMJ. 2011;343:d3450. </div>
+</div>
+<div id="ref-Chao2013" class="csl-entry" role="listitem">
+<div class="csl-left-margin">41. </div><div class="csl-right-inline">Chao TF, Liu CJ, Chen SJ, Wang KL, Lin YJ,
+Chang SL, et al. <a href="https://doi.org/10.1016/j.ijcard.2012.09.058">The association
+between the use of non-steroidal anti-inflammatory drugs and atrial
+fibrillation: A nationwide case-control study</a>. Int J Cardiol.
+2013;168(1):312–6. </div>
+</div>
+<div id="ref-Schmidt2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">42. </div><div class="csl-right-inline">Schmidt M, Rothman KJ. <a href="https://doi.org/10.1016/j.ijcard.2014.09.205">Mistaken inference
+caused by reliance on and misinterpretation of a significance test</a>.
+Int J Cardiol. 2014;177(3):1089–90. </div>
+</div>
+<div id="ref-Altman2003" class="csl-entry" role="listitem">
+<div class="csl-left-margin">43. </div><div class="csl-right-inline">Altman DG, Bland JM. <a href="https://doi.org/10.1136/bmj.326.7382.219">Interaction revisited:
+The difference between two estimates</a>. BMJ. 2003;326(7382):219.
+</div>
+</div>
+<div id="ref-STICH2011" class="csl-entry" role="listitem">
+<div class="csl-left-margin">44. </div><div class="csl-right-inline">Velazquez EJ, Lee KL, Deja MA, Jain A, Sopko G,
+Marchenko A, et al. <a href="https://doi.org/10.1056/NEJMoa1100356">Coronary-artery bypass
+surgery in patients with left ventricular dysfunction</a>. N Engl J Med.
+2011;364(17):1607–16. </div>
+</div>
+<div id="ref-STICH2016" class="csl-entry" role="listitem">
+<div class="csl-left-margin">45. </div><div class="csl-right-inline">Velazquez EJ, Lee KL, Jones RH, Al-Khalidi HR,
+Hill JA, Panza JA, et al. <a href="https://doi.org/10.1056/NEJMoa1602001">Coronary-artery bypass
+surgery in patients with ischemic cardiomyopathy</a>. N Engl J Med.
+2016;374(16):1511–20. </div>
+</div>
+<div id="ref-Menees2013" class="csl-entry" role="listitem">
+<div class="csl-left-margin">46. </div><div class="csl-right-inline">Menees DS, Peterson ED, Wang Y, Curtis JP,
+Messenger JC, Rumsfeld JS, et al. <a href="https://doi.org/10.1056/NEJMoa1208200">Door-to-balloon time and
+mortality among patients undergoing primary PCI</a>. N Engl J Med.
+2013;369(10):901–9. </div>
+</div>
+<div id="ref-Carpenter2005" class="csl-entry" role="listitem">
+<div class="csl-left-margin">47. </div><div class="csl-right-inline">Carpenter RG, Waite A, Coombs RC, Daman-Willems
+C, McKenzie A, Huber J, et al. <a href="https://doi.org/10.1016/S0140-6736(04)17662-9">Repeat sudden
+unexpected and unexplained infant deaths: Natural or unnatural?</a>
+Lancet. 2005;365(9453):29–35. </div>
+</div>
+<div id="ref-Campbell2008" class="csl-entry" role="listitem">
+<div class="csl-left-margin">48. </div><div class="csl-right-inline">Campbell MJ, Hall D, Stephenson T, Bacon C,
+Madan J. <a href="https://doi.org/10.1136/adc.2007.121350">Recurrence
+rates for sudden infant death syndrome (SIDS): The importance of risk
+stratification</a>. Arch Dis Child. 2008;93(11):936–9. </div>
+</div>
+<div id="ref-Garstang2020" class="csl-entry" role="listitem">
+<div class="csl-left-margin">49. </div><div class="csl-right-inline">Garstang JJ, Campbell MJ, Cohen MC, Coombs RC,
+Daman Willems C, McKenzie A, et al. <a href="https://doi.org/10.1136/archdischild-2019-318379">Recurrent sudden
+unexpected death in infancy: A case series of sibling deaths</a>. Arch
+Dis Child. 2020;105(10):945–50. </div>
+</div>
+<div id="ref-Ioannidis2005" class="csl-entry" role="listitem">
+<div class="csl-left-margin">50. </div><div class="csl-right-inline">Ioannidis JPA. <a href="https://doi.org/10.1371/journal.pmed.0020124">Why most published
+research findings are false</a>. PLoS Med. 2005;2(8):e124. </div>
+</div>
+<div id="ref-Ioannidis2022" class="csl-entry" role="listitem">
+<div class="csl-left-margin">51. </div><div class="csl-right-inline">Ioannidis JPA. <a href="https://doi.org/10.1371/journal.pmed.1004085">Correction: Why most
+published research findings are false</a>. PLoS Med.
+2022;19(8):e1004085. </div>
+</div>
+<div id="ref-Djulbegovic2012" class="csl-entry" role="listitem">
+<div class="csl-left-margin">52. </div><div class="csl-right-inline">Djulbegovic B, Kumar A, Glasziou PP, Perera R,
+Reljic T, Dent L, et al. <a href="https://doi.org/10.1002/14651858.MR000024.pub3">New treatments
+compared to established treatments in randomized trials</a>. Cochrane
+Database Syst Rev. 2012;10:MR000024. </div>
+</div>
+<div id="ref-LeeWagenmakers" class="csl-entry" role="listitem">
+<div class="csl-left-margin">53. </div><div class="csl-right-inline">Lee
+MD, Wagenmakers E-J. <a href="https://doi.org/10.1017/CBO9781139087759">Bayesian cognitive
+modeling: A practical course</a>. Cambridge: Cambridge University Press;
+2013. </div>
+</div>
+<div id="ref-Altman1995" class="csl-entry" role="listitem">
+<div class="csl-left-margin">54. </div><div class="csl-right-inline">Altman DG, Bland JM. <a href="https://doi.org/10.1136/bmj.311.7003.485">Absence of evidence is
+not evidence of absence</a>. BMJ. 1995;311(7003):485. </div>
+</div>
+<div id="ref-Mangel1984" class="csl-entry" role="listitem">
+<div class="csl-left-margin">55. </div><div class="csl-right-inline">Mangel M, Samaniego FJ. <a href="https://doi.org/10.1080/01621459.1984.10478038">Abraham wald’s
+work on aircraft survivability</a>. J Am Stat Assoc.
+1984;79(386):259–67. </div>
+</div>
+<div id="ref-Wald1980" class="csl-entry" role="listitem">
+<div class="csl-left-margin">56. </div><div class="csl-right-inline">Wald A. A method of estimating plane
+vulnerability based on damage of survivors [Internet]. Center for Naval
+Analyses; 1980. Report No.: CRC 432. Available from: <a href="https://apps.dtic.mil/sti/pdfs/ADA091073.pdf">https://apps.dtic.mil/sti/pdfs/ADA091073.pdf</a></div>
+</div>
+<div id="ref-Berkson2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">57. </div><div class="csl-right-inline">Berkson J. <a href="https://doi.org/10.1093/ije/dyu022">Limitations of the application
+of fourfold table analysis to hospital data</a>. Int J Epidemiol.
+2014;43(2):511–5. </div>
+</div>
+<div id="ref-Snoep2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">58. </div><div class="csl-right-inline">Snoep JD, Morabia A, Hernández-Dı́az S, Hernán
+MA, Vandenbroucke JP. <a href="https://doi.org/10.1093/ije/dyu026">Commentary: A structural
+approach to berkson’s fallacy and a guide to a history of opinions about
+it</a>. Int J Epidemiol. 2014;43(2):515–21. </div>
+</div>
+<div id="ref-Hughes2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">59. </div><div class="csl-right-inline">Hughes RA, Heron J, Sterne JAC, Tilling K. <a href="https://doi.org/10.1093/ije/dyz032">Accounting for missing data in
+statistical analyses: Multiple imputation is not always the answer</a>.
+Int J Epidemiol. 2019;48(4):1294–304. </div>
+</div>
+<div id="ref-Ray2003" class="csl-entry" role="listitem">
+<div class="csl-left-margin">60. </div><div class="csl-right-inline">Ray
+WA. <a href="https://doi.org/10.1093/aje/kwg231">Evaluating medication
+effects outside of clinical trials: New-user designs</a>. Am J
+Epidemiol. 2003;158(9):915–20. </div>
+</div>
+<div id="ref-Banack2015" class="csl-entry" role="listitem">
+<div class="csl-left-margin">61. </div><div class="csl-right-inline">Banack HR, Kaufman JS. <a href="https://doi.org/10.1016/j.annepidem.2015.02.008">Does selection
+bias explain the obesity paradox among individuals with cardiovascular
+disease?</a> Ann Epidemiol. 2015;25(5):342–9. </div>
+</div>
+<div id="ref-Sperrin2016" class="csl-entry" role="listitem">
+<div class="csl-left-margin">62. </div><div class="csl-right-inline">Sperrin M, Candlish J, Badrick E, Renehan A,
+Buchan I. <a href="https://doi.org/10.1097/EDE.0000000000000493">Collider bias is
+only a partial explanation for the obesity paradox</a>. Epidemiology.
+2016;27(4):525–30. </div>
+</div>
+<div id="ref-Dahabreh2011" class="csl-entry" role="listitem">
+<div class="csl-left-margin">63. </div><div class="csl-right-inline">Dahabreh IJ, Kent DM. <a href="https://doi.org/10.1001/jama.2011.163">Index event bias as an
+explanation for the paradoxes of recurrence risk research</a>. JAMA.
+2011;305(8):822–3. </div>
+</div>
+<div id="ref-Canto2011" class="csl-entry" role="listitem">
+<div class="csl-left-margin">64. </div><div class="csl-right-inline">Canto JG, Kiefe CI, Rogers WJ, Peterson ED,
+Frederick PD, French WJ, et al. <a href="https://doi.org/10.1001/jama.2011.1654">Number of coronary heart
+disease risk factors and mortality in patients with first myocardial
+infarction</a>. JAMA. 2011;306(19):2120–7. </div>
+</div>
+<div id="ref-Suissa2008" class="csl-entry" role="listitem">
+<div class="csl-left-margin">65. </div><div class="csl-right-inline">Suissa S. <a href="https://doi.org/10.1093/aje/kwm324">Immortal time bias in
+pharmaco-epidemiology</a>. Am J Epidemiol. 2008;167(4):492–9. </div>
+</div>
+<div id="ref-Hasin2016" class="csl-entry" role="listitem">
+<div class="csl-left-margin">66. </div><div class="csl-right-inline">Hasin T, Gerber Y, Weston SA, Jiang R, Killian
+JM, Manemann SM, et al. <a href="https://doi.org/10.1016/j.jacc.2016.04.053">Heart failure after
+myocardial infarction is associated with increased risk of cancer</a>. J
+Am Coll Cardiol. 2016;68(3):265–71. </div>
+</div>
+<div id="ref-Yee2004" class="csl-entry" role="listitem">
+<div class="csl-left-margin">67. </div><div class="csl-right-inline">Yee
+A, Majumdar SR, Simpson SH, McAlister FA, Tsuyuki RT, Johnson JA. <a href="https://doi.org/10.1111/j.1464-5491.2004.01263.x">Statin use in
+type 2 diabetes mellitus is associated with a delay in starting
+insulin</a>. Diabet Med. 2004;21(9):962–7. </div>
+</div>
+<div id="ref-Yland2022" class="csl-entry" role="listitem">
+<div class="csl-left-margin">68. </div><div class="csl-right-inline">Yland JJ, Wesselink AK, Lash TL, Fox MP. <a href="https://doi.org/10.1093/aje/kwac035">Misconceptions about the
+direction of bias from nondifferential misclassification</a>. Am J
+Epidemiol. 2022;191(8):1485–95. </div>
+</div>
+<div id="ref-Jurek2005" class="csl-entry" role="listitem">
+<div class="csl-left-margin">69. </div><div class="csl-right-inline">Jurek AM, Greenland S, Maldonado G, Church TR.
+<a href="https://doi.org/10.1093/ije/dyi060">Proper interpretation of
+non-differential misclassification effects: Expectations vs
+observations</a>. Int J Epidemiol. 2005;34(3):680–7. </div>
+</div>
+<div id="ref-Dosemeci1990" class="csl-entry" role="listitem">
+<div class="csl-left-margin">70. </div><div class="csl-right-inline">Dosemeci M, Wacholder S, Lubin JH. <a href="https://doi.org/10.1093/oxfordjournals.aje.a115716">Does
+nondifferential misclassification of exposure always bias a true effect
+toward the null value?</a> Am J Epidemiol. 1990;132(4):746–8. </div>
+</div>
+<div id="ref-Porta2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">71. </div><div class="csl-right-inline">Porta M, editor. A dictionary of epidemiology
+[Internet]. 6th ed. Oxford: Oxford University Press; 2014. Available
+from: <a href="https://search.worldcat.org/oclc/878109125">https://search.worldcat.org/oclc/878109125</a></div>
+</div>
+<div id="ref-Fox2021" class="csl-entry" role="listitem">
+<div class="csl-left-margin">72. </div><div class="csl-right-inline">Fox
+MP, MacLehose RF, Lash TL. <a href="https://doi.org/10.1007/978-3-030-82673-4">Applying quantitative
+bias analysis to epidemiologic data</a>. 2nd ed. Cham: Springer; 2021.
+</div>
+</div>
+<div id="ref-Rosenbaum1983" class="csl-entry" role="listitem">
+<div class="csl-left-margin">73. </div><div class="csl-right-inline">Rosenbaum PR, Rubin DB. <a href="https://doi.org/10.1093/biomet/70.1.41">The central role of the
+propensity score in observational studies for causal effects</a>.
+Biometrika. 1983;70(1):41–55. </div>
+</div>
+<div id="ref-Cole2009" class="csl-entry" role="listitem">
+<div class="csl-left-margin">74. </div><div class="csl-right-inline">Cole SR, Frangakis CE. <a href="https://doi.org/10.1097/EDE.0b013e31818ef366">The consistency
+statement in causal inference: A definition or an assumption?</a>
+Epidemiology. 2009;20(1):3–5. </div>
+</div>
+<div id="ref-Greenland1999" class="csl-entry" role="listitem">
+<div class="csl-left-margin">75. </div><div class="csl-right-inline">Greenland S, Robins JM, Pearl J. <a href="https://doi.org/10.1214/ss/1009211805">Confounding and
+collapsibility in causal inference</a>. Statistical Science.
+1999;14(1):29–46. </div>
+</div>
+<div id="ref-Choi2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">76. </div><div class="csl-right-inline">Choi HK, Nguyen US, Niu J, Danaei G, Zhang Y.
+<a href="https://doi.org/10.1038/nrrheum.2014.36">Selection bias in
+rheumatic disease research</a>. Nat Rev Rheumatol. 2014;10(7):403–12.
+</div>
+</div>
+<div id="ref-Connors1996" class="csl-entry" role="listitem">
+<div class="csl-left-margin">77. </div><div class="csl-right-inline">Connors AF, Speroff T, Dawson NV, Thomas C,
+Harrell FE, Wagner D, et al. <a href="https://doi.org/10.1001/jama.276.11.889">The effectiveness of
+right heart catheterization in the initial care of critically ill
+patients</a>. JAMA. 1996;276(11):889–97. </div>
+</div>
+<div id="ref-VanderWeele2017" class="csl-entry" role="listitem">
+<div class="csl-left-margin">78. </div><div class="csl-right-inline">VanderWeele TJ, Ding P. <a href="https://doi.org/10.7326/M16-2607">Sensitivity analysis in
+observational research: Introducing the <span>E</span>-value</a>. Annals
+of Internal Medicine. 2017;167(4):268–74. </div>
+</div>
+<div id="ref-VanderWeele2013" class="csl-entry" role="listitem">
+<div class="csl-left-margin">79. </div><div class="csl-right-inline">VanderWeele TJ, Shpitser I. <a href="https://doi.org/10.1214/12-aos1058">On the definition of a
+confounder</a>. Annals of Statistics. 2013;41(1):196–220. </div>
+</div>
+<div id="ref-Cole2008" class="csl-entry" role="listitem">
+<div class="csl-left-margin">80. </div><div class="csl-right-inline">Cole SR, Hernán MA. <a href="https://doi.org/10.1093/aje/kwn164">Constructing inverse
+probability weights for marginal structural models</a>. American Journal
+of Epidemiology. 2008;168(6):656–64. </div>
+</div>
+<div id="ref-Austin2016" class="csl-entry" role="listitem">
+<div class="csl-left-margin">81. </div><div class="csl-right-inline">Austin PC. <a href="https://doi.org/10.1002/sim.7084">Variance estimation when using
+inverse probability of treatment weighting (<span>IPTW</span>) with
+survival analysis</a>. Statistics in Medicine. 2016;35(30):5642–55.
+</div>
+</div>
+<div id="ref-Rajaram2013" class="csl-entry" role="listitem">
+<div class="csl-left-margin">82. </div><div class="csl-right-inline">Rajaram SS, Desai NK, Kalra A, Gajera M,
+Cavanaugh SK, Brampton W, et al. <a href="https://doi.org/10.1002/14651858.CD003408.pub3">Pulmonary artery
+catheters for adult patients in intensive care</a>. Cochrane Database of
+Systematic Reviews. 2013;2013(2):CD003408. </div>
+</div>
+<div id="ref-Reifeis2022" class="csl-entry" role="listitem">
+<div class="csl-left-margin">83. </div><div class="csl-right-inline">Reifeis SA, Hudgens MG. <a href="https://doi.org/10.1093/aje/kwac014">On variance of the treatment
+effect in the treated when estimated by inverse probability
+weighting</a>. American Journal of Epidemiology. 2022;191(6):1092–7.
+</div>
+</div>
+<div id="ref-Brophy2026" class="csl-entry" role="listitem">
+<div class="csl-left-margin">84. </div><div class="csl-right-inline">Brophy JM. <a href="https://doi.org/10.1016/j.jclinepi.2026.112595">Laundered
+survival: When target trial emulation does not emulate-implications for
+glucagon-like peptide-1 receptor agonists and cancer outcomes</a>.
+Journal of Clinical Epidemiology. 2026;202:112595. </div>
+</div>
+<div id="ref-Nightingale1858" class="csl-entry" role="listitem">
+<div class="csl-left-margin">85. </div><div class="csl-right-inline">Nightingale F. Notes on matters affecting the
+health, efficiency, and hospital administration of the <span>British
+Army</span> [Internet]. London: Harrison; Sons; 1858. Available from: <a href="https://exhibits.lib.lehigh.edu/exhibits/show/data_visualization/science/nightingale">https://exhibits.lib.lehigh.edu/exhibits/show/data_visualization/science/nightingale</a></div>
+</div>
+<div id="ref-HistData" class="csl-entry" role="listitem">
+<div class="csl-left-margin">86. </div><div class="csl-right-inline">Friendly M. <span>HistData</span>: Data sets
+from the history of statistics and data visualization [Internet]. 2025.
+Available from: <a href="https://CRAN.R-project.org/package=HistData">https://CRAN.R-project.org/package=HistData</a></div>
+</div>
+<div id="ref-Tufte1983" class="csl-entry" role="listitem">
+<div class="csl-left-margin">87. </div><div class="csl-right-inline">Tufte ER. The visual display of quantitative
+information [Internet]. Cheshire, CT: Graphics Press; 1983. Available
+from: <a href="https://archive.org/details/visualdisplayofq00tuft">https://archive.org/details/visualdisplayofq00tuft</a></div>
+</div>
+<div id="ref-Weissgerber2015" class="csl-entry" role="listitem">
+<div class="csl-left-margin">88. </div><div class="csl-right-inline">Weissgerber TL, Milic NM, Winham SJ, Garovic
+VD. <a href="https://doi.org/10.1371/journal.pbio.1002128">Beyond bar
+and line graphs: Time for a new data presentation paradigm</a>. PLoS
+Biology. 2015;13(4):e1002128. </div>
+</div>
+<div id="ref-Cleveland1984" class="csl-entry" role="listitem">
+<div class="csl-left-margin">89. </div><div class="csl-right-inline">Cleveland WS, McGill R. <a href="https://doi.org/10.1080/01621459.1984.10478080">Graphical
+perception: Theory, experimentation, and application to the development
+of graphical methods</a>. Journal of the American Statistical
+Association. 1984;79(387):531–54. </div>
+</div>
+<div id="ref-Wickham2010" class="csl-entry" role="listitem">
+<div class="csl-left-margin">90. </div><div class="csl-right-inline">Wickham H. <a href="https://doi.org/10.1198/jcgs.2009.07098">A layered grammar of
+graphics</a>. Journal of Computational and Graphical Statistics.
+2010;19(1):3–28. </div>
+</div>
+<div id="ref-Irizarry2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">91. </div><div class="csl-right-inline">Irizarry RA. Introduction to data science: Data
+analysis and prediction algorithms with <span>R</span> [Internet]. Boca
+Raton: CRC Press; 2019. Available from: <a href="https://rafalab.dfci.harvard.edu/dsbook/gapminder.html">https://rafalab.dfci.harvard.edu/dsbook/gapminder.html</a></div>
+</div>
+<div id="ref-Spiegelhalter2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">92. </div><div class="csl-right-inline">Spiegelhalter D. The art of statistics:
+Learning from data [Internet]. London: Pelican; 2019. Available from: <a href="https://github.com/dspiegel29/ArtofStatistics">https://github.com/dspiegel29/ArtofStatistics</a></div>
+</div>
+<div id="ref-Dyer2002" class="csl-entry" role="listitem">
+<div class="csl-left-margin">93. </div><div class="csl-right-inline">Dyer O. <a href="https://doi.org/10.1136/bmj.325.7357.181/a">Shipman murdered more
+than 200 patients, inquiry finds</a>. BMJ. 2002;325(7357):181. </div>
+</div>
+<div id="ref-Snowise2023" class="csl-entry" role="listitem">
+<div class="csl-left-margin">94. </div><div class="csl-right-inline">Snowise NG. <a href="https://doi.org/10.1177/09677720211013807">Memorials to <span>John
+Snow</span> - pioneer in anaesthesia and epidemiology</a>. Journal of
+Medical Biography. 2023;31(1):47–50. </div>
+</div>
+<div id="ref-Hempel2013" class="csl-entry" role="listitem">
+<div class="csl-left-margin">95. </div><div class="csl-right-inline">Hempel S. <a href="https://doi.org/10.1016/S0140-6736(13)60830-2"><span>John
+Snow</span></a>. The Lancet. 2013;381(9874):1269–70. </div>
+</div>
+<div id="ref-Snow1855" class="csl-entry" role="listitem">
+<div class="csl-left-margin">96. </div><div class="csl-right-inline">Snow J. On the mode of communication of cholera
+[Internet]. 2nd ed. London: John Churchill; 1855. Available from: <a href="https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_a.html">https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_a.html</a></div>
+</div>
+<div id="ref-Wilson2011" class="csl-entry" role="listitem">
+<div class="csl-left-margin">97. </div><div class="csl-right-inline">Wilson R. <span>John Snow</span>’s cholera data
+in more formats [Internet]. 2011. Available from: <a href="https://blog.rtwilson.com/john-snows-cholera-data-in-more-formats/">https://blog.rtwilson.com/john-snows-cholera-data-in-more-formats/</a></div>
+</div>
+<div id="ref-VandenbrouckePearce2012" class="csl-entry" role="listitem">
+<div class="csl-left-margin">98. </div><div class="csl-right-inline">Vandenbroucke JP, Pearce N. <a href="https://doi.org/10.1093/ije/dys147">Case-control studies: Basic
+concepts</a>. Int J Epidemiol. 2012;41(5):1480–9. </div>
+</div>
+<div id="ref-Maclure1991" class="csl-entry" role="listitem">
+<div class="csl-left-margin">99. </div><div class="csl-right-inline">Maclure M. <a href="https://doi.org/10.1093/oxfordjournals.aje.a115853">The
+case-crossover design: A method for studying transient effects on the
+risk of acute events</a>. Am J Epidemiol. 1991;133(2):144–53. </div>
+</div>
+<div id="ref-MMWR1981" class="csl-entry" role="listitem">
+<div class="csl-left-margin">100. </div><div class="csl-right-inline">Centers for Disease Control. Pneumocystis
+pneumonia–los angeles. MMWR Morb Mortal Wkly Rep [Internet].
+1981;30(21):250–2. Available from: <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/june_5.htm">https://www.cdc.gov/mmwr/preview/mmwrhtml/june_5.htm</a></div>
+</div>
+<div id="ref-WakefieldRetraction2010" class="csl-entry" role="listitem">
+<div class="csl-left-margin">101. </div><div class="csl-right-inline">The Editors of The Lancet. <a href="https://doi.org/10.1016/S0140-6736(10)60175-4">Retraction–<span>Ileal</span>-lymphoid-nodular
+hyperplasia, non-specific colitis, and pervasive developmental disorder
+in children</a>. Lancet. 2010;375(9713):445. </div>
+</div>
+<div id="ref-Wing2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">102. </div><div class="csl-right-inline">Wing C, Simon K, Bello-Gomez RA. <a href="https://doi.org/10.1146/annurev-publhealth-040617-013507">Designing
+difference in difference studies: Best practices for public health
+policy research</a>. Annu Rev Public Health. 2018;39:453–69. </div>
+</div>
+<div id="ref-Bor2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">103. </div><div class="csl-right-inline">Bor J, Moscoe E, Mutevedzi P, Newell ML,
+Bärnighausen T. <a href="https://doi.org/10.1097/EDE.0000000000000138">Regression
+discontinuity designs in epidemiology: Causal inference without
+randomized trials</a>. Epidemiology. 2014;25(5):729–37. </div>
+</div>
+<div id="ref-Barnighausen2017" class="csl-entry" role="listitem">
+<div class="csl-left-margin">104. </div><div class="csl-right-inline">Bärnighausen T, Oldenburg C, Tugwell P, Bommer
+C, Ebert C, Barreto M, et al. <a href="https://doi.org/10.1016/j.jclinepi.2017.02.017">Quasi-experimental
+study designs series-paper 7: Assessing the assumptions</a>. J Clin
+Epidemiol. 2017;89:53–66. </div>
+</div>
+<div id="ref-Robinson1950" class="csl-entry" role="listitem">
+<div class="csl-left-margin">105. </div><div class="csl-right-inline">Robinson WS. <a href="https://doi.org/10.1093/ije/dyn357">Ecological correlations and
+the behavior of individuals</a>. Int J Epidemiol. 2009;38(2):337–41.
+</div>
+</div>
+<div id="ref-deVocht2021" class="csl-entry" role="listitem">
+<div class="csl-left-margin">106. </div><div class="csl-right-inline">Vocht F de, Katikireddi SV, McQuire C, Tilling
+K, Hickman M, Craig P. <a href="https://doi.org/10.1186/s12874-021-01224-x">Conceptualising
+natural and quasi experiments in public health</a>. BMC Med Res
+Methodol. 2021;21(1):32. </div>
+</div>
+<div id="ref-KnowledgeSynthesis" class="csl-entry" role="listitem">
+<div class="csl-left-margin">107. </div><div class="csl-right-inline">Brophy JM. Knowledge synthesis in health
+research: Systematic reviews and meta-analysis with <span>R</span> and
+<span>Bayesian</span> reasoning [Internet]. Montreal: McGill University;
+2026. Available from: <a href="https://brophyj.com/knowledge-synthesis/">https://brophyj.com/knowledge-synthesis/</a></div>
+</div>
+<div id="ref-Yankelovich1971" class="csl-entry" role="listitem">
+<div class="csl-left-margin">108. </div><div class="csl-right-inline">Yankelovich D. The new odds [Internet]. Speech
+to the Eleventh Annual Marketing Strategy Conference of the Sales
+Executives Club of New York; 1971. Available from: <a href="https://ryanmadden.net/pdf/the_new_odds.pdf">https://ryanmadden.net/pdf/the_new_odds.pdf</a></div>
+</div>
+<div id="ref-Booth2012" class="csl-entry" role="listitem">
+<div class="csl-left-margin">109. </div><div class="csl-right-inline">Booth CM, Eisenhauer EA. <a href="https://doi.org/10.1200/JCO.2011.38.7571">Progression-free
+survival: Meaningful or simply measurable?</a> J Clin Oncol.
+2012;30(10):1030–3. </div>
+</div>
+<div id="ref-Kovic2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">110. </div><div class="csl-right-inline">Kovic B, Jin X, Kennedy SA, Hylands M,
+Pedziwiatr M, Kuriyama A, et al. <a href="https://doi.org/10.1001/jamainternmed.2018.4710">Evaluating
+progression-free survival as a surrogate outcome for health-related
+quality of life in oncology: A systematic review and quantitative
+analysis</a>. JAMA Intern Med. 2018;178(12):1586–96. </div>
+</div>
+<div id="ref-Berresford1980" class="csl-entry" role="listitem">
+<div class="csl-left-margin">111. </div><div class="csl-right-inline">Berresford GC. The uniformity assumption in the
+birthday problem. Mathematics Magazine [Internet]. 1980;53(5):286–8.
+Available from: <a href="https://www.jstor.org/stable/2689391">https://www.jstor.org/stable/2689391</a></div>
+</div>
+<div id="ref-AP2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">112. </div><div class="csl-right-inline">Associated Press. Voting rights become a
+flashpoint in <span>Georgia</span> governor’s race [Internet]. WABE;
+2018. Available from: <a href="https://www.wabe.org/voting-rights-become-a-flashpoint-in-georgia-governors-race/">https://www.wabe.org/voting-rights-become-a-flashpoint-in-georgia-governors-race/</a></div>
+</div>
+<div id="ref-NBC2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">113. </div><div class="csl-right-inline">NBC News. ’Suppression’: Critics charge
+<span>Georgia</span> <span>GOP</span> gov candidate purging voters
+before election [Internet]. 2018. Available from: <a href="https://www.nbcnews.com/politics/elections/suppression-critics-charge-georgia-gop-gov-candidate-purging-voters-election-n918761">https://www.nbcnews.com/politics/elections/suppression-critics-charge-georgia-gop-gov-candidate-purging-voters-election-n918761</a></div>
+</div>
+<div id="ref-AJCpending2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">114. </div><div class="csl-right-inline">Niesse M. <span>Georgia</span> stalls voter
+registrations, from <span>Jesus</span> to new <span>U.S.</span> citizens
+[Internet]. Atlanta Journal-Constitution; 2018. Available from: <a href="https://ajc.com/news/state--regional-govt--politics/georgia-stalls-voter-registrations-from-jesus-new-citizens/03JjPCe0apeRUdhFZPrn3I">https://ajc.com/news/state--regional-govt--politics/georgia-stalls-voter-registrations-from-jesus-new-citizens/03JjPCe0apeRUdhFZPrn3I</a></div>
+</div>
+<div id="ref-AJCvoters2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">115. </div><div class="csl-right-inline">Niesse M, Peebles J. <span>Georgia</span>’s
+voters become more diverse ahead of this year’s election [Internet].
+Atlanta Journal-Constitution; 2018. Available from: <a href="https://ajc.com/news/state--regional-govt--politics/georgia-voters-become-more-diverse-ahead-this-year-election/WnoykR0cYdNfiZPQXVNC1I">https://ajc.com/news/state--regional-govt--politics/georgia-voters-become-more-diverse-ahead-this-year-election/WnoykR0cYdNfiZPQXVNC1I</a></div>
+</div>
+<div id="ref-Aboumatar2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">116. </div><div class="csl-right-inline">Aboumatar H, Naqibuddin M, Chung S, Chaudhry H,
+Kim SW, Saunders J, et al. <a href="https://doi.org/10.1001/jama.2018.17933">Effect of a program
+combining transitional care and long-term self-management support on
+outcomes of hospitalized patients with chronic obstructive pulmonary
+disease: A randomized clinical trial (<span>RETRACTED</span>)</a>. JAMA.
+2018;320(22):2335–43. </div>
+</div>
+<div id="ref-AboumatarRetraction2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">117. </div><div class="csl-right-inline">Aboumatar H, Wise RA. <a href="https://doi.org/10.1001/jama.2019.11954">Notice of retraction.
+<span>Aboumatar</span> et al. Effect of a program combining transitional
+care and long-term self-management support on outcomes of hospitalized
+patients with chronic obstructive pulmonary disease: A randomized
+clinical trial</a>. JAMA. 2019;322(14):1417–8. </div>
+</div>
+<div id="ref-Aboumatar2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">118. </div><div class="csl-right-inline">Aboumatar H, Naqibuddin M, Chung S, Chaudhry H,
+Kim SW, Saunders J, et al. <a href="https://doi.org/10.1001/jama.2019.11982">Effect of a
+hospital-initiated program combining transitional care and long-term
+self-management support on outcomes of patients hospitalized with
+chronic obstructive pulmonary disease: A randomized clinical trial</a>.
+JAMA. 2019;322(14):1371–80. </div>
+</div>
+<div id="ref-Hamilton2023" class="csl-entry" role="listitem">
+<div class="csl-left-margin">119. </div><div class="csl-right-inline">Hamilton DG, Hong K, Fraser H, Rowhani-Farid A,
+Fidler F, Page MJ. <a href="https://doi.org/10.1136/bmj-2023-075767">Prevalence and predictors
+of data and code sharing in the medical and health sciences: Systematic
+review with meta-analysis of individual participant data</a>. BMJ.
+2023;382:e075767. </div>
+</div>
+<div id="ref-PBS2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">120. </div><div class="csl-right-inline">Bynum R. <span>Georgia</span> must ease rule
+for voters proving citizenship, judge says [Internet]. Associated Press,
+PBS NewsHour; 2018. Available from: <a href="https://www.pbs.org/newshour/politics/georgia-must-ease-rule-for-voters-proving-citizenship-judge-says">https://www.pbs.org/newshour/politics/georgia-must-ease-rule-for-voters-proving-citizenship-judge-says</a></div>
+</div>
+<div id="ref-SmithPima1988" class="csl-entry" role="listitem">
+<div class="csl-left-margin">121. </div><div class="csl-right-inline">Smith JW, Everhart JE, Dickson WC, Knowler WC,
+Johannes RS. Using the <span>ADAP</span> learning algorithm to forecast
+the onset of diabetes mellitus. In: Proceedings of the annual symposium
+on computer application in medical care [Internet]. 1988. p. 261–5.
+Available from: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/">https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/</a></div>
+</div>
+<div id="ref-Radin2017" class="csl-entry" role="listitem">
+<div class="csl-left-margin">122. </div><div class="csl-right-inline">Radin J. <a href="https://doi.org/10.1086/693853"><span>“<span>Digital
+Natives</span>”</span>: How medical and <span>Indigenous</span>
+histories matter for big data</a>. Osiris. 2017;32(1):43–64. </div>
+</div>
+</div>
+
+
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+  const viewSource = window.document.getElementById('quarto-view-source') ||
+                     window.document.getElementById('quarto-code-tools-source');
+  if (viewSource) {
+    const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+    viewSource.addEventListener("click", function(e) {
+      if (sourceUrl) {
+        // rstudio viewer pane
+        if (/\bcapabilities=\b/.test(window.location)) {
+          window.open(sourceUrl);
+        } else {
+          window.location.href = sourceUrl;
+        }
+      } else {
+        const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+        modal.show();
+      }
+      return false;
+    });
+  }
+  function toggleCodeHandler(show) {
+    return function(e) {
+      const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+      for (let i=0; i<detailsSrc.length; i++) {
+        const details = detailsSrc[i].parentElement;
+        if (show) {
+          details.open = true;
+        } else {
+          details.removeAttribute("open");
+        }
+      }
+      const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+      const fromCls = show ? "hidden" : "unhidden";
+      const toCls = show ? "unhidden" : "hidden";
+      for (let i=0; i<cellCodeDivs.length; i++) {
+        const codeDiv = cellCodeDivs[i];
+        if (codeDiv.classList.contains(fromCls)) {
+          codeDiv.classList.remove(fromCls);
+          codeDiv.classList.add(toCls);
+        } 
+      }
+      return false;
+    }
+  }
+  const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+  if (hideAllCode) {
+    hideAllCode.addEventListener("click", toggleCodeHandler(false));
+  }
+  const showAllCode = window.document.getElementById("quarto-show-all-code");
+  if (showAllCode) {
+    showAllCode.addEventListener("click", toggleCodeHandler(true));
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./10-misclassification.html" class="pagination-link" aria-label="Misclassification">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

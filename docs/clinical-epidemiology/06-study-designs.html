@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Non-experimental designs – (Mostly) Clinical Epidemiology with R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-causal-inference.html" rel="next">
+<link href="./05-statistical-inference.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b419b81bbc74f6972d1e491a8c5f3015.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-study-designs.html">Designs and causal inference</a></li><li class="breadcrumb-item"><a href="./06-study-designs.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">(Mostly) Clinical Epidemiology with R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-introduction-to-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-data-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis - Data visualization</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Measures and inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-measures-of-association.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Contingency tables, measures of association &amp; R packages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-statistical-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistical inference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Designs and causal inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-study-designs.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-causal-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Causal inference and directed acyclic graphs (DAGs)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Biases</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-confounding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Confounding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-selection-bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-misclassification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#r-packages-required-for-this-chapter" id="toc-r-packages-required-for-this-chapter" class="nav-link active" data-scroll-target="#r-packages-required-for-this-chapter">R packages required for this chapter</a></li>
+  <li><a href="#sec-design-introduction" id="toc-sec-design-introduction" class="nav-link" data-scroll-target="#sec-design-introduction"><span class="header-section-number">6.1</span> Introduction</a>
+  <ul class="collapse">
+  <li><a href="#sec-design-ecological" id="toc-sec-design-ecological" class="nav-link" data-scroll-target="#sec-design-ecological"><span class="header-section-number">6.1.1</span> Ecological studies</a></li>
+  <li><a href="#sec-design-causation" id="toc-sec-design-causation" class="nav-link" data-scroll-target="#sec-design-causation"><span class="header-section-number">6.1.2</span> Individual level studies, association and causation</a></li>
+  </ul></li>
+  <li><a href="#sec-design-cohort" id="toc-sec-design-cohort" class="nav-link" data-scroll-target="#sec-design-cohort"><span class="header-section-number">6.2</span> Cohort studies</a></li>
+  <li><a href="#sec-design-case-control" id="toc-sec-design-case-control" class="nav-link" data-scroll-target="#sec-design-case-control"><span class="header-section-number">6.3</span> Case-control studies</a>
+  <ul class="collapse">
+  <li><a href="#sec-design-sampling" id="toc-sec-design-sampling" class="nav-link" data-scroll-target="#sec-design-sampling"><span class="header-section-number">6.3.1</span> When are the controls sampled?</a></li>
+  <li><a href="#sec-design-efficiency" id="toc-sec-design-efficiency" class="nav-link" data-scroll-target="#sec-design-efficiency"><span class="header-section-number">6.3.2</span> Why not take only a sample of the cases?</a></li>
+  <li><a href="#sec-design-measures" id="toc-sec-design-measures" class="nav-link" data-scroll-target="#sec-design-measures"><span class="header-section-number">6.3.3</span> What does the odds ratio estimate?</a></li>
+  <li><a href="#sec-design-crossover" id="toc-sec-design-crossover" class="nav-link" data-scroll-target="#sec-design-crossover"><span class="header-section-number">6.3.4</span> Case-crossover studies</a></li>
+  <li><a href="#sec-design-series" id="toc-sec-design-series" class="nav-link" data-scroll-target="#sec-design-series"><span class="header-section-number">6.3.5</span> Case series</a></li>
+  </ul></li>
+  <li><a href="#sec-design-cross-sectional" id="toc-sec-design-cross-sectional" class="nav-link" data-scroll-target="#sec-design-cross-sectional"><span class="header-section-number">6.4</span> Cross-sectional studies</a></li>
+  <li><a href="#sec-design-misc" id="toc-sec-design-misc" class="nav-link" data-scroll-target="#sec-design-misc"><span class="header-section-number">6.5</span> Miscellaneous designs</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-study-designs.html">Designs and causal inference</a></li><li class="breadcrumb-item"><a href="./06-study-designs.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-design" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter you should be able to</p>
+<ul>
+<li>explain why the name of a design is a poor guide to the quality of a study</li>
+<li>describe the ecological, cohort, case-control and cross-sectional designs, with their main strengths and limitations</li>
+<li>say which effect measure the odds ratio of a case-control study estimates, according to how the controls were sampled</li>
+<li>explain why case-control studies take all the cases but only some of the controls</li>
+<li>recognize a case-crossover study, a case series and the common quasi-experimental designs.</li>
+</ul>
+</div>
+</div>
+<section id="r-packages-required-for-this-chapter" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="r-packages-required-for-this-chapter">R packages required for this chapter</h3>
+<p>Run this chunk first. The other chunks assume that these packages are loaded.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)       <span class="co"># data manipulation</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)     <span class="co"># figures</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)   <span class="co"># several plots side by side</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)       <span class="co"># kable() tables</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(epiR)        <span class="co"># epi.2by2(), measures of association</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># fmt() takes a number x and a number of decimals d, and returns text with exactly d decimals.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>fmt <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">d =</span> <span class="dv">2</span>) <span class="fu">formatC</span>(x, <span class="at">format =</span> <span class="st">"f"</span>, <span class="at">digits =</span> d)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="sec-design-introduction" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-design-introduction"><span class="header-section-number">6.1</span> Introduction</h2>
+<p>This chapter will provide only the briefest review of non-experimental study designs, to try to ensure that the reader has a common baseline knowledge of the advantages and limitations of each design. The excellent introductory <span class="citation" data-cites="Gordis Rothman">(<a href="references.html#ref-Gordis" role="doc-biblioref">1</a>,<a href="references.html#ref-Rothman" role="doc-biblioref">2</a>)</span>, intermediate <span class="citation" data-cites="SN">(<a href="references.html#ref-SN" role="doc-biblioref">3</a>)</span> and advanced <span class="citation" data-cites="RGL">(<a href="references.html#ref-RGL" role="doc-biblioref">4</a>)</span> epidemiology textbooks referred to in <a href="01-introduction.html#sec-pre" class="quarto-xref"><span>Section 1.2</span></a> provide more complete information.</p>
+<p>The common hierarchy of evidence based medicine (EBM) research designs is presented in a ubiquitous pyramid. The next chunk uses no data. It defines a function that draws a pyramid from the names of its levels, and draws this one, with the design that is supposed to be the best at the top.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># draw_pyramid(): takes the heights at which the levels begin and end (from 1 at the top to 0</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># at the base), the names and colours of the levels, and the colours of the names.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns the drawing. Needed for the two pyramids.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>draw_pyramid <span class="ot">&lt;-</span> <span class="cf">function</span>(cuts, names, fills, text_colour) {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  top <span class="ot">&lt;-</span> <span class="fu">head</span>(cuts, <span class="sc">-</span><span class="dv">1</span>); bottom <span class="ot">&lt;-</span> <span class="fu">tail</span>(cuts, <span class="sc">-</span><span class="dv">1</span>)          <span class="co"># limits of each level</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  level <span class="ot">&lt;-</span> <span class="fu">seq_along</span>(names)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  corners <span class="ot">&lt;-</span> <span class="fu">tibble</span>(                                       <span class="co"># half-width of a pyramid = 1 - height</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">level =</span> <span class="fu">rep</span>(level, <span class="at">each =</span> <span class="dv">4</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="fu">as.vector</span>(<span class="fu">rbind</span>(<span class="sc">-</span>(<span class="dv">1</span> <span class="sc">-</span> top), <span class="dv">1</span> <span class="sc">-</span> top, <span class="dv">1</span> <span class="sc">-</span> bottom, <span class="sc">-</span>(<span class="dv">1</span> <span class="sc">-</span> bottom))),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="fu">as.vector</span>(<span class="fu">rbind</span>(top, top, bottom, bottom)))</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the name goes in the middle of the level, a little lower in a level that ends in a point</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  words <span class="ot">&lt;-</span> <span class="fu">tibble</span>(level, <span class="at">y =</span> <span class="fu">ifelse</span>(top <span class="sc">==</span> <span class="dv">1</span>, bottom <span class="sc">+</span> <span class="fl">0.3</span> <span class="sc">*</span> (top <span class="sc">-</span> bottom), (top <span class="sc">+</span> bottom) <span class="sc">/</span> <span class="dv">2</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                  <span class="at">names =</span> names, <span class="at">size =</span> <span class="fu">ifelse</span>(top <span class="sc">==</span> <span class="dv">1</span>, <span class="fl">3.7</span>, <span class="fl">4.6</span>))   <span class="co"># smaller letters in the point</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(corners, <span class="fu">aes</span>(x, y)) <span class="sc">+</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_polygon</span>(<span class="fu">aes</span>(<span class="at">group =</span> level, <span class="at">fill =</span> <span class="fu">factor</span>(level)), <span class="at">colour =</span> <span class="st">"white"</span>, <span class="at">linewidth =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_text</span>(<span class="at">data =</span> words, <span class="fu">aes</span>(<span class="dv">0</span>, y, <span class="at">label =</span> names, <span class="at">size =</span> size), <span class="at">lineheight =</span> <span class="fl">0.9</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>              <span class="at">colour =</span> text_colour) <span class="sc">+</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_size_identity</span>() <span class="sc">+</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> fills) <span class="sc">+</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_void</span>() <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="fu">draw_pyramid</span>(<span class="at">cuts =</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="at">by =</span> <span class="sc">-</span><span class="fl">0.2</span>),</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>             <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"Meta-</span><span class="sc">\n</span><span class="st">analysis"</span>, <span class="st">"Randomized trials"</span>, <span class="st">"Cohort studies"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"Case-control studies"</span>, <span class="st">"Expert opinion"</span>),</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>             <span class="at">fills =</span> <span class="fu">c</span>(<span class="st">"#D55E00"</span>, <span class="st">"#E69F00"</span>, <span class="st">"#009E73"</span>, <span class="st">"#0072B2"</span>, <span class="st">"#6A3D9A"</span>),</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>             <span class="at">text_colour =</span> <span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"black"</span>, <span class="st">"black"</span>, <span class="st">"white"</span>, <span class="st">"white"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-design-pyramid" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Pyramid with five levels. From top to bottom, meta-analysis, randomized trials, cohort studies, case-control studies and expert opinion.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-design-pyramid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-study-designs_files/figure-html/fig-design-pyramid-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Pyramid with five levels. From top to bottom, meta-analysis, randomized trials, cohort studies, case-control studies and expert opinion.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-design-pyramid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: The usual EBM pyramid of research designs.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>However, <a href="#fig-design-pyramid" class="quarto-xref">Figure&nbsp;<span>6.1</span></a> is another example of a simple heuristic which enables quick but often erroneous conclusions concerning study design. Unfortunately, as shown in this and subsequent chapters, there are no shortcuts to the evaluation of studies, which need individual consideration. In that respect <a href="#fig-design-better" class="quarto-xref">Figure&nbsp;<span>6.2</span></a>, drawn after a <a href="https://twitter.com/statsepi/status/895012576714731520">pyramid</a> posted on Twitter by the account @statsepi, is both more realistic and helpful. The next chunk draws it with the same function.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">draw_pyramid</span>(<span class="at">cuts =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.6</span>, <span class="dv">0</span>),</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"Thoughtful,</span><span class="sc">\n</span><span class="st">well-conducted</span><span class="sc">\n</span><span class="st">studies of</span><span class="sc">\n</span><span class="st">any design"</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"All the rest"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">fills =</span> <span class="fu">c</span>(<span class="st">"#56B4E9"</span>, <span class="st">"#D55E00"</span>), <span class="at">text_colour =</span> <span class="st">"black"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-design-better" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Pyramid with two levels. The top, in blue, is thoughtful, well-conducted studies of any design. The larger base, in orange, is all the rest.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-design-better-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-study-designs_files/figure-html/fig-design-better-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Pyramid with two levels. The top, in blue, is thoughtful, well-conducted studies of any design. The larger base, in orange, is all the rest.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-design-better-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: A better EBM pyramid of research designs, redrawn after an idea posted on Twitter by the account statsepi.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Although one may debate whether the size of the blue area overestimates the proportion of good studies, the figure does underline the importance in clinical epidemiology of assessing individual study quality for both experimental and non-experimental studies. As this book is orientated toward clinical epidemiology, experimental designs (randomized clinical trials, RCTs) deserve a separate discussion. They have a special emphasis since they are often considered the pinnacle of research designs and greatly influence medical guidelines and consequently clinical practice. In this chapter they are used only for comparison. Many trials, and the biases that can affect them, are discussed in my other book, <a href="https://brophyj.com/knowledge-synthesis/">Knowledge Synthesis in Health Research</a> <span class="citation" data-cites="KnowledgeSynthesis">(<a href="references.html#ref-KnowledgeSynthesis" role="doc-biblioref">5</a>)</span>.</p>
+<p><a href="#fig-design-overview" class="quarto-xref">Figure&nbsp;<span>6.3</span></a> is a taxonomy of the different types of study designs. The next chunk uses no data. It defines a function that draws boxes joined by arrows, which will be used again below, and then draws the taxonomy.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># draw_boxes(): takes a table of boxes (id, centre x and y, half-width w, half-height h, text,</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># fill) and a table of arrows (from, to, as ids). Returns the drawing.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># `across` is TRUE for arrows that go from left to right, FALSE for arrows that go down.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>draw_boxes <span class="ot">&lt;-</span> <span class="cf">function</span>(boxes, arrows, <span class="at">across =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  a <span class="ot">&lt;-</span> boxes[<span class="fu">match</span>(arrows<span class="sc">$</span>from, boxes<span class="sc">$</span>id), ]; b <span class="ot">&lt;-</span> boxes[<span class="fu">match</span>(arrows<span class="sc">$</span>to, boxes<span class="sc">$</span>id), ]</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  lines <span class="ot">&lt;-</span> <span class="cf">if</span> (across) <span class="fu">tibble</span>(<span class="at">x =</span> a<span class="sc">$</span>x <span class="sc">+</span> a<span class="sc">$</span>w, <span class="at">y =</span> a<span class="sc">$</span>y, <span class="at">xend =</span> b<span class="sc">$</span>x <span class="sc">-</span> b<span class="sc">$</span>w, <span class="at">yend =</span> b<span class="sc">$</span>y) <span class="cf">else</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(<span class="at">x =</span> a<span class="sc">$</span>x, <span class="at">y =</span> a<span class="sc">$</span>y <span class="sc">-</span> a<span class="sc">$</span>h, <span class="at">xend =</span> b<span class="sc">$</span>x, <span class="at">yend =</span> b<span class="sc">$</span>y <span class="sc">+</span> b<span class="sc">$</span>h)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(boxes) <span class="sc">+</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_segment</span>(<span class="at">data =</span> lines, <span class="fu">aes</span>(x, y, <span class="at">xend =</span> xend, <span class="at">yend =</span> yend),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>                 <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.2</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>), <span class="at">colour =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_rect</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> x <span class="sc">-</span> w, <span class="at">xmax =</span> x <span class="sc">+</span> w, <span class="at">ymin =</span> y <span class="sc">-</span> h, <span class="at">ymax =</span> y <span class="sc">+</span> h, <span class="at">fill =</span> fill),</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>              <span class="at">colour =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_text</span>(<span class="fu">aes</span>(x, y, <span class="at">label =</span> text), <span class="at">size =</span> <span class="fl">4.2</span>, <span class="at">lineheight =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_fill_identity</span>() <span class="sc">+</span> <span class="fu">theme_void</span>()</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>blue <span class="ot">&lt;-</span> <span class="st">"#CFE3F1"</span>; orange <span class="ot">&lt;-</span> <span class="st">"#F6D9B8"</span>                   <span class="co"># the two colours of the boxes</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>boxes <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>id,     <span class="sc">~</span>x,  <span class="sc">~</span>y,  <span class="sc">~</span>w,   <span class="sc">~</span>h,   <span class="sc">~</span>text,                         <span class="sc">~</span>fill,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"all"</span>,   <span class="fl">5.0</span>, <span class="fl">6.0</span>, <span class="fl">2.0</span>,  <span class="fl">0.35</span>, <span class="st">"Epidemiologic study designs"</span>, <span class="st">"white"</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="st">"exp"</span>,   <span class="fl">1.0</span>, <span class="fl">4.6</span>, <span class="fl">0.95</span>, <span class="fl">0.35</span>, <span class="st">"Experimental"</span>,                blue,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="st">"obs"</span>,   <span class="fl">6.2</span>, <span class="fl">4.6</span>, <span class="fl">0.95</span>, <span class="fl">0.35</span>, <span class="st">"Observational"</span>,               blue,</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="st">"eco"</span>,   <span class="fl">3.1</span>, <span class="fl">3.2</span>, <span class="fl">0.95</span>, <span class="fl">0.35</span>, <span class="st">"Ecological"</span>,                  blue,</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  <span class="st">"cross"</span>, <span class="fl">5.2</span>, <span class="fl">3.2</span>, <span class="fl">0.95</span>, <span class="fl">0.35</span>, <span class="st">"Cross-sectional"</span>,             blue,</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>  <span class="st">"cc"</span>,    <span class="fl">7.3</span>, <span class="fl">3.2</span>, <span class="fl">0.95</span>, <span class="fl">0.35</span>, <span class="st">"Case-control"</span>,                blue,</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>  <span class="st">"coh"</span>,   <span class="fl">9.4</span>, <span class="fl">3.2</span>, <span class="fl">0.95</span>, <span class="fl">0.35</span>, <span class="st">"Cohort"</span>,                      blue,</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>  <span class="st">"exp2"</span>,  <span class="fl">1.0</span>, <span class="fl">1.2</span>, <span class="fl">0.95</span>, <span class="fl">0.80</span>, <span class="st">"Individually</span><span class="sc">\n</span><span class="st">randomized</span><span class="sc">\n</span><span class="st">Cluster randomized</span><span class="sc">\n</span><span class="st">Quasi-experimental"</span>, orange,</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  <span class="st">"eco2"</span>,  <span class="fl">3.1</span>, <span class="fl">1.2</span>, <span class="fl">0.95</span>, <span class="fl">0.80</span>, <span class="st">"Time series</span><span class="sc">\n</span><span class="st">Multi-level"</span>,    orange,</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  <span class="st">"cro2"</span>,  <span class="fl">5.2</span>, <span class="fl">1.2</span>, <span class="fl">0.95</span>, <span class="fl">0.80</span>, <span class="st">"One-time</span><span class="sc">\n</span><span class="st">Panel (serial)"</span>,    orange,</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  <span class="st">"cc2"</span>,   <span class="fl">7.3</span>, <span class="fl">1.2</span>, <span class="fl">0.95</span>, <span class="fl">0.80</span>, <span class="st">"Case-based</span><span class="sc">\n</span><span class="st">Nested</span><span class="sc">\n</span><span class="st">Case-cohort</span><span class="sc">\n</span><span class="st">Case-crossover"</span>, orange,</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="st">"coh2"</span>,  <span class="fl">9.4</span>, <span class="fl">1.2</span>, <span class="fl">0.95</span>, <span class="fl">0.80</span>, <span class="st">"Concurrent</span><span class="sc">\n</span><span class="st">Non-concurrent</span><span class="sc">\n</span><span class="st">Mixed"</span>, orange)</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>arrows <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">from =</span> <span class="fu">c</span>(<span class="st">"all"</span>, <span class="st">"all"</span>, <span class="fu">rep</span>(<span class="st">"obs"</span>, <span class="dv">4</span>), <span class="st">"exp"</span>, <span class="st">"eco"</span>, <span class="st">"cross"</span>, <span class="st">"cc"</span>, <span class="st">"coh"</span>),</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>                 <span class="at">to   =</span> <span class="fu">c</span>(<span class="st">"exp"</span>, <span class="st">"obs"</span>, <span class="st">"eco"</span>, <span class="st">"cross"</span>, <span class="st">"cc"</span>, <span class="st">"coh"</span>,</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>                          <span class="st">"exp2"</span>, <span class="st">"eco2"</span>, <span class="st">"cro2"</span>, <span class="st">"cc2"</span>, <span class="st">"coh2"</span>))</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a><span class="fu">draw_boxes</span>(boxes, arrows)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-design-overview" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Tree diagram. Epidemiologic study designs divide into experimental and observational studies. Observational studies divide into ecological, cross-sectional, case-control and cohort. Examples are given under each design.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-design-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-study-designs_files/figure-html/fig-design-overview-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Tree diagram. Epidemiologic study designs divide into experimental and observational studies. Observational studies divide into ecological, cross-sectional, case-control and cohort. Examples are given under each design.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-design-overview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.3: Overview of different research designs, with some examples and special types of each (orange boxes).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The place of quasi-experimental studies varies between authors. The figure follows one convention and puts them with the experiments. This chapter follows the other and discusses them with the non-experimental designs, since the investigator does not randomize.</p>
+<section id="sec-design-ecological" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="sec-design-ecological"><span class="header-section-number">6.1.1</span> Ecological studies</h3>
+<p>Ecological study designs involve populations or groups of individuals as the unit of analysis, as opposed to the other observational designs where the unit of analysis is the individual. Ecological studies are especially useful for descriptive reports, for the analysis of birth cohorts, when exposure is only available at the group level, or to investigate differences between populations when the between population difference is much greater than the within population differences. For example, ecological studies would be appropriate for aggregate exposures involving air pollution, health care systems, or gun control laws.</p>
+<p>One must be careful to avoid the <a href="https://en.wikipedia.org/wiki/Ecological_fallacy"><strong>ecological bias</strong></a>, also called the ecological fallacy. It can occur because an association observed between variables on the aggregate level does not necessarily represent the association that exists at the individual level. This was shown with census data by Robinson in 1950 <span class="citation" data-cites="Robinson1950">(<a href="references.html#ref-Robinson1950" role="doc-biblioref">6</a>)</span>. The next chunk simulates it. It creates four populations of 25 people each. Within each population the outcome goes <strong>down</strong> by 1 unit for each unit of exposure, but populations with a higher average exposure also have a higher outcome for some other reason. The chunk returns a figure with the individuals, the four averages and the regression lines.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2021</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>people <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">population =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">each =</span> <span class="dv">25</span>),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">exposure =</span> <span class="dv">3</span> <span class="sc">*</span> population <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">100</span>, <span class="at">sd =</span> <span class="fl">0.8</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">outcome =</span> <span class="dv">5</span> <span class="sc">+</span> <span class="dv">5</span> <span class="sc">*</span> population <span class="sc">-</span> <span class="dv">1</span> <span class="sc">*</span> exposure <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">100</span>, <span class="at">sd =</span> <span class="fl">0.5</span>),  <span class="co"># -1 within a population</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">population =</span> <span class="fu">factor</span>(population))</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>averages <span class="ot">&lt;-</span> people <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">exposure =</span> <span class="fu">mean</span>(exposure), <span class="at">outcome =</span> <span class="fu">mean</span>(outcome), <span class="at">.by =</span> population)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>slope_groups <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(outcome <span class="sc">~</span> exposure, <span class="at">data =</span> averages))[<span class="st">"exposure"</span>]             <span class="co"># 4 averages</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>slope_people <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">lm</span>(outcome <span class="sc">~</span> exposure <span class="sc">+</span> population, <span class="at">data =</span> people))[<span class="st">"exposure"</span>]  <span class="co"># within populations</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(people, <span class="fu">aes</span>(exposure, outcome)) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">colour =</span> population), <span class="at">alpha =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="fu">aes</span>(<span class="at">colour =</span> population), <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">formula =</span> y <span class="sc">~</span> x, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">data =</span> averages, <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">formula =</span> y <span class="sc">~</span> x, <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>              <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> averages, <span class="at">shape =</span> <span class="dv">23</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">fill =</span> <span class="st">"white"</span>, <span class="at">stroke =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#0072B2"</span>, <span class="st">"#D55E00"</span>, <span class="st">"#009E73"</span>, <span class="st">"#CC79A7"</span>)) <span class="sc">+</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Exposure"</span>, <span class="at">y =</span> <span class="st">"Outcome"</span>, <span class="at">colour =</span> <span class="st">"Population"</span>,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"Slope through the averages "</span>, <span class="fu">fmt</span>(slope_groups),</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                         <span class="st">", average slope within the populations "</span>, <span class="fu">fmt</span>(slope_people)))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-design-ecology" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Scatter plot of outcome against exposure. Four clouds of points lie along a rising diagonal. The solid line within each cloud goes down, while the dashed line through the four averages goes up.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-design-ecology-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-study-designs_files/figure-html/fig-design-ecology-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Scatter plot of outcome against exposure. Four clouds of points lie along a rising diagonal. The solid line within each cloud goes down, while the dashed line through the four averages goes up.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-design-ecology-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.4: Ecological bias, simulated data. Small points are individuals in four populations, with one regression line for each (solid). Diamonds are the population averages, with their regression line (dashed).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-design-ecology" class="quarto-xref">Figure&nbsp;<span>6.4</span></a> the slope through the four averages is 0.78, while the average slope within the populations is -1.04. A study that had only the averages would find the opposite of what is true for individuals. The discordance is especially strong here because the simulation was built to show it. It can be smaller, or absent.</p>
+<p>The real problem is <strong>cross-level inference</strong>. For an ecological study the level of measurement, level of analysis, and level of inference must all remain at the group level. Ecological studies will not be considered further in this book.</p>
+</section>
+<section id="sec-design-causation" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="sec-design-causation"><span class="header-section-number">6.1.2</span> Individual level studies, association and causation</h3>
+<p>Among non-experimental designs involving individuals, there are essentially 3 different ways of arriving at conclusions.</p>
+<ol type="1">
+<li>By reference to population follow-up (cohort)</li>
+<li>By joint assessment of exposure among cases and non-cases (case-control)</li>
+<li>By reference to one particular time (cross-sectional)</li>
+</ol>
+<p>Since all study designs, including the non-experimental (cohort, case-control, cross-sectional), either secretly or not, aim to estimate similar causal quantities, it could be argued that emphasizing their distinctions is somewhat artificial. In other words, do not mistake the journey (particular study type) for the destination (causal effect of an exposure).</p>
+<p>The lack of randomization in observational studies is why we are continually reminded that non-experimental studies can’t provide evidence for causality. Instead we are told to talk of associations. The JAMA Network publishes a <a href="https://jamanetwork.com/pages/2019-most-discussed-articles">list</a> of its 14 most discussed articles of 2019 in all its journals, ranked by their <a href="https://www.altmetric.com">Altmetric score</a>, a measure of the attention received in the news and on social media. <a href="#tbl-design-jama" class="quarto-xref">Table&nbsp;<span>6.1</span></a> counts the titles that contain “association” or “associations”.</p>
+<div id="tbl-design-jama" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-jama-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.1: The 14 most discussed articles of 2019 in the JAMA Network journals.
+</figcaption>
+<div aria-describedby="tbl-design-jama-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Journal</th>
+<th style="text-align: center;">Articles in the top 14</th>
+<th style="text-align: center;">“Association” in the title</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><em>JAMA</em></td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>JAMA Internal Medicine</em></td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>JAMA Network Open</em></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>JAMA Psychiatry</em></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><em>JAMA Pediatrics</em></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">All</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">11</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Most interestingly, 11 of the top 14 articles have “association” in their title. (<a href="07-causal-inference.html#tbl-causal-jama" class="quarto-xref">Table&nbsp;<span>7.1</span></a> gives the titles of a similar list, for <em>JAMA Internal Medicine</em> alone.) But are we really interested in mere associations, of the type that matches in your pocket or yellow fingers are associated with lung cancer? I don’t believe so, and suspect that most people are, for obvious reasons, more interested in causality. Whether they care to admit it or not, they are subconsciously interpreting association studies in this light. Hernán argues that we should instead state the causal aim openly <span class="citation" data-cites="cword">(<a href="references.html#ref-cword" role="doc-biblioref">7</a>)</span>. Otherwise there appears little justification to waste one’s time on reading these articles.</p>
+<p>Although this is not a book on causality, and although I most definitely lack the expertise to delve deeply into this issue, I do think we should acknowledge that the heuristic that observational studies can never inform on causality is flawed, and we should think more deeply about how we can reach this elusive goal of establishing causality. There are excellent references on causal inference, here in order of increasing detail and complexity, by Westreich <span class="citation" data-cites="Westreich">(<a href="references.html#ref-Westreich" role="doc-biblioref">8</a>)</span>, Pearl and colleagues <span class="citation" data-cites="pearl_intro">(<a href="references.html#ref-pearl_intro" role="doc-biblioref">9</a>)</span>, Hernán and Robins <span class="citation" data-cites="Hernan_book">(<a href="references.html#ref-Hernan_book" role="doc-biblioref">10</a>)</span> and Pearl <span class="citation" data-cites="Pearl_causality">(<a href="references.html#ref-Pearl_causality" role="doc-biblioref">11</a>)</span>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Key concepts for causal inference
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Temporality.</strong> The exposure must occur before the outcome.</li>
+<li><strong>Conditional exchangeability.</strong> Within levels of the measured confounders, the exposed and the unexposed would have had the same average outcome if they had received the same exposure. Regression, stratification, restriction or standardization can then remove the confounding. Avoiding selection bias also depends on who is studied.</li>
+<li><strong>Positivity.</strong> In every such level there is some chance of being exposed and some chance of being unexposed.</li>
+<li><strong>Consistency.</strong> The exposure is defined well enough that the outcome observed in an exposed person is that person’s potential outcome under exposure, in other words the outcome that would occur if this person were exposed.</li>
+<li><strong>No measurement error</strong>, to minimize misclassification in the exposure, the outcome or the confounders required to achieve conditional exchangeability.</li>
+</ul>
+</div>
+</div>
+<p>The second, third and fourth are the three identifiability conditions, which are explained with an example in <a href="07-causal-inference.html#sec-causal-potential" class="quarto-xref"><span>Section 7.2</span></a>. More details may be found in the above mentioned references.</p>
+</section>
+</section>
+<section id="sec-design-cohort" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-design-cohort"><span class="header-section-number">6.2</span> Cohort studies</h2>
+<p>A cohort is a defined group of individuals followed through time, often to study the incidence of disease in the group. Examples include occupational cohorts, specific groups at risk of a disease or convenience samples (e.g.&nbsp;the Nurses or Framingham cohorts). In a <strong>closed</strong> (fixed) cohort nobody enters after the start of follow-up. In an <strong>open</strong> (dynamic) population, such as the residents of a city, people enter and leave during the study.</p>
+<p>Be careful to distinguish between the study, source and target populations. The study population is the people whose data are analysed, the source population is the people from whom they were drawn, and the target population is the people to whom we want to apply the results.</p>
+<p>Cohort studies offer multiple potential advantages.</p>
+<ul>
+<li>They can study exposures that are difficult or unthinkable to randomize.</li>
+<li>The study population is often more representative of the target population (than that of an RCT).</li>
+<li>They allow calculation of incidence rates.</li>
+<li>The time sequence is generally clear (exposure before outcome).</li>
+<li>They are efficient, as multiple outcomes and exposures can be assessed as new hypotheses are developed over time.</li>
+</ul>
+<p>Cohort studies can be of 2 formats.</p>
+<ol type="1">
+<li><strong>Concurrent (prospective)</strong> cohort studies are assembled at the present time and followed into the future. Their advantages are that the measurement of exposure, outcome and covariates is decided at baseline, and that the temporal ordering of exposure and disease can be seen. Their disadvantages are that they are expensive and time consuming.</li>
+<li><strong>Non-concurrent (historical, retrospective)</strong> cohort studies use exposures, and follow-up, that have already occurred. A <strong>mixed</strong> cohort uses historical exposures and also continues follow-up into the future. The advantages are that they are less expensive and that data registries can be linked (e.g.&nbsp;exposure and outcome information). The disadvantages are that only available information can be used, that measurements are possibly of lower quality, and that the data may not have been collected for research purposes.</li>
+</ol>
+<p>In cohort studies, exposed and unexposed groups <strong>exist</strong> in the source population and are <strong>selected</strong> by the investigator, while in an RCT, which is usually a closed cohort, the treatment or exposure is <strong>assigned</strong> by the investigator. <a href="#fig-design-cohort-rct" class="quarto-xref">Figure&nbsp;<span>6.5</span></a> shows this difference, drawn with the function defined above.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>flow_boxes <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="sc">~</span>id,   <span class="sc">~</span>x,  <span class="sc">~</span>y,  <span class="sc">~</span>w,   <span class="sc">~</span>h,   <span class="sc">~</span>text,                      <span class="sc">~</span>fill,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"src"</span>, <span class="fl">1.0</span>, <span class="fl">2.0</span>, <span class="fl">0.85</span>, <span class="fl">0.45</span>, <span class="st">"Source</span><span class="sc">\n</span><span class="st">population"</span>,       <span class="st">"white"</span>,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"ran"</span>, <span class="fl">3.6</span>, <span class="fl">2.0</span>, <span class="fl">0.85</span>, <span class="fl">0.45</span>, <span class="st">"Randomized</span><span class="sc">\n</span><span class="st">assignment"</span>,   orange,</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"e1"</span>,  <span class="fl">6.2</span>, <span class="fl">2.7</span>, <span class="fl">0.85</span>, <span class="fl">0.35</span>, <span class="st">"Exposed"</span>,                  blue,</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"e0"</span>,  <span class="fl">6.2</span>, <span class="fl">1.3</span>, <span class="fl">0.85</span>, <span class="fl">0.35</span>, <span class="st">"Unexposed"</span>,                blue,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"d1"</span>,  <span class="fl">8.8</span>, <span class="fl">2.7</span>, <span class="fl">0.85</span>, <span class="fl">0.35</span>, <span class="st">"Case or</span><span class="sc">\n</span><span class="st">non-case"</span>,        <span class="st">"white"</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"d0"</span>,  <span class="fl">8.8</span>, <span class="fl">1.3</span>, <span class="fl">0.85</span>, <span class="fl">0.35</span>, <span class="st">"Case or</span><span class="sc">\n</span><span class="st">non-case"</span>,        <span class="st">"white"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>cohort <span class="ot">&lt;-</span> <span class="fu">draw_boxes</span>(<span class="fu">filter</span>(flow_boxes, id <span class="sc">!=</span> <span class="st">"ran"</span>), <span class="at">across =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                     <span class="at">arrows =</span> <span class="fu">tibble</span>(<span class="at">from =</span> <span class="fu">c</span>(<span class="st">"src"</span>, <span class="st">"src"</span>, <span class="st">"e1"</span>, <span class="st">"e0"</span>), <span class="at">to =</span> <span class="fu">c</span>(<span class="st">"e1"</span>, <span class="st">"e0"</span>, <span class="st">"d1"</span>, <span class="st">"d0"</span>)))</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>trial  <span class="ot">&lt;-</span> <span class="fu">draw_boxes</span>(flow_boxes, <span class="at">across =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                     <span class="at">arrows =</span> <span class="fu">tibble</span>(<span class="at">from =</span> <span class="fu">c</span>(<span class="st">"src"</span>, <span class="st">"ran"</span>, <span class="st">"ran"</span>, <span class="st">"e1"</span>, <span class="st">"e0"</span>),</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>                                     <span class="at">to   =</span> <span class="fu">c</span>(<span class="st">"ran"</span>, <span class="st">"e1"</span>, <span class="st">"e0"</span>, <span class="st">"d1"</span>, <span class="st">"d0"</span>)))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>(cohort <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"a) Observational, cohort study"</span>)) <span class="sc">/</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  (trial <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"b) Experimental, randomized trial"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-design-cohort-rct" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two flow diagrams from left to right. In a, the source population leads directly to exposed and unexposed, and each to case or non-case. In b, a box for randomized assignment is added between the source population and the two groups.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-design-cohort-rct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-study-designs_files/figure-html/fig-design-cohort-rct-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Two flow diagrams from left to right. In a, the source population leads directly to exposed and unexposed, and each to case or non-case. In b, a box for randomized assignment is added between the source population and the two groups.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-design-cohort-rct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.5: a) A cohort study. b) A randomized trial. The essential difference is how people come to be exposed.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Practically, the best general approach to achieve valid causal non-experimental designs is to try to emulate the RCT that you would like to do, the “target trial” <span class="citation" data-cites="emulate">(<a href="references.html#ref-emulate" role="doc-biblioref">12</a>)</span>, with special attention to the following.</p>
+<ul>
+<li>Selection of the population</li>
+<li>Exposure definition (induction, which is the time needed for the exposure to act, duration, intensity, cumulative exposures)</li>
+<li>The start of follow-up, which should coincide with eligibility and with the assignment to an exposure group, or immortal time may result (see <a href="09-selection-bias.html#sec-immortal" class="quarto-xref"><span>Section 9.6</span></a>)</li>
+<li>Outcome ascertainment, with minimization of loss to follow-up</li>
+</ul>
+</section>
+<section id="sec-design-case-control" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="sec-design-case-control"><span class="header-section-number">6.3</span> Case-control studies</h2>
+<p>Sometimes it is useful to start with the cases! Although important for all research designs, it is obviously essential for case-control designs to have an unambiguous, valid case definition, preferably using objective and established criteria that minimize any misclassification or other biases. Careful distinction between incident (new) and prevalent (existing) cases is also of prime importance. Where the cases are found is a function of the particular research question and setting. Potential sources include hospital registers, vital records (births and deaths), national registries (e.g.&nbsp;for cancer or diabetes) and community clinics.</p>
+<p>After case identification, the most important and difficult next step is the selection of the controls. Consideration of a counterfactual model (what would have happened to the same person under other conditions) can help operationalize the choice of controls. Controls are a sample of individuals without the disease at the time when they are sampled, selected from the same source population that gave rise to the cases and through the same selection processes as the cases. Moreover, controls must be individuals who, if they had developed the case disease, would have been included in the case group. Their purpose is to show how common the exposure is in the population that produced the cases. They must therefore be sampled independently of their exposure, or a selection bias results (see <a href="09-selection-bias.html#sec-selection-case-control" class="quarto-xref"><span>Section 9.2</span></a>).</p>
+<section id="sec-design-sampling" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="sec-design-sampling"><span class="header-section-number">6.3.1</span> When are the controls sampled?</h3>
+<p>Case-control studies may be conducted in an open or closed study population. In a dynamic (open) population, there are two options for selecting controls.</p>
+<ul>
+<li>If the population is in a steady state, where people come and go but the proportion exposed does not change, sample randomly from the person-time, for example at any one moment.</li>
+<li>If not, controls may be selected at the same time as cases occur (i.e.&nbsp;“matched on time”).</li>
+</ul>
+<p>In a closed study population, there are three options for selecting controls. Analytically, these distinctions lead to different effect measures, each of which (under various assumptions) parallels an equivalent measure from a full cohort study. The next chunk uses an invented closed cohort of 12 people, of whom four become cases. It draws the follow-up of each person and marks who could be sampled as a control with each option.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>small <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">person =</span> <span class="dv">12</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="fl">4.5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="fu">rep</span>(<span class="dv">10</span>, <span class="dv">8</span>)), <span class="at">case =</span> end <span class="sc">&lt;</span> <span class="dv">10</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>option <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"1. End of follow-up"</span>, <span class="st">"2. Beginning of follow-up"</span>, <span class="st">"3. When each case occurs"</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>eligible <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="fu">filter</span>(small, <span class="sc">!</span>case), <span class="at">time =</span> <span class="dv">10</span>, <span class="at">option =</span> option[<span class="dv">1</span>]),          <span class="co"># still free of disease</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(small, <span class="at">time =</span> <span class="dv">0</span>, <span class="at">option =</span> option[<span class="dv">2</span>]),                          <span class="co"># everybody</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cross_join</span>(small, <span class="fu">tibble</span>(<span class="at">time =</span> small<span class="sc">$</span>end[small<span class="sc">$</span>case])) <span class="sc">|&gt;</span>            <span class="co"># at risk when a case occurs</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(end <span class="sc">&gt;</span> time) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">option =</span> option[<span class="dv">3</span>]))</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(small) <span class="sc">+</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> end, <span class="at">y =</span> person, <span class="at">yend =</span> person), <span class="at">colour =</span> <span class="st">"grey55"</span>) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> <span class="fu">filter</span>(small, case), <span class="fu">aes</span>(end, person), <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">stroke =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> eligible, <span class="fu">aes</span>(time, person, <span class="at">colour =</span> option, <span class="at">shape =</span> option), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#009E73"</span>, <span class="st">"#D55E00"</span>, <span class="st">"#0072B2"</span>)) <span class="sc">+</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="dv">16</span>, <span class="dv">17</span>, <span class="dv">15</span>)) <span class="sc">+</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Years of follow-up"</span>, <span class="at">y =</span> <span class="st">"Person"</span>, <span class="at">colour =</span> <span class="st">"Controls sampled"</span>, <span class="at">shape =</span> <span class="st">"Controls sampled"</span>) <span class="sc">+</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>, <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(), <span class="at">axis.text.y =</span> <span class="fu">element_blank</span>()) <span class="sc">+</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">guides</span>(<span class="at">colour =</span> <span class="fu">guide_legend</span>(<span class="at">title.position =</span> <span class="st">"top"</span>), <span class="at">shape =</span> <span class="fu">guide_legend</span>(<span class="at">title.position =</span> <span class="st">"top"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-design-cc" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Twelve horizontal lines from year 0. The four upper lines end in a cross at years 2, 4.5, 6 and 8 and the others continue to year 10. Orange triangles at year 0 are on all 12 lines. Blue squares, above one another at each of the four case times, are on the lines of those still at risk, 11, 10, 9 and 8 people. Green circles at year 10 are on the eight lines without disease.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-design-cc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="06-study-designs_files/figure-html/fig-design-cc-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Twelve horizontal lines from year 0. The four upper lines end in a cross at years 2, 4.5, 6 and 8 and the others continue to year 10. Orange triangles at year 0 are on all 12 lines. Blue squares, above one another at each of the four case times, are on the lines of those still at risk, 11, 10, 9 and 8 people. Green circles at year 10 are on the eight lines without disease.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-design-cc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.6: Who can be sampled as a control in a closed cohort of 12 people? Each line is one person, followed until the disease occurs (cross) or until year 10. Points mark those available as controls, 1 at the end of follow-up, 2 at the beginning, 3 at the time of each case.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The numbers in <a href="#fig-design-cc" class="quarto-xref">Figure&nbsp;<span>6.6</span></a> correspond to the designs in <a href="#tbl-design-names" class="quarto-xref">Table&nbsp;<span>6.2</span></a>. The names vary between authors <span class="citation" data-cites="Knol VandenbrouckePearce2012">(<a href="references.html#ref-Knol" role="doc-biblioref">13</a>,<a href="references.html#ref-VandenbrouckePearce2012" role="doc-biblioref">14</a>)</span>, and two of them are easily confused, “case-based” and “case-base”. “Concurrent” sampling is also not the same thing as the concurrent cohorts above.</p>
+<div id="tbl-design-names" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[20,15,25,40]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-names-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.2: The three ways of sampling controls in a closed cohort.
+</figcaption>
+<div aria-describedby="tbl-design-names-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 15%">
+<col style="width: 25%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sample point</th>
+<th style="text-align: left;">Usual name</th>
+<th style="text-align: left;">Also known as</th>
+<th style="text-align: left;">The odds ratio (OR) estimates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1, end of follow-up</td>
+<td style="text-align: left;">Case-based</td>
+<td style="text-align: left;">Exclusive, cumulative</td>
+<td style="text-align: left;">The OR of the cohort, close to the risk ratio (RR) only under the rare disease assumption</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2, beginning of follow-up</td>
+<td style="text-align: left;">Case-cohort</td>
+<td style="text-align: left;">Inclusive, case-base</td>
+<td style="text-align: left;">The risk ratio</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3, when each case occurs</td>
+<td style="text-align: left;">Nested</td>
+<td style="text-align: left;">Incidence density, risk set, concurrent</td>
+<td style="text-align: left;">The incidence rate ratio (IRR), if the analysis takes the matching on time into account</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Options 2 and 3 do not require the rare disease assumption, and in both a person can be a control first and a case later. Option 3 estimates a single IRR if the rate ratio is constant over time, and otherwise an average of it.</p>
+<p>With options 1 and 2, losses to follow-up that are related to the exposure bias the result. With option 3 they do not, because the controls come from those still under follow-up when the case occurs. If those who are lost also have a different risk of the disease from those who remain, all three can be biased, as in any cohort study.</p>
+<p>Why does this work? The <strong>exposure odds</strong> are the number of exposed divided by the number of unexposed people in a group. A case-control study always divides the exposure odds of the cases by the exposure odds of the controls, and only the meaning of the second one changes. Take the full cohort of <a href="#tbl-design-counts" class="quarto-xref">Table&nbsp;<span>6.5</span></a> below, with 200 cases in 2,000 exposed people and 100 cases in 2,000 unexposed people. The exposure odds of the cases are 200/100 = 2.</p>
+<ul>
+<li>At the end, the controls tell us how many exposed and unexposed people <strong>did not have the disease</strong>, the denominators of odds. Their exposure odds are 1800/1900 = 0.947 and 2/0.947 = 2.11, the odds ratio.</li>
+<li>At the beginning, they tell us how many <strong>people</strong> were exposed and unexposed, the denominators of risks. Their exposure odds are 2000/2000 = 1 and 2/1 = 2.00, the risk ratio.</li>
+<li>During follow-up, they tell us how much <strong>person-time</strong> was exposed and unexposed, the denominators of rates, and the result is the rate ratio.</li>
+</ul>
+<p>This can be verified with a simulation. The next chunk creates a closed cohort followed for 2 years without any losses, where 30% are exposed and the exposure multiplies the rate of disease by 2.5. It takes all the cases, draws one control per case in each of the three ways, and calculates the three ORs. It does this once for a common disease (rate of 0.2 per person-year in the unexposed) and once for a rare one (0.002). The true risks come from the formula for a constant rate, risk = 1 − exp(−rate × time), used in <a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a>. The chunk returns the true risks and ratios of each cohort and the estimates of the case-control studies. The cohorts are very large so that chance plays little role.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2021</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># sample_controls(): takes the rate of disease in the unexposed (per person-year), the size n of</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the cohort, the rate ratio and the years of follow-up.</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns the true risks and ratios, the odds ratios of three case-control studies in that cohort</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co"># and the numbers of matched pairs, each with a name.</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Needed to repeat the same study for a common and for a rare disease.</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>sample_controls <span class="ot">&lt;-</span> <span class="cf">function</span>(rate0, n, <span class="at">rate_ratio =</span> <span class="fl">2.5</span>, <span class="at">years =</span> <span class="dv">2</span>) {</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the cohort, one row per person, sorted by the time at which the disease occurs</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  cohort <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">exposed =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.3</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                   <span class="at">time =</span> <span class="fu">rexp</span>(n, rate0 <span class="sc">*</span> <span class="fu">ifelse</span>(exposed <span class="sc">==</span> <span class="dv">1</span>, rate_ratio, <span class="dv">1</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(time)</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">sum</span>(cohort<span class="sc">$</span>time <span class="sc">&lt;=</span> years)                     <span class="co"># number of cases, they are the first m rows</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  cases <span class="ot">&lt;-</span> cohort<span class="sc">$</span>exposed[<span class="dv">1</span><span class="sc">:</span>m]</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="co"># one control per case, sampled in three ways (exposure of each control, 1 or 0)</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  at_end   <span class="ot">&lt;-</span> <span class="fu">sample</span>(cohort<span class="sc">$</span>exposed[<span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span>m)], m, <span class="at">replace =</span> <span class="cn">TRUE</span>)   <span class="co"># the rows after the cases, no disease</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  at_start <span class="ot">&lt;-</span> <span class="fu">sample</span>(cohort<span class="sc">$</span>exposed, m, <span class="at">replace =</span> <span class="cn">TRUE</span>)           <span class="co"># anybody</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># The rows are in order of time. When case number 3 occurs, cases 1 and 2 have left, and those</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  <span class="co"># still at risk are the rows 4 to n. We therefore draw one row between (case number + 1) and n.</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  row      <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span>m</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  during   <span class="ot">&lt;-</span> cohort<span class="sc">$</span>exposed[row <span class="sc">+</span> <span class="fu">ceiling</span>(<span class="fu">runif</span>(m) <span class="sc">*</span> (n <span class="sc">-</span> row))]</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  odds <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">sum</span>(x <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(x <span class="sc">==</span> <span class="dv">0</span>)                   <span class="co"># exposure odds</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  risk1 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>rate0 <span class="sc">*</span> rate_ratio <span class="sc">*</span> years)                   <span class="co"># true risk in the exposed</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>  risk0 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">exp</span>(<span class="sc">-</span>rate0 <span class="sc">*</span> years)                                <span class="co"># true risk in the unexposed</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>  pairs <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">both         =</span> <span class="fu">sum</span>(cases <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> during <span class="sc">==</span> <span class="dv">1</span>),        <span class="co"># who was exposed in each pair?</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>             <span class="at">case_only    =</span> <span class="fu">sum</span>(cases <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> during <span class="sc">==</span> <span class="dv">0</span>),</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>             <span class="at">control_only =</span> <span class="fu">sum</span>(cases <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> during <span class="sc">==</span> <span class="dv">1</span>),</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>             <span class="at">neither      =</span> <span class="fu">sum</span>(cases <span class="sc">==</span> <span class="dv">0</span> <span class="sc">&amp;</span> during <span class="sc">==</span> <span class="dv">0</span>))</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">risk1 =</span> risk1, <span class="at">risk0 =</span> risk0, <span class="at">rr =</span> risk1 <span class="sc">/</span> risk0, <span class="at">irr =</span> rate_ratio,</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">or =</span> (risk1 <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> risk1)) <span class="sc">/</span> (risk0 <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> risk0)),</span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">or_end =</span> <span class="fu">odds</span>(cases) <span class="sc">/</span> <span class="fu">odds</span>(at_end), <span class="at">or_start =</span> <span class="fu">odds</span>(cases) <span class="sc">/</span> <span class="fu">odds</span>(at_start),</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">or_matched =</span> pairs[[<span class="st">"case_only"</span>]] <span class="sc">/</span> pairs[[<span class="st">"control_only"</span>]],</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="at">or_unmatched =</span> <span class="fu">odds</span>(cases) <span class="sc">/</span> <span class="fu">odds</span>(during), pairs)</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>common <span class="ot">&lt;-</span> <span class="fu">sample_controls</span>(<span class="at">rate0 =</span> <span class="fl">0.2</span>,   <span class="at">n =</span> <span class="dv">200000</span>)</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>rare   <span class="ot">&lt;-</span> <span class="fu">sample_controls</span>(<span class="at">rate0 =</span> <span class="fl">0.002</span>, <span class="at">n =</span> <span class="dv">2000000</span>)</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">rr =</span> <span class="st">"True risk ratio"</span>, <span class="at">irr =</span> <span class="st">"True rate ratio"</span>, <span class="at">or =</span> <span class="st">"True odds ratio"</span>,</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>          <span class="at">or_end =</span> <span class="st">"OR, controls sampled at the end (1)"</span>,</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>          <span class="at">or_start =</span> <span class="st">"OR, controls sampled at the beginning (2)"</span>,</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>          <span class="at">or_matched =</span> <span class="st">"OR, controls sampled when each case occurs (3)"</span>,</span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a>          <span class="at">or_unmatched =</span> <span class="st">"The same (3), matching on time ignored"</span>)</span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>risk_pct <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">paste0</span>(<span class="fu">fmt</span>(<span class="dv">100</span> <span class="sc">*</span> x[<span class="fu">c</span>(<span class="st">"risk1"</span>, <span class="st">"risk0"</span>)], <span class="dv">1</span>), <span class="st">"%"</span>)</span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at"> </span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"True 2-year risk, exposed"</span>, <span class="st">"True 2-year risk, unexposed"</span>, rows),</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Common disease</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">risk_pct</span>(common), <span class="fu">fmt</span>(common[<span class="fu">names</span>(rows)])),</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Rare disease</span><span class="st">`</span>   <span class="ot">=</span> <span class="fu">c</span>(<span class="fu">risk_pct</span>(rare),   <span class="fu">fmt</span>(rare[<span class="fu">names</span>(rows)]))) <span class="sc">|&gt;</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-design-sampling" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-sampling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.3: Three ways of sampling the controls from the same cohort, simulated data. The first five rows are the true values and the others are the estimates from the case-control studies.
+</figcaption>
+<div aria-describedby="tbl-design-sampling-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 62%">
+<col style="width: 20%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Common disease</th>
+<th style="text-align: right;">Rare disease</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">True 2-year risk, exposed</td>
+<td style="text-align: right;">63.2%</td>
+<td style="text-align: right;">1.0%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">True 2-year risk, unexposed</td>
+<td style="text-align: right;">33.0%</td>
+<td style="text-align: right;">0.4%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">True risk ratio</td>
+<td style="text-align: right;">1.92</td>
+<td style="text-align: right;">2.49</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">True rate ratio</td>
+<td style="text-align: right;">2.50</td>
+<td style="text-align: right;">2.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">True odds ratio</td>
+<td style="text-align: right;">3.49</td>
+<td style="text-align: right;">2.51</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OR, controls sampled at the end (1)</td>
+<td style="text-align: right;">3.50</td>
+<td style="text-align: right;">2.52</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OR, controls sampled at the beginning (2)</td>
+<td style="text-align: right;">1.91</td>
+<td style="text-align: right;">2.55</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OR, controls sampled when each case occurs (3)</td>
+<td style="text-align: right;">2.47</td>
+<td style="text-align: right;">2.49</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">The same (3), matching on time ignored</td>
+<td style="text-align: right;">2.45</td>
+<td style="text-align: right;">2.50</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>For the common disease <a href="#tbl-design-sampling" class="quarto-xref">Table&nbsp;<span>6.3</span></a> shows three very different answers from the same people. Sampling at the end gives the odds ratio, sampling at the beginning gives the risk ratio and sampling at the time of each case gives the rate ratio. None of them is biased. They answer different questions. The mistake would be to read the OR of 3.50 as if the risk were 3.50 times as high. For the rare disease the three true ratios are almost the same and the choice hardly matters. The estimates differ slightly from the true values because of chance.</p>
+<p>Option 3 needs one more explanation. Each control was chosen at the time of one particular case, so the case and its control form a <strong>pair</strong> and the analysis must keep them together. <a href="#tbl-design-pairs" class="quarto-xref">Table&nbsp;<span>6.4</span></a> shows the pairs for the common disease, taken from the simulation above.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at"> </span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Case exposed"</span>, <span class="st">"Case not exposed"</span>),</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Control exposed</span><span class="st">`</span>     <span class="ot">=</span> <span class="fu">as.integer</span>(common[<span class="fu">c</span>(<span class="st">"both"</span>, <span class="st">"control_only"</span>)]),</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Control not exposed</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">as.integer</span>(common[<span class="fu">c</span>(<span class="st">"case_only"</span>, <span class="st">"neither"</span>)])) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrr"</span>, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-design-pairs" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.4: Matched pairs of the common disease, with controls sampled when each case occurs.
+</figcaption>
+<div aria-describedby="tbl-design-pairs-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Control exposed</th>
+<th style="text-align: right;">Control not exposed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Case exposed</td>
+<td style="text-align: right;">9,691</td>
+<td style="text-align: right;">28,182</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Case not exposed</td>
+<td style="text-align: right;">11,400</td>
+<td style="text-align: right;">34,716</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>A pair in which both have the same exposure tells us nothing about its effect. Only the discordant pairs count, and the matched OR is</p>
+<p><span class="math display">\[\frac{\text{pairs with only the case exposed}}{\text{pairs with only the control exposed}} = \frac{28182}{11400} = 2.47\]</span></p>
+<p>Ignoring the pairs changes little in this example (last row of <a href="#tbl-design-sampling" class="quarto-xref">Table&nbsp;<span>6.3</span></a>). The error grows when the proportion exposed among those at risk changes a lot during the follow-up, for example with a stronger effect or a longer study.</p>
+</section>
+<section id="sec-design-efficiency" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="sec-design-efficiency"><span class="header-section-number">6.3.2</span> Why not take only a sample of the cases?</h3>
+<p>The efficiency of the case-control design comes from taking a sample, and not all, of the controls. Under that logic, it may be reasonably asked why not take only a sample of the cases? Consider the following example, a cohort of 4,000 people with 300 myocardial infarctions (MI).</p>
+<p>The next chunk takes the four counts of the full cohort and returns them with those of three case-control studies. The first takes all the cases and 10% of the non-cases. The second takes 10% of both. The third takes 10% of the cases and all the non-cases. Controls are sampled at the end of follow-up. To keep chance out of the comparison, the samples have exactly the expected number of exposed and unexposed people.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">100</span>, <span class="dv">1800</span>, <span class="dv">1900</span>), <span class="at">nrow =</span> <span class="dv">2</span>,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">dimnames =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">"Exposed"</span>, <span class="st">"Not exposed"</span>), <span class="fu">c</span>(<span class="st">"MI yes"</span>, <span class="st">"MI no"</span>)))</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># sample_table(): takes the fraction of the cases and of the non-cases that are sampled.</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns the 2 by 2 table that is expected, in the layout required by epi.2by2().</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>sample_table <span class="ot">&lt;-</span> <span class="cf">function</span>(cases, controls) <span class="fu">as.table</span>(<span class="fu">sweep</span>(dat, <span class="dv">2</span>, <span class="fu">c</span>(cases, controls), <span class="st">"*"</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>studies <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="st">"Full cohort"</span>                      <span class="ot">=</span> <span class="fu">sample_table</span>(<span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>                <span class="st">"All cases, 10% of controls"</span>       <span class="ot">=</span> <span class="fu">sample_table</span>(<span class="dv">1</span>, <span class="fl">0.1</span>),</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                <span class="st">"10% of cases, 10% of controls"</span>    <span class="ot">=</span> <span class="fu">sample_table</span>(<span class="fl">0.1</span>, <span class="fl">0.1</span>),</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                <span class="st">"10% of cases, all controls"</span>       <span class="ot">=</span> <span class="fu">sample_table</span>(<span class="fl">0.1</span>, <span class="dv">1</span>))</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(studies, <span class="cf">function</span>(tab) <span class="fu">as.vector</span>(<span class="fu">t</span>(tab))))   <span class="co"># one row per study</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(counts, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Study"</span>, <span class="st">"Exposed, MI"</span>, <span class="st">"Exposed, no MI"</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"Not exposed, MI"</span>, <span class="st">"Not exposed, no MI"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-design-counts" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-counts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.5: A full cohort and three case-control studies sampled from it.
+</figcaption>
+<div aria-describedby="tbl-design-counts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 32%">
+<col style="width: 13%">
+<col style="width: 16%">
+<col style="width: 17%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th style="text-align: right;">Exposed, MI</th>
+<th style="text-align: right;">Exposed, no MI</th>
+<th style="text-align: right;">Not exposed, MI</th>
+<th style="text-align: right;">Not exposed, no MI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Full cohort</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">1800</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1900</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">All cases, 10% of controls</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">190</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">10% of cases, 10% of controls</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">190</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10% of cases, all controls</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">1800</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1900</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The next chunk gives each study of <a href="#tbl-design-counts" class="quarto-xref">Table&nbsp;<span>6.5</span></a> to <code>epi.2by2()</code>, which was explained in <a href="04-measures-of-association.html#sec-packages" class="quarto-xref"><span>Section 4.5</span></a>. The first one is analysed as a cohort (<code>cohort.count</code>), the only one in which risks can be calculated, and the others as case-control studies (<code>case.control</code>). It returns the measures of association with their 95% confidence intervals (CI), and the standard error (SE) of the logarithm of each OR.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># or_row(): takes the name of a study and its epi.2by2() method. Returns one row of the table.</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>or_row <span class="ot">&lt;-</span> <span class="cf">function</span>(study, method) {</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  tab <span class="ot">&lt;-</span> studies[[study]]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  res <span class="ot">&lt;-</span> <span class="fu">epi.2by2</span>(tab, <span class="at">method =</span> method)<span class="sc">$</span>massoc.detail   <span class="co"># the list where epiR stores the estimates</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                                                        <span class="co"># RR.strata.wald is the RR, OR.strata.wald the OR</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  ci  <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">paste0</span>(<span class="fu">fmt</span>(x<span class="sc">$</span>est), <span class="st">" ("</span>, <span class="fu">fmt</span>(x<span class="sc">$</span>lower), <span class="st">" to "</span>, <span class="fu">fmt</span>(x<span class="sc">$</span>upper), <span class="st">")"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">Study =</span> study,</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Risk ratio (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="cf">if</span> (method <span class="sc">==</span> <span class="st">"cohort.count"</span>) <span class="fu">ci</span>(res<span class="sc">$</span>RR.strata.wald) <span class="cf">else</span> <span class="st">"not available"</span>,</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Odds ratio (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ci</span>(res<span class="sc">$</span>OR.strata.wald),</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">SE of log OR</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">fmt</span>(<span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> tab)), <span class="dv">3</span>))</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="fu">bind_rows</span>(<span class="fu">or_row</span>(<span class="st">"Full cohort"</span>, <span class="st">"cohort.count"</span>),</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>          <span class="fu">or_row</span>(<span class="st">"All cases, 10% of controls"</span>, <span class="st">"case.control"</span>),</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>          <span class="fu">or_row</span>(<span class="st">"10% of cases, 10% of controls"</span>, <span class="st">"case.control"</span>),</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>          <span class="fu">or_row</span>(<span class="st">"10% of cases, all controls"</span>, <span class="st">"case.control"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-design-or" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-or-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.6: Risk ratio (full cohort only) and odds ratios, exposed to not exposed, for the four studies.
+</figcaption>
+<div aria-describedby="tbl-design-or-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 24%">
+<col style="width: 24%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Study</th>
+<th style="text-align: right;">Risk ratio (95% CI)</th>
+<th style="text-align: right;">Odds ratio (95% CI)</th>
+<th style="text-align: right;">SE of log OR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Full cohort</td>
+<td style="text-align: right;">2.00 (1.59 to 2.52)</td>
+<td style="text-align: right;">2.11 (1.65 to 2.71)</td>
+<td style="text-align: right;">0.127</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">All cases, 10% of controls</td>
+<td style="text-align: right;">not available</td>
+<td style="text-align: right;">2.11 (1.54 to 2.89)</td>
+<td style="text-align: right;">0.161</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">10% of cases, 10% of controls</td>
+<td style="text-align: right;">not available</td>
+<td style="text-align: right;">2.11 (0.96 to 4.63)</td>
+<td style="text-align: right;">0.401</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">10% of cases, all controls</td>
+<td style="text-align: right;">not available</td>
+<td style="text-align: right;">2.11 (0.99 to 4.52)</td>
+<td style="text-align: right;">0.389</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In the full cohort of <a href="#tbl-design-or" class="quarto-xref">Table&nbsp;<span>6.6</span></a> the OR is fairly close to the risk ratio, since the rare disease assumption is approximately true. The incidence is 10% in the exposed (200/2000), 5% in the unexposed (100/2000) and 7.5% overall (300/4000).</p>
+<p>If we select only 1/10 of the controls the OR is the same and its 95% CI is only slightly wider. The SE increases by 27% (0.161/0.127), but the exposure now has to be measured in only 370 (180 + 190) non-cases instead of 3,700 (1800 + 1900). On the other hand, suppose we also take a 1/10 sample of the cases. The OR remains unbiased but its 95% CI is much larger, and it now includes 1. Keeping all the controls does not help, as shown by the last row. It is this lack of precision that mandates the inclusion of all the cases in a case-control design.</p>
+<p>This is easily understood when it is recalled that the standard error of the logarithm of the estimated OR is</p>
+<p><span id="eq-design-se"><span class="math display">\[se(\log(\widehat{OR})) = \sqrt{\dfrac{1}{a} + \dfrac{1}{b} + \dfrac{1}{c} + \dfrac{1}{d}} \tag{6.1}\]</span></span></p>
+<p>where a, b, c and d are the four cells of the table. The largest component comes from the smallest cell entries. These are usually the cases, so the SE will be minimized by taking all of them. (The CI is calculated on the log scale and then converted back, as in <a href="04-measures-of-association.html#sec-packages" class="quarto-xref"><span>Section 4.5</span></a>.)</p>
+<p><a href="#eq-design-se" class="quarto-xref">Equation&nbsp;<span>6.1</span></a> also tells us how many controls are needed. The next chunk keeps the 300 cases, takes an increasing number of controls per case with the exposure distribution of the non-cases, and returns the SE.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>n_cases <span class="ot">&lt;-</span> <span class="fu">sum</span>(dat[, <span class="st">"MI yes"</span>])                                      <span class="co"># 300 cases</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>exposure_controls <span class="ot">&lt;-</span> dat[, <span class="st">"MI no"</span>] <span class="sc">/</span> <span class="fu">sum</span>(dat[, <span class="st">"MI no"</span>])            <span class="co"># 49% exposed, 51% not</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># se_ratio(): takes the number of controls per case, returns the SE of the log OR.</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>se_ratio <span class="ot">&lt;-</span> <span class="cf">function</span>(k) <span class="fu">sqrt</span>(<span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> dat[, <span class="st">"MI yes"</span>]) <span class="sc">+</span> <span class="fu">sum</span>(<span class="dv">1</span> <span class="sc">/</span> (k <span class="sc">*</span> n_cases <span class="sc">*</span> exposure_controls)))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>k <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="cn">Inf</span>)                    <span class="co"># Inf is an unlimited number of controls</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">sapply</span>(k, se_ratio)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Controls per case</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(k[<span class="sc">-</span><span class="dv">7</span>], <span class="st">"Unlimited"</span>), <span class="st">`</span><span class="at">Number of controls</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(k[<span class="sc">-</span><span class="dv">7</span>] <span class="sc">*</span> n_cases, <span class="st">"Unlimited"</span>),</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">SE of log OR</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">fmt</span>(se, <span class="dv">3</span>), <span class="st">`</span><span class="at">SE relative to 1 control per case</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">fmt</span>(se <span class="sc">/</span> se[<span class="dv">1</span>])) <span class="sc">|&gt;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"rrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-design-se" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-se-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.7: Precision with 300 cases and an increasing number of controls per case.
+</figcaption>
+<div aria-describedby="tbl-design-se-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 22%">
+<col style="width: 15%">
+<col style="width: 40%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Controls per case</th>
+<th style="text-align: right;">Number of controls</th>
+<th style="text-align: right;">SE of log OR</th>
+<th style="text-align: right;">SE relative to 1 control per case</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">0.168</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;">0.147</td>
+<td style="text-align: right;">0.87</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">900</td>
+<td style="text-align: right;">0.139</td>
+<td style="text-align: right;">0.83</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1200</td>
+<td style="text-align: right;">0.135</td>
+<td style="text-align: right;">0.80</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1500</td>
+<td style="text-align: right;">0.133</td>
+<td style="text-align: right;">0.79</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">3000</td>
+<td style="text-align: right;">0.128</td>
+<td style="text-align: right;">0.76</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">Unlimited</td>
+<td style="text-align: right;">Unlimited</td>
+<td style="text-align: right;">0.122</td>
+<td style="text-align: right;">0.73</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In <a href="#tbl-design-se" class="quarto-xref">Table&nbsp;<span>6.7</span></a> the second control per case reduces the SE from 0.168 to 0.147, but the fourth only from 0.139 to 0.135. Even with an unlimited number of controls it could not go below 0.122, the part that comes from the 300 cases. This is why more than about 4 controls per case are in most situations not worth the effort, unless they cost nothing. More can help when the exposure is rare or the association is strong.</p>
+</section>
+<section id="sec-design-measures" class="level3" data-number="6.3.3">
+<h3 data-number="6.3.3" class="anchored" data-anchor-id="sec-design-measures"><span class="header-section-number">6.3.3</span> What does the odds ratio estimate?</h3>
+<p><a href="#tbl-design-measures" class="quarto-xref">Table&nbsp;<span>6.8</span></a> summarizes the effect measures available from case-control studies, after Knol and colleagues <span class="citation" data-cites="Knol">(<a href="references.html#ref-Knol" role="doc-biblioref">13</a>)</span>. They depend on the nature of the cases (prevalent or incident), the type of source population (fixed cohort or dynamic population), the sampling design used to select the controls, and the underlying assumptions.</p>
+<div id="tbl-design-measures" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[11,14,22,33,20]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-design-measures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;6.8: Effect measures estimated by the odds ratio of a case-control study, adapted from Knol and colleagues. “Odds ratio only” means that it cannot be read as a risk ratio or a rate ratio.
+</figcaption>
+<div aria-describedby="tbl-design-measures-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 22%">
+<col style="width: 33%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Cases</th>
+<th style="text-align: left;">Source population</th>
+<th style="text-align: left;">Controls sampled</th>
+<th style="text-align: left;">Condition</th>
+<th style="text-align: left;">The OR estimates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prevalent</td>
+<td style="text-align: left;">Any</td>
+<td style="text-align: left;">From those without the disease</td>
+<td style="text-align: left;">None</td>
+<td style="text-align: left;">Prevalence odds ratio <sup>a</sup></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Fixed cohort</td>
+<td style="text-align: left;">At the end of follow-up</td>
+<td style="text-align: left;">Rare disease, and losses unrelated to exposure</td>
+<td style="text-align: left;">Risk ratio</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Fixed cohort</td>
+<td style="text-align: left;">At the end of follow-up</td>
+<td style="text-align: left;">Common disease</td>
+<td style="text-align: left;">Odds ratio only</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Fixed cohort</td>
+<td style="text-align: left;">At the beginning of follow-up</td>
+<td style="text-align: left;">Losses unrelated to exposure</td>
+<td style="text-align: left;">Risk ratio</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Fixed cohort</td>
+<td style="text-align: left;">At the beginning of follow-up</td>
+<td style="text-align: left;">Losses related to exposure</td>
+<td style="text-align: left;">Odds ratio only</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Fixed cohort</td>
+<td style="text-align: left;">As each case occurs</td>
+<td style="text-align: left;">Analysis takes the matching on time into account</td>
+<td style="text-align: left;">Rate ratio</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Fixed cohort</td>
+<td style="text-align: left;">As each case occurs</td>
+<td style="text-align: left;">Matching on time ignored <sup>b</sup></td>
+<td style="text-align: left;">Odds ratio only</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Dynamic</td>
+<td style="text-align: left;">As each case occurs</td>
+<td style="text-align: left;">Analysis takes the matching on time into account <sup>b</sup></td>
+<td style="text-align: left;">Rate ratio</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Dynamic</td>
+<td style="text-align: left;">Not matched on time</td>
+<td style="text-align: left;">Proportion exposed is stable over time</td>
+<td style="text-align: left;">Rate ratio</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Incident</td>
+<td style="text-align: left;">Dynamic</td>
+<td style="text-align: left;">Not matched on time</td>
+<td style="text-align: left;">Proportion exposed changes over time</td>
+<td style="text-align: left;">Odds ratio only</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><sup>a</sup> With further assumptions it can also be read as a rate ratio or a prevalence ratio.<br>
+<sup>b</sup> The error from ignoring the matching is usually small, unless the proportion exposed among those at risk changes greatly over time.</p>
+<p>Knol and colleagues applied this scheme to 150 published case-control studies. Of the 125 with incident cases, 102 came from a dynamic population, and only 16 needed the rare disease assumption, to read the OR as a risk ratio. In 57 the exposure had to be stable over time to read the OR as a rate ratio, but none of the authors mentioned it.</p>
+<p>In summary, case-control studies have the advantages of being faster to perform and less expensive to conduct than cohort studies, but like all study designs they must be carefully performed. Proper control selection is essential, and controls must come from the same source population as the cases (easiest when performed within an established cohort). Controls must be sampled independently of exposure. Precision is improved with more controls per case, but with diminishing returns (<a href="#tbl-design-se" class="quarto-xref">Table&nbsp;<span>6.7</span></a>), and by taking all the cases. Although case-control studies are susceptible to recognized biases (Berkson bias when hospital controls are not representative, recall bias when cases remember their exposures differently, and incidence-prevalence bias when only surviving cases are studied, see <a href="09-selection-bias.html" class="quarto-xref"><span>Chapter 9</span></a> and <a href="10-misclassification.html" class="quarto-xref"><span>Chapter 10</span></a>), these can be reduced with necessary care. The routine placement of case-control studies under cohort studies on hierarchies of study designs is not well-founded.</p>
+</section>
+<section id="sec-design-crossover" class="level3" data-number="6.3.4">
+<h3 data-number="6.3.4" class="anchored" data-anchor-id="sec-design-crossover"><span class="header-section-number">6.3.4</span> Case-crossover studies</h3>
+<p>An interesting variant is the case-crossover design <span class="citation" data-cites="Maclure1991">(<a href="references.html#ref-Maclure1991" role="doc-biblioref">15</a>)</span>, where each case serves as its own control. The exposure just before the event is compared with the exposure of the same person at other times. The two periods form a pair, and as in <a href="#tbl-design-pairs" class="quarto-xref">Table&nbsp;<span>6.4</span></a> only the persons whose exposure differs between them contribute to the OR. This removes confounding by factors that do not change over time, whether observed or unobserved, if their effect is also constant, but not by factors that do change. A trend in the exposure over time can also bias the result. The exposure must vary over time, with a short induction time, a transient effect (e.g.&nbsp;triggers for heart attacks or asthma episodes) and no cumulative effects. This design is the observational analogue of the crossover randomized trial.</p>
+</section>
+<section id="sec-design-series" class="level3" data-number="6.3.5">
+<h3 data-number="6.3.5" class="anchored" data-anchor-id="sec-design-series"><span class="header-section-number">6.3.5</span> Case series</h3>
+<p>A final variant is the case series, without any controls. The early identification of cases may prove sentinel for a new disease. The <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/june_5.htm">first report</a> of what became known as AIDS was a description of five young men in Los Angeles with <em>Pneumocystis</em> pneumonia <span class="citation" data-cites="MMWR1981">(<a href="references.html#ref-MMWR1981" role="doc-biblioref">16</a>)</span>. However, the inferential strength of this design is limited by the lack of any suitable comparator. Moreover, arbitrary selection of cases and an embellished narrative can lead to an undervaluing of scientific evidence and great public health danger. The falsehood that vaccines cause autism has its genesis in a case series of 12 children <span class="citation" data-cites="Wakefield">(<a href="references.html#ref-Wakefield" role="doc-biblioref">17</a>)</span>, which <em>The Lancet</em> fully retracted 12 years later <span class="citation" data-cites="WakefieldRetraction2010">(<a href="references.html#ref-WakefieldRetraction2010" role="doc-biblioref">18</a>)</span>.</p>
+</section>
+</section>
+<section id="sec-design-cross-sectional" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="sec-design-cross-sectional"><span class="header-section-number">6.4</span> Cross-sectional studies</h2>
+<p>Cross-sectional studies are most useful for descriptive epidemiology, with a primary goal of estimating disease prevalence. As no follow-up is required, they are fast, efficient and can enroll large numbers of participants. However, they have little value for causal inference, as they usually provide no information on the timing of the outcome relative to the exposure (temporality). They also include only those individuals alive at the time of the study, and thereby can introduce a prevalence-incidence bias, since diseases that kill quickly are under-represented. Due to these limitations, this study design has little value in clinical epidemiology and will not be discussed further.</p>
+</section>
+<section id="sec-design-misc" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="sec-design-misc"><span class="header-section-number">6.5</span> Miscellaneous designs</h2>
+<p>There are, of course, many variants and other miscellaneous non-experimental designs, including <a href="https://en.wikipedia.org/wiki/Difference_in_differences">difference-in-differences (DID)</a>, <a href="https://en.wikipedia.org/wiki/Regression_discontinuity_design">regression discontinuity</a> and other <a href="https://en.wikipedia.org/wiki/Quasi-experiment">quasi-experimental</a> designs, to name but a few.</p>
+<p>Conceptually, the <strong>DID</strong> design can be best thought of as a combination of a before and after comparison and a comparison between treated and untreated groups. These studies are therefore also known as controlled before and after studies. Suppose that hospital mortality falls from 10% to 6% where a new program is introduced, and from 9% to 8% in similar hospitals without it. The DID estimate is (6 − 10) − (8 − 9) = −3 percentage points. The design removes stable differences between the groups in the level of the outcome, and so controls for confounders when neither they nor their effect on the outcome change over time. It is preferable to an uncontrolled before and after comparison of only treated individuals. Its main assumption, called parallel trends, is that without the program both groups would have had the same change on the scale used, here percentage points <span class="citation" data-cites="Wing2018">(<a href="references.html#ref-Wing2018" role="doc-biblioref">19</a>)</span>.</p>
+<p>Many <strong>quasi-experimental</strong> designs look for a source of variation in the exposure that is unrelated to the confounders, and that can influence the outcome only through the exposure. The variation may come from a law, an accident of geography or an administrative rule. A classic historical example is John Snow’s cholera work, where it was largely a matter of chance whether a household received “dirtier” water from the Southwark and Vauxhall company or “cleaner” water from the Lambeth company, which had moved its intake upstream <span class="citation" data-cites="deVocht2021">(<a href="references.html#ref-deVocht2021" role="doc-biblioref">20</a>)</span>. The company can thus be seen as an <strong>instrumental variable</strong>, a variable that influences the exposure, is unrelated to the confounders and acts on the outcome only through the exposure. Its role is similar to randomization. The assumptions of these designs, and what can be done to examine them, are reviewed by Bärnighausen and colleagues <span class="citation" data-cites="Barnighausen2017">(<a href="references.html#ref-Barnighausen2017" role="doc-biblioref">21</a>)</span>.</p>
+<p><strong>Regression discontinuity</strong> designs are a special subset of quasi-experimental designs. A therapy is given according to a threshold of a continuous measurement. Subjects just above and just below the threshold are expected to be nearly identical on all observed and unobserved characteristics, provided that nobody can manipulate the measurement to fall on the chosen side, yet their chance of receiving the therapy is very different. For example, in South Africa antiretroviral therapy was once offered when the CD4 count was below 200 cells/μL. Patients whose first CD4 count was just below this threshold had a 35% lower hazard of death than patients just above it (hazard ratio 0.65, 95% CI 0.45 to 0.94) <span class="citation" data-cites="Bor2014">(<a href="references.html#ref-Bor2014" role="doc-biblioref">22</a>)</span>. This is the effect of being eligible for early treatment, since some patients above the threshold were also treated and some below it were not. The result applies to patients near the threshold, and may differ for the others.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Key points
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Judge the study, not the name of its design. A good case-control study is better than a bad cohort study.</li>
+<li>In ecological studies, measurement, analysis and inference must all stay at the group level.</li>
+<li>All designs aim at similar causal quantities. For a non-experimental study, describe the trial that you would like to do and try to emulate it.</li>
+<li>Controls must come from the population that produced the cases and be sampled independently of exposure.</li>
+<li>The odds ratio of a case-control study estimates the odds ratio of the cohort if controls are sampled at the end of follow-up, the risk ratio if they are sampled at the beginning, and the rate ratio if they are sampled as the cases occur. When the disease is rare, all three are close to the risk ratio.</li>
+<li>Take all the cases. In most situations more than about 4 controls per case add little precision.</li>
+</ul>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body" role="list" style="display: none">
+<div id="ref-Gordis" class="csl-entry" role="listitem">
+<div class="csl-left-margin">1. </div><div class="csl-right-inline">Celentano DD, Szklo M, Farag YMK. Gordis epidemiology [Internet]. 7th ed. Philadelphia, PA: Elsevier; 2025. Available from: <a href="https://shop.elsevier.com/books/gordis-epidemiology/celentano/9780323877756">https://shop.elsevier.com/books/gordis-epidemiology/celentano/9780323877756</a></div>
+</div>
+<div id="ref-Rothman" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Rothman KJ, Huybrechts KF, Murray EJ. Epidemiology: An introduction [Internet]. 3rd ed. New York, NY: Oxford University Press; 2024. Available from: <a href="https://www.oupjapan.co.jp/en/products/detail/65273">https://www.oupjapan.co.jp/en/products/detail/65273</a></div>
+</div>
+<div id="ref-SN" class="csl-entry" role="listitem">
+<div class="csl-left-margin">3. </div><div class="csl-right-inline">Szklo M, Nieto FJ. Epidemiology: Beyond the basics [Internet]. 4th ed. Burlington, MA: Jones &amp; Bartlett Learning; 2019. Available from: <a href="https://search.worldcat.org/oclc/1019839414">https://search.worldcat.org/oclc/1019839414</a></div>
+</div>
+<div id="ref-RGL" class="csl-entry" role="listitem">
+<div class="csl-left-margin">4. </div><div class="csl-right-inline">Lash TL, VanderWeele TJ, Haneuse S, Rothman KJ. Modern epidemiology [Internet]. 4th ed. Philadelphia, PA: Wolters Kluwer; 2021. Available from: <a href="https://search.worldcat.org/title/Modern-epidemiology/oclc/1236198056">https://search.worldcat.org/title/Modern-epidemiology/oclc/1236198056</a></div>
+</div>
+<div id="ref-KnowledgeSynthesis" class="csl-entry" role="listitem">
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Brophy JM. Knowledge synthesis in health research: Systematic reviews and meta-analysis with <span>R</span> and <span>Bayesian</span> reasoning [Internet]. Montreal: McGill University; 2026. Available from: <a href="https://brophyj.com/knowledge-synthesis/">https://brophyj.com/knowledge-synthesis/</a></div>
+</div>
+<div id="ref-Robinson1950" class="csl-entry" role="listitem">
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Robinson WS. <a href="https://doi.org/10.1093/ije/dyn357">Ecological correlations and the behavior of individuals</a>. Int J Epidemiol. 2009;38(2):337–41. </div>
+</div>
+<div id="ref-cword" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Hernan MA. The c-word: Scientific euphemisms do not improve causal inference from observational data. Am J Public Health [Internet]. 2018;108(5):616–9. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/29565659">https://www.ncbi.nlm.nih.gov/pubmed/29565659</a></div>
+</div>
+<div id="ref-Westreich" class="csl-entry" role="listitem">
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">Westreich D. Epidemiology by design: A causal approach to the health sciences [Internet]. New York: Oxford University Press; 2019. Available from: <a href="https://academic.oup.com/book/32358">https://academic.oup.com/book/32358</a></div>
+</div>
+<div id="ref-pearl_intro" class="csl-entry" role="listitem">
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">Pearl J, Glymour M, Jewell NP. Causal inference in statistics: A primer [Internet]. Chichester: John Wiley &amp; Sons; 2016. Available from: <a href="https://bayes.cs.ucla.edu/PRIMER/primer-ch1.pdf">https://bayes.cs.ucla.edu/PRIMER/primer-ch1.pdf</a></div>
+</div>
+<div id="ref-Hernan_book" class="csl-entry" role="listitem">
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Hernán MA, Robins JM. Causal inference: What if [Internet]. Boca Raton: Chapman &amp; Hall/CRC; 2020. Available from: <a href="https://miguelhernan.org/whatifbook">https://miguelhernan.org/whatifbook</a></div>
+</div>
+<div id="ref-Pearl_causality" class="csl-entry" role="listitem">
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Pearl J. <a href="https://doi.org/10.1017/CBO9780511803161">Causality: Models, reasoning, and inference</a>. 2nd ed. Cambridge: Cambridge University Press; 2009. </div>
+</div>
+<div id="ref-emulate" class="csl-entry" role="listitem">
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">Hernan MA, Robins JM. Using big data to emulate a target trial when a randomized trial is not available. Am J Epidemiol [Internet]. 2016;183(8):758–64. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/26994063">https://www.ncbi.nlm.nih.gov/pubmed/26994063</a></div>
+</div>
+<div id="ref-Knol" class="csl-entry" role="listitem">
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">Knol MJ, Vandenbroucke JP, Scott P, Egger M. What do case-control studies estimate? Survey of methods and assumptions in published case-control research. Am J Epidemiol [Internet]. 2008;168(9):1073–81. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/18794220">https://www.ncbi.nlm.nih.gov/pubmed/18794220</a></div>
+</div>
+<div id="ref-VandenbrouckePearce2012" class="csl-entry" role="listitem">
+<div class="csl-left-margin">14. </div><div class="csl-right-inline">Vandenbroucke JP, Pearce N. <a href="https://doi.org/10.1093/ije/dys147">Case-control studies: Basic concepts</a>. Int J Epidemiol. 2012;41(5):1480–9. </div>
+</div>
+<div id="ref-Maclure1991" class="csl-entry" role="listitem">
+<div class="csl-left-margin">15. </div><div class="csl-right-inline">Maclure M. <a href="https://doi.org/10.1093/oxfordjournals.aje.a115853">The case-crossover design: A method for studying transient effects on the risk of acute events</a>. Am J Epidemiol. 1991;133(2):144–53. </div>
+</div>
+<div id="ref-MMWR1981" class="csl-entry" role="listitem">
+<div class="csl-left-margin">16. </div><div class="csl-right-inline">Centers for Disease Control. Pneumocystis pneumonia–los angeles. MMWR Morb Mortal Wkly Rep [Internet]. 1981;30(21):250–2. Available from: <a href="https://www.cdc.gov/mmwr/preview/mmwrhtml/june_5.htm">https://www.cdc.gov/mmwr/preview/mmwrhtml/june_5.htm</a></div>
+</div>
+<div id="ref-Wakefield" class="csl-entry" role="listitem">
+<div class="csl-left-margin">17. </div><div class="csl-right-inline">Wakefield AJ, Murch SH, Anthony A, Linnell J, Casson DM, Malik M, et al. <a href="https://doi.org/10.1016/s0140-6736(97)11096-0"><span>RETRACTED</span>: <span>Ileal</span>-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children</a>. Lancet. 1998;351(9103):637–41. </div>
+</div>
+<div id="ref-WakefieldRetraction2010" class="csl-entry" role="listitem">
+<div class="csl-left-margin">18. </div><div class="csl-right-inline">The Editors of The Lancet. <a href="https://doi.org/10.1016/S0140-6736(10)60175-4">Retraction–<span>Ileal</span>-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children</a>. Lancet. 2010;375(9713):445. </div>
+</div>
+<div id="ref-Wing2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">19. </div><div class="csl-right-inline">Wing C, Simon K, Bello-Gomez RA. <a href="https://doi.org/10.1146/annurev-publhealth-040617-013507">Designing difference in difference studies: Best practices for public health policy research</a>. Annu Rev Public Health. 2018;39:453–69. </div>
+</div>
+<div id="ref-deVocht2021" class="csl-entry" role="listitem">
+<div class="csl-left-margin">20. </div><div class="csl-right-inline">Vocht F de, Katikireddi SV, McQuire C, Tilling K, Hickman M, Craig P. <a href="https://doi.org/10.1186/s12874-021-01224-x">Conceptualising natural and quasi experiments in public health</a>. BMC Med Res Methodol. 2021;21(1):32. </div>
+</div>
+<div id="ref-Barnighausen2017" class="csl-entry" role="listitem">
+<div class="csl-left-margin">21. </div><div class="csl-right-inline">Bärnighausen T, Oldenburg C, Tugwell P, Bommer C, Ebert C, Barreto M, et al. <a href="https://doi.org/10.1016/j.jclinepi.2017.02.017">Quasi-experimental study designs series-paper 7: Assessing the assumptions</a>. J Clin Epidemiol. 2017;89:53–66. </div>
+</div>
+<div id="ref-Bor2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">22. </div><div class="csl-right-inline">Bor J, Moscoe E, Mutevedzi P, Newell ML, Bärnighausen T. <a href="https://doi.org/10.1097/EDE.0000000000000138">Regression discontinuity designs in epidemiology: Causal inference without randomized trials</a>. Epidemiology. 2014;25(5):729–37. </div>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+  const viewSource = window.document.getElementById('quarto-view-source') ||
+                     window.document.getElementById('quarto-code-tools-source');
+  if (viewSource) {
+    const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+    viewSource.addEventListener("click", function(e) {
+      if (sourceUrl) {
+        // rstudio viewer pane
+        if (/\bcapabilities=\b/.test(window.location)) {
+          window.open(sourceUrl);
+        } else {
+          window.location.href = sourceUrl;
+        }
+      } else {
+        const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+        modal.show();
+      }
+      return false;
+    });
+  }
+  function toggleCodeHandler(show) {
+    return function(e) {
+      const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+      for (let i=0; i<detailsSrc.length; i++) {
+        const details = detailsSrc[i].parentElement;
+        if (show) {
+          details.open = true;
+        } else {
+          details.removeAttribute("open");
+        }
+      }
+      const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+      const fromCls = show ? "hidden" : "unhidden";
+      const toCls = show ? "unhidden" : "hidden";
+      for (let i=0; i<cellCodeDivs.length; i++) {
+        const codeDiv = cellCodeDivs[i];
+        if (codeDiv.classList.contains(fromCls)) {
+          codeDiv.classList.remove(fromCls);
+          codeDiv.classList.add(toCls);
+        } 
+      }
+      return false;
+    }
+  }
+  const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+  if (hideAllCode) {
+    hideAllCode.addEventListener("click", toggleCodeHandler(false));
+  }
+  const showAllCode = window.document.getElementById("quarto-show-all-code");
+  if (showAllCode) {
+    showAllCode.addEventListener("click", toggleCodeHandler(true));
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-statistical-inference.html" class="pagination-link" aria-label="Statistical inference">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistical inference</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-causal-inference.html" class="pagination-link" aria-label="Causal inference and directed acyclic graphs (DAGs)">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Causal inference and directed acyclic graphs (DAGs)</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

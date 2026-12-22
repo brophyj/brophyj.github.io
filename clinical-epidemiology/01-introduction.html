@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; Introduction – (Mostly) Clinical Epidemiology with R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./02-introduction-to-r.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b419b81bbc74f6972d1e491a8c5f3015.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduction.html">Foundations</a></li><li class="breadcrumb-item"><a href="./01-introduction.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">(Mostly) Clinical Epidemiology with R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-introduction-to-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-data-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis - Data visualization</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Measures and inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-measures-of-association.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Contingency tables, measures of association &amp; R packages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-statistical-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistical inference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Designs and causal inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-study-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-causal-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Causal inference and directed acyclic graphs (DAGs)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Biases</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-confounding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Confounding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-selection-bias.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-misclassification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#r-packages-required-for-this-chapter" id="toc-r-packages-required-for-this-chapter" class="nav-link active" data-scroll-target="#r-packages-required-for-this-chapter">R packages required for this chapter</a></li>
+  <li><a href="#sec-intro-about" id="toc-sec-intro-about" class="nav-link" data-scroll-target="#sec-intro-about"><span class="header-section-number">1.1</span> What this book is about</a></li>
+  <li><a href="#sec-pre" id="toc-sec-pre" class="nav-link" data-scroll-target="#sec-pre"><span class="header-section-number">1.2</span> Prerequisites</a></li>
+  <li><a href="#sec-intro-philosophy" id="toc-sec-intro-philosophy" class="nav-link" data-scroll-target="#sec-intro-philosophy"><span class="header-section-number">1.3</span> My general philosophy for clinical epidemiology</a></li>
+  <li><a href="#sec-intro-excursions" id="toc-sec-intro-excursions" class="nav-link" data-scroll-target="#sec-intro-excursions"><span class="header-section-number">1.4</span> Brief excursions into quantification</a>
+  <ul class="collapse">
+  <li><a href="#sec-intro-birthday" id="toc-sec-intro-birthday" class="nav-link" data-scroll-target="#sec-intro-birthday"><span class="header-section-number">1.4.1</span> The birthday problem</a></li>
+  <li><a href="#sec-intro-voters" id="toc-sec-intro-voters" class="nav-link" data-scroll-target="#sec-intro-voters"><span class="header-section-number">1.4.2</span> Voter suppression</a></li>
+  <li><a href="#sec-intro-disasters" id="toc-sec-intro-disasters" class="nav-link" data-scroll-target="#sec-intro-disasters"><span class="header-section-number">1.4.3</span> Avoiding disasters</a></li>
+  </ul></li>
+  <li><a href="#sec-outline" id="toc-sec-outline" class="nav-link" data-scroll-target="#sec-outline"><span class="header-section-number">1.5</span> Outline</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-introduction.html">Foundations</a></li><li class="breadcrumb-item"><a href="./01-introduction.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-intro" class="quarto-section-identifier"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter you should be able to</p>
+<ul>
+<li>define epidemiology and clinical epidemiology, and distinguish descriptive, etiologic and predictive questions</li>
+<li>explain why quantification matters, and why measuring what is easy is not the same as measuring what is important</li>
+<li>calculate the probability of a shared birthday, and explain why intuition gets it wrong</li>
+<li>say what a very small <em>P</em> value does, and does not, tell us about an observed disparity</li>
+<li>explain why analytic code should be shared and read by other people.</li>
+</ul>
+</div>
+</div>
+<section id="r-packages-required-for-this-chapter" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="r-packages-required-for-this-chapter">R packages required for this chapter</h3>
+<p>Run this chunk first. The other chunks assume that these packages are loaded. If <code>R</code> is new to you, begin by reading the text and the results, and come back to the code after <a href="02-introduction-to-r.html" class="quarto-xref"><span>Chapter 2</span></a>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)     <span class="co"># figures</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)       <span class="co"># kable() tables</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="sec-intro-about" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="sec-intro-about"><span class="header-section-number">1.1</span> What this book is about</h2>
+<p>This is an intermediate epidemiology book that focuses on the methods most commonly encountered in problems arising in the domain of clinical epidemiology. The emphasis is on research design, quantitative analysis, critical thinking, and reproducible research methods. It is my belief that epidemiologic principles are fundamental to high quality medical research, and that the learning and evaluation of these principles are best consolidated through direct application to problem solving. The text therefore emphasizes the use of quantification, via open source software.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What readers can expect by the end of the book
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Understand and critically evaluate basic study designs and statistical inferences in medical research</li>
+<li>Understand, identify, and quantitatively evaluate sources of bias in epidemiologic and clinical studies</li>
+<li>Master quantitative techniques for visualizing, preparing, analyzing and interpreting epidemiologic and clinical data, including descriptive analyses, stratified and standardized analyses, weighted analyses to control confounding, and simple quantitative bias analyses.</li>
+</ul>
+</div>
+</div>
+<p>Regression models are used as tools in several chapters, but they are not taught from the beginning.</p>
+</section>
+<section id="sec-pre" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="sec-pre"><span class="header-section-number">1.2</span> Prerequisites</h2>
+<p>There are multiple excellent introductory <span class="citation" data-cites="Gordis Rothman">(<a href="references.html#ref-Gordis" role="doc-biblioref">1</a>,<a href="references.html#ref-Rothman" role="doc-biblioref">2</a>)</span>, intermediate <span class="citation" data-cites="SN">(<a href="references.html#ref-SN" role="doc-biblioref">3</a>)</span> and advanced <span class="citation" data-cites="RGL">(<a href="references.html#ref-RGL" role="doc-biblioref">4</a>)</span> epidemiology textbooks. There are no obligatory prerequisites for this book, although its use will be easier if there has been some prior exposure to basic epidemiologic and statistical concepts.</p>
+</section>
+<section id="sec-intro-philosophy" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="sec-intro-philosophy"><span class="header-section-number">1.3</span> My general philosophy for clinical epidemiology</h2>
+<p>The standard definition of epidemiology is “the study of the distribution and determinants of health-related states or events in specified populations, and the application of this study to the control of health problems” <span class="citation" data-cites="Last">(<a href="references.html#ref-Last" role="doc-biblioref">5</a>)</span>. The most recent edition of the same dictionary keeps these elements and adds the processes that lead to health and disease <span class="citation" data-cites="Porta2014">(<a href="references.html#ref-Porta2014" role="doc-biblioref">6</a>)</span>.</p>
+<p>This definition may be expanded as follows.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+The elements of the definition
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>The distribution of health-related states refers to analysis by time, place, and population.</li>
+<li>The different varieties of epidemiologic study include
+<ul>
+<li><strong>Descriptive</strong> studies, which look at patterns of disease within and between populations, and try to understand population variation and why disease rates go up and down</li>
+<li><strong>Etiologic</strong> studies, which try to understand the causes of disease, with implications for interventions to change disease distributions</li>
+<li><strong>Predictive</strong> studies, which predict outcomes for future patients, with implications for interventions to alter outcomes.</li>
+</ul></li>
+<li>The common determinants of health-related states are the biological, behavioural, social, cultural, economic, and political factors that influence health.</li>
+<li>The ultimate goal of epidemiology is the advancement of scientific knowledge to promote, protect, and restore health.</li>
+</ul>
+</div>
+</div>
+<p>Clinical epidemiology may therefore be defined as the application of epidemiologic principles and reasoning to improve clinical decision making and ultimately “patient” outcomes. However, I think it is preferable to interpret the term “patient” in the widest possible context. Clinical epidemiology might then range from the study of preventive measures in asymptomatic individuals to the evaluation of quaternary (the most specialized) hospital interventions in large cohorts. As patient cohorts may arise not only from hospitals but also from specific neighbourhoods, cities, provinces and countries, the line between classic epidemiology and clinical epidemiology is hardly distinct. Consequently, while this book will focus on clinical applications, the underlying methods of classic epidemiology will also be presented, admittedly in a focused or condensed manner.</p>
+<p>Epidemiology is the quantitative heart of both public health and clinical medicine (i.e.&nbsp;the science of counting within and across populations). This book will emphasize a hands-on quantitative approach to clinical epidemiology. It is difficult to improve something that we can’t measure, and intuition without quantification is often too imprecise to be useful. Both realizations support the importance of a rigorous quantitative approach. Epidemiology concepts may be vague, or just plain hard to understand, and practical data manipulation provides opportunities to reinforce our understanding of these methods, making us both better consumers and producers of medical research.</p>
+<p>While this book stresses a quantitative approach, one must be careful to avoid the <a href="https://en.wikipedia.org/wiki/McNamara_fallacy">McNamara</a>, or quantitative, fallacy. If we can’t measure what is important, we may end up making important whatever we can measure. The social scientist Daniel Yankelovich gave the fallacy its name in 1971, during the Vietnam war <span class="citation" data-cites="Yankelovich1971">(<a href="references.html#ref-Yankelovich1971" role="doc-biblioref">7</a>)</span>. His first example was market research at the Ford Motor Company, where Robert McNamara had been president, and he then pointed to the body counts of the war, when McNamara was Secretary of Defense. Similar erroneous uses of quantification may arise in clinical medicine. For example, progression-free survival (PFS), the time until a cancer grows or the patient dies, is the primary endpoint in many cancer trials, largely because it is easily measurable. Its meaningfulness compared to other metrics, such as overall quality of life or overall survival, is highly questionable <span class="citation" data-cites="Booth2012">(<a href="references.html#ref-Booth2012" role="doc-biblioref">8</a>)</span>. A review of 38 randomized trials did not find a clear association between gains in PFS and gains in quality of life <span class="citation" data-cites="Kovic2018">(<a href="references.html#ref-Kovic2018" role="doc-biblioref">9</a>)</span>. Of 36 cancer drugs approved in the United States between 2008 and 2012 on the basis of a surrogate endpoint (tumour response, or progression-free or disease-free survival), only 5 had later been shown to improve overall survival, 18 had not improved it, and the effect of the other 13 was still unknown <span class="citation" data-cites="Prasad">(<a href="references.html#ref-Prasad" role="doc-biblioref">10</a>)</span>.</p>
+<p>Extensive quantification of biased results is also of no value. Consequently this book will also concentrate on recognizing common biases and assuring the application of methodologic rigour at all levels of study design, analysis, interpretation, and dissemination.</p>
+</section>
+<section id="sec-intro-excursions" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="sec-intro-excursions"><span class="header-section-number">1.4</span> Brief excursions into quantification</h2>
+<p>This is a brief excursion into quantification, or why intuition is not good enough. Herein I offer several examples that hopefully highlight the need for careful quantification in order to reach reasonable conclusions.</p>
+<section id="sec-intro-birthday" class="level3" data-number="1.4.1">
+<h3 data-number="1.4.1" class="anchored" data-anchor-id="sec-intro-birthday"><span class="header-section-number">1.4.1</span> The birthday problem</h3>
+<p>First, consider the birthday problem, a common parlour game, which shows how we may underestimate the play of chance. Imagine you are in a class of 60 people. What is the probability that at least 2 people share the same birthday?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Potential answers
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A. Less than 5%<br>
+B. 5 to 15%<br>
+C. 15 to 25%<br>
+D. More than 99%</p>
+</div>
+</div>
+<p>Most people who aren’t already aware of the “trick” or “paradox” assume the probability is small, given that a birthday may occur on any one of 365 possible days. Given our natural tendency to egocentricity, they imagine that there are 59 chances of someone else having the same birthday as them, or a probability of 59/365 = 16.2%.</p>
+<p>There are two errors here. The small one is in the calculation. If two classmates both have your birthday, adding the 59 chances counts that possibility twice. The correct probability that at least one of the 59 others shares <strong>your</strong> birthday is <span class="math inline">\(1 - (364/365)^{59}\)</span> = 14.9%.</p>
+<p>The large error is that this answers a different question. We did not ask for a match with you, but for a match between <strong>any</strong> two people. In a class of 60 there are 60 × 59 / 2 = 1,770 pairs. You belong to only 59 of them. The egocentric answer ignores the other 59 × 58 / 2 = 1,711 pairs, where someone who is not you is compared to someone else who is also not you. Also, as we will see, the probability does not grow in a straight line with the size of the class, and this is hardly intuitive to most people, who tend to think in linearities.</p>
+<p>An easy solution is to begin with the reverse problem. What is the probability that <strong>all</strong> the birthdays are different? Place the people in a line.</p>
+<ul>
+<li>The 1st person can have any birthday.</li>
+<li>The probability that the 2nd person was not born on the same day as the 1st is 364/365.</li>
+<li>If the first 2 birthdays are different, 2 days are taken, and the probability that the 3rd person was born on neither of them is 363/365. The probability that the first 3 birthdays are all different is therefore 364/365 × 363/365.</li>
+<li>We continue in the same way until the last person, number <em>n</em>, who must avoid <em>n</em> − 1 days.</li>
+</ul>
+<p>For a group of <em>n</em> people the probability that all the birthdays are different is the product</p>
+<p><span class="math display">\[ P(\text{all different}) = \frac{364}{365} \times \frac{363}{365} \times \cdots \times \frac{365-(n-1)}{365} = \prod_{i=1}^{n-1} \left(1 - \dfrac{i}{365}\right) \]</span></p>
+<p>and the probability that at least 2 people share a birthday is 1 minus this product. The calculation makes two assumptions, that the birthdays are independent (no twins in the class) and that all 365 days are equally likely (no 29 February and no busy season for births).</p>
+<p>These calculations can be easily performed in <code>R</code>. The chunk below takes three group sizes, 22, 23 and 60. For each it returns the number of pairs, the probability that someone shares your birthday, and the probability that any two people share one, first with our own function and then with <code>pbirthday()</code>, a function that is built into <code>R</code>. In the code the symbol <code>|&gt;</code> can be read as “and then”. It passes the table on to <code>kable()</code>, which prints it. These symbols are explained in <a href="02-introduction-to-r.html#sec-soft-symbols" class="quarto-xref"><span>Section 2.3.6</span></a>.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># birthday() takes n, the number of people in a group (23 if nothing is given).</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># It returns the probability that at least 2 of them share a birthday.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 0:(n - 1) is the list 0, 1, 2, up to n - 1, so the formula is calculated for all people at once.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Needed to see how the formula above becomes code. prod() multiplies all its elements.</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>birthday <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">n =</span> <span class="dv">23</span>) {</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span> <span class="sc">-</span> <span class="fu">prod</span>(<span class="dv">1</span> <span class="sc">-</span> (<span class="dv">0</span><span class="sc">:</span>(n <span class="sc">-</span> <span class="dv">1</span>)) <span class="sc">/</span> <span class="dv">365</span>)   <span class="co"># i = 0 is the 1st person, a factor of 1</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># percent() takes a probability and returns it as text, such as 50.7%.</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co"># In sprintf(), %.1f means a number with 1 decimal, and %% means a percent sign.</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>percent <span class="ot">&lt;-</span> <span class="cf">function</span>(p) <span class="fu">sprintf</span>(<span class="st">"%.1f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> p)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">22</span>, <span class="dv">23</span>, <span class="dv">60</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co"># choose(n, 2) is the number of pairs in a group of n people</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co"># sapply(n, birthday) repeats birthday() for each value of n</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">n     =</span> n,</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>           <span class="at">pairs =</span> <span class="fu">format</span>(<span class="fu">choose</span>(n, <span class="dv">2</span>), <span class="at">big.mark =</span> <span class="st">","</span>),</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>           <span class="at">you   =</span> <span class="fu">percent</span>(<span class="dv">1</span> <span class="sc">-</span> (<span class="dv">364</span><span class="sc">/</span><span class="dv">365</span>)<span class="sc">^</span>(n <span class="sc">-</span> <span class="dv">1</span>)),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>           <span class="at">any   =</span> <span class="fu">percent</span>(<span class="fu">sapply</span>(n, birthday)),</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">R     =</span> <span class="fu">percent</span>(<span class="fu">sapply</span>(n, pbirthday))) <span class="sc">|&gt;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"rrrrr"</span>,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"People in the group"</span>, <span class="st">"Number of pairs"</span>, <span class="st">"Someone shares your birthday"</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"Any two share a birthday, `birthday()`"</span>, <span class="st">"Any two share a birthday, `pbirthday()`"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-intro-birthday" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-intro-birthday-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1.1: Probability of a shared birthday in groups of three sizes, if birthdays are independent and all 365 days are equally likely.
+</figcaption>
+<div aria-describedby="tbl-intro-birthday-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 11%">
+<col style="width: 20%">
+<col style="width: 27%">
+<col style="width: 27%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">People in the group</th>
+<th style="text-align: right;">Number of pairs</th>
+<th style="text-align: right;">Someone shares your birthday</th>
+<th style="text-align: right;">Any two share a birthday, <code>birthday()</code></th>
+<th style="text-align: right;">Any two share a birthday, <code>pbirthday()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">231</td>
+<td style="text-align: right;">5.6%</td>
+<td style="text-align: right;">47.6%</td>
+<td style="text-align: right;">47.6%</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">253</td>
+<td style="text-align: right;">5.9%</td>
+<td style="text-align: right;">50.7%</td>
+<td style="text-align: right;">50.7%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">1,770</td>
+<td style="text-align: right;">14.9%</td>
+<td style="text-align: right;">99.4%</td>
+<td style="text-align: right;">99.4%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><a href="#tbl-intro-birthday" class="quarto-xref">Table&nbsp;<span>1.1</span></a> shows that the answer is D. The probability that at least 2 people in a class of 60 share a birthday is 99.4%. The two functions agree, so you don’t have to write your own function, as is often the case with <code>R</code>. The next chunk repeats the calculation for every group size from 1 to 100 and draws the two probabilities as curves.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">n =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>p<span class="sc">$</span>any <span class="ot">&lt;-</span> <span class="fu">sapply</span>(p<span class="sc">$</span>n, birthday)          <span class="co"># a match between any two people</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>p<span class="sc">$</span>you <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> (<span class="dv">364</span><span class="sc">/</span><span class="dv">365</span>)<span class="sc">^</span>(p<span class="sc">$</span>n <span class="sc">-</span> <span class="dv">1</span>)        <span class="co"># a match with you</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(p, <span class="fu">aes</span>(<span class="at">x =</span> n)) <span class="sc">+</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> any), <span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> you), <span class="at">colour =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">23</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.5</span>), <span class="at">xend =</span> <span class="fu">c</span>(<span class="dv">23</span>, <span class="dv">23</span>), <span class="at">yend =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">0</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dotted"</span>) <span class="sc">+</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">47</span>, <span class="at">y =</span> <span class="fl">0.82</span>, <span class="at">label =</span> <span class="st">"Any two people</span><span class="sc">\n</span><span class="st">share a birthday"</span>, <span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">hjust =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">62</span>, <span class="at">y =</span> <span class="fl">0.28</span>, <span class="at">label =</span> <span class="st">"Someone shares your birthday"</span>, <span class="at">colour =</span> <span class="st">"#D55E00"</span>, <span class="at">hjust =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">23</span>, <span class="dv">40</span>, <span class="dv">60</span>, <span class="dv">80</span>, <span class="dv">100</span>)) <span class="sc">+</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> scales<span class="sc">::</span>percent) <span class="sc">+</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Number of people in the group"</span>, <span class="at">y =</span> <span class="st">"Probability"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-intro-birthday" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two curves for groups of 1 to 100 people. The probability that any two people share a birthday rises steeply, passes 50 percent at 23 people and is close to 100 percent at 60. The probability that someone shares your birthday rises slowly to 24 percent at 100 people." data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-intro-birthday-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="01-introduction_files/figure-html/fig-intro-birthday-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two curves for groups of 1 to 100 people. The probability that any two people share a birthday rises steeply, passes 50 percent at 23 people and is close to 100 percent at 60. The probability that someone shares your birthday rises slowly to 24 percent at 100 people.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-intro-birthday-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.1: Probability of a shared birthday as a function of the size of the group. The dotted lines mark the smallest group, 23 people, where a match between any two people is more likely than not.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The blue curve in <a href="#fig-intro-birthday" class="quarto-xref">Figure&nbsp;<span>1.1</span></a> shows that with 23 people or more in the class the probability is above 50%, while with 22 it is 47.6% (<a href="#tbl-intro-birthday" class="quarto-xref">Table&nbsp;<span>1.1</span></a>). One can also appreciate the non-linearity of the relationship. The orange curve is the egocentric question, and it is far lower.</p>
+<p>Real birthdays are not spread evenly over the year, but this can only make a shared birthday more likely, because more people are crowded into the popular days. For any other distribution the probability is higher than in our calculation, so 23 people are always enough. With the births of New York State in 1977 the probability for 23 people changed only from 50.7% to 51.0% <span class="citation" data-cites="Berresford1980">(<a href="references.html#ref-Berresford1980" role="doc-biblioref">11</a>)</span>. One can also verify these calculations by doing simulations, as demonstrated in this <a href="http://varianceexplained.org/r/birthday-problem/">blog</a>.</p>
+</section>
+<section id="sec-intro-voters" class="level3" data-number="1.4.2">
+<h3 data-number="1.4.2" class="anchored" data-anchor-id="sec-intro-voters"><span class="header-section-number">1.4.2</span> Voter suppression</h3>
+<p>Now being able to solve party games is a good, but not the only, reason to develop your quantitative skills. Consider the issue of voter suppression. In October 2018, a month before the election for governor of the state of Georgia, the <a href="https://www.wabe.org/voting-rights-become-a-flashpoint-in-georgia-governors-race/">Associated Press</a> reported that more than 53,000 applications to register as a voter were on hold, and that nearly 70% of them came from Black applicants <span class="citation" data-cites="AP2018">(<a href="references.html#ref-AP2018" role="doc-biblioref">12</a>)</span>, although only about 32% of the population of the state is Black. <a href="https://www.nbcnews.com/politics/elections/suppression-critics-charge-georgia-gop-gov-candidate-purging-voters-election-n918761">NBC News</a> carried the same figures <span class="citation" data-cites="NBC2018">(<a href="references.html#ref-NBC2018" role="doc-biblioref">13</a>)</span>. (Both also reported that nearly 670,000 existing registrations were cancelled in 2017, but gave no breakdown by race for these.) The applications were on hold because of a state rule that the information had to match other government records exactly (the “exact match” rule). Some of them dated from 2014 <span class="citation" data-cites="AJCpending2018">(<a href="references.html#ref-AJCpending2018" role="doc-biblioref">14</a>)</span>.</p>
+<p>Could the play of chance alone produce this difference? In other words, if each application on hold had a probability of 32% of coming from a Black applicant, the proportion in the general population, how likely are we to observe a number at least as far from the expected one as 37,100 (0.70 × 53,000) out of 53,000? This can be found with 1 line of code. Additional information about this function can be found with <code>help(binom.test)</code>. It takes the number of Black applicants, the total number on hold and the probability under the null hypothesis. As “nearly 70%” is a rounded figure, so is the count of 37,100.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">binom.test</span>(<span class="dv">37100</span>, <span class="dv">53000</span>, <span class="at">p =</span> <span class="fl">0.32</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Exact binomial test
+
+data:  37100 and 53000
+number of successes = 37100, number of trials = 53000, p-value &lt;
+2.2e-16
+alternative hypothesis: true probability of success is not equal to 0.32
+95 percent confidence interval:
+ 0.6960783 0.7038998
+sample estimates:
+probability of success 
+                   0.7 </code></pre>
+</div>
+</div>
+<p>The output repeats the data, then gives the <em>P</em> value, the alternative hypothesis (here two-sided, a proportion different from 0.32), and the observed proportion with its 95% confidence interval. The <em>P</em> value is written <code>&lt; 2.2e-16</code>, which means smaller than 0.00000000000000022. Below this limit the output of a test shows only that the value is smaller, and here the true one is far smaller.</p>
+<p>But is the 32% the right comparison? The proportion of Black people in the general population includes children and other people who can’t vote. Black voters were about 30% of the active registered voters of Georgia in October 2018 <span class="citation" data-cites="AJCvoters2018">(<a href="references.html#ref-AJCvoters2018" role="doc-biblioref">15</a>)</span>. Neither proportion is the ideal comparison, as explained below, but we can see if the choice matters. The next chunk takes these two proportions and returns, for each, the number of Black applicants expected by chance and the distance between the observed and the expected number, in standard errors.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>on_hold  <span class="ot">&lt;-</span> <span class="dv">53000</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="fl">0.70</span> <span class="sc">*</span> on_hold</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>p0 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.32</span>, <span class="fl">0.30</span>)      <span class="co"># the two reference proportions</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>expected <span class="ot">&lt;-</span> on_hold <span class="sc">*</span> p0</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>se       <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(on_hold <span class="sc">*</span> p0 <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p0))    <span class="co"># binomial standard error</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>p_value  <span class="ot">&lt;-</span> <span class="fu">sapply</span>(p0, <span class="cf">function</span>(p) <span class="fu">binom.test</span>(observed, on_hold, p)<span class="sc">$</span>p.value)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">ref      =</span> <span class="fu">c</span>(<span class="st">"Black share of the population, 32%"</span>, <span class="st">"Black share of active registered voters, 30%"</span>),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">expected =</span> <span class="fu">format</span>(expected, <span class="at">big.mark =</span> <span class="st">","</span>),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">se       =</span> <span class="fu">round</span>(se),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">z        =</span> <span class="fu">round</span>((observed <span class="sc">-</span> expected) <span class="sc">/</span> se),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">p        =</span> <span class="fu">ifelse</span>(p_value <span class="sc">&lt;</span> <span class="fl">0.0001</span>, <span class="st">"&lt; 0.0001"</span>, <span class="fu">sprintf</span>(<span class="st">"%.4f"</span>, p_value))) <span class="sc">|&gt;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrrr"</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Reference proportion"</span>, <span class="st">"Expected number"</span>, <span class="st">"Standard error"</span>,</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"Observed minus expected, in standard errors"</span>, <span class="st">"*P* value"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-intro-voters" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-intro-voters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1.2: Black applicants among 53,000 voter applications on hold in Georgia in October 2018, about 37,100 observed, compared with the number expected by chance under two reference proportions.
+</figcaption>
+<div aria-describedby="tbl-intro-voters-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 12%">
+<col style="width: 11%">
+<col style="width: 33%">
+<col style="width: 7%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Reference proportion</th>
+<th style="text-align: right;">Expected number</th>
+<th style="text-align: right;">Standard error</th>
+<th style="text-align: right;">Observed minus expected, in standard errors</th>
+<th style="text-align: right;"><em>P</em> value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Black share of the population, 32%</td>
+<td style="text-align: right;">16,960</td>
+<td style="text-align: right;">107</td>
+<td style="text-align: right;">188</td>
+<td style="text-align: right;">&lt; 0.0001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Black share of active registered voters, 30%</td>
+<td style="text-align: right;">15,900</td>
+<td style="text-align: right;">105</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: right;">&lt; 0.0001</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>By chance alone, about 95% of results would fall within 2 standard errors of the expected number. <a href="#tbl-intro-voters" class="quarto-xref">Table&nbsp;<span>1.2</span></a> shows distances of about 200, and that the conclusion does not depend on which of the two proportions we use. A list like this one would be extraordinarily unlikely if applications were put on hold independently of race and if the applicants had the same racial mix as the reference population. Note that this is a statement about the data if the null hypothesis is true. It is not the probability that the null hypothesis is true, a distinction to which we return in <a href="05-statistical-inference.html" class="quarto-xref"><span>Chapter 5</span></a>.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What this tiny <em>P</em> value does not tell us
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>The test assumes independent selection.</strong> Each application is treated as a separate draw. In reality the 53,000 included duplicate records, and without them there were about 47,000, of which about 70% were still from Black applicants <span class="citation" data-cites="AJCpending2018">(<a href="references.html#ref-AJCpending2018" role="doc-biblioref">14</a>)</span>. Applications collected by the same organization may also share the same problems. With such dependence the <em>P</em> value is too small, although a difference of this size is unlikely to disappear.</li>
+<li><strong>The best denominator is missing.</strong> The people who could be put on hold are those who applied, not all residents or all registered voters. We would need the racial mix of all the applicants, and these reports do not give it.</li>
+<li><strong>It says nothing about the cause or the intention.</strong> The test excludes chance as a reasonable explanation. It does not say why the disparity exists. Critics said that the exact match rule fell disproportionately on Black and other minority voters <span class="citation" data-cites="AP2018">(<a href="references.html#ref-AP2018" role="doc-biblioref">12</a>)</span>. The office of the Secretary of State said that the rule applied equally to everyone, and blamed inadequate paper forms that a registration drive had submitted for a group of mostly Black applicants <span class="citation" data-cites="AP2018 NBC2018">(<a href="references.html#ref-AP2018" role="doc-biblioref">12</a>,<a href="references.html#ref-NBC2018" role="doc-biblioref">13</a>)</span>. The Secretary of State was also the Republican candidate for governor, and the organization behind the registration drive had been founded by his Democratic opponent <span class="citation" data-cites="AP2018 NBC2018">(<a href="references.html#ref-AP2018" role="doc-biblioref">12</a>,<a href="references.html#ref-NBC2018" role="doc-biblioref">13</a>)</span>. Deciding between explanations needs more data and causal reasoning (<a href="07-causal-inference.html" class="quarto-xref"><span>Chapter 7</span></a>), not a smaller <em>P</em> value.</li>
+</ul>
+</div>
+</div>
+<p>On hold also did not mean excluded. Most of these applicants could still vote if they showed photo identification <span class="citation" data-cites="AJCpending2018">(<a href="references.html#ref-AJCpending2018" role="doc-biblioref">14</a>)</span>. About 3,100 people had been flagged because their citizenship was not confirmed, and they had to show proof of citizenship <span class="citation" data-cites="PBS2018">(<a href="references.html#ref-PBS2018" role="doc-biblioref">16</a>)</span>. Whether some of them were discouraged from voting is another question that these numbers can’t answer.</p>
+</section>
+<section id="sec-intro-disasters" class="level3" data-number="1.4.3">
+<h3 data-number="1.4.3" class="anchored" data-anchor-id="sec-intro-disasters"><span class="header-section-number">1.4.3</span> Avoiding disasters</h3>
+<p>In 2018, medical researchers from Johns Hopkins reported in <em>JAMA</em> a <a href="https://doi.org/10.1001/jama.2018.17933">randomized clinical trial</a> of a program that combined transitional care and long-term self-management support for 240 patients hospitalized with chronic obstructive pulmonary disease (COPD) <span class="citation" data-cites="Aboumatar2018">(<a href="references.html#ref-Aboumatar2018" role="doc-biblioref">17</a>)</span>. They concluded that the intervention resulted in “significantly <strong>fewer</strong> COPD-related hospitalizations and emergency department visits”. The next year the authors published a <a href="https://doi.org/10.1001/jama.2019.11954">retraction</a> <span class="citation" data-cites="AboumatarRetraction2019">(<a href="references.html#ref-AboumatarRetraction2019" role="doc-biblioref">18</a>)</span> and a <a href="https://doi.org/10.1001/jama.2019.11982">new article</a> <span class="citation" data-cites="Aboumatar2019">(<a href="references.html#ref-Aboumatar2019" role="doc-biblioref">19</a>)</span>, which concluded that the intervention resulted in “significantly <strong>greater</strong> COPD-related hospitalizations and emergency department visits”. <a href="#tbl-intro-copd" class="quarto-xref">Table&nbsp;<span>1.3</span></a> puts the two sets of results side by side. The quality of life results are not an exact mirror image, because a second error, described below, was corrected at the same time.</p>
+<div id="tbl-intro-copd" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[30,17,12,11,20,10]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-intro-copd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1.3: Results of the same trial before and after the correction of the code. The score is the St George’s Respiratory Questionnaire, from 0 (best) to 100 (worst), and its differences are adjusted.
+</figcaption>
+<div aria-describedby="tbl-intro-copd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 17%">
+<col style="width: 12%">
+<col style="width: 11%">
+<col style="width: 20%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome at 6 months</th>
+<th style="text-align: left;">Article</th>
+<th style="text-align: right;">Intervention</th>
+<th style="text-align: right;">Usual care</th>
+<th style="text-align: left;">Difference (95% CI)</th>
+<th style="text-align: right;"><em>P</em> value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">COPD-related acute care events per patient</td>
+<td style="text-align: left;">2018, retracted</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: left;">0.68 (0.22 to 1.15) fewer</td>
+<td style="text-align: right;">.004</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">2019, corrected</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: left;">0.68 (0.22 to 1.15) more</td>
+<td style="text-align: right;">.004</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Change in the quality of life score (a decrease is an improvement)</td>
+<td style="text-align: left;">2018, retracted</td>
+<td style="text-align: right;">−1.53</td>
+<td style="text-align: right;">5.44</td>
+<td style="text-align: left;">−6.69 (−12.97 to −0.40)</td>
+<td style="text-align: right;">.04</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;">2019, corrected</td>
+<td style="text-align: right;">2.81</td>
+<td style="text-align: right;">−2.69</td>
+<td style="text-align: left;">5.18 (−2.15 to 12.51)</td>
+<td style="text-align: right;">.11</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The problem was a simple miscoding of the intervention and control arms. The arms were coded 1 and 2, and when they were recoded as 0 and 1 the two groups were reversed. For the first outcome the numbers are the same and only the names of the groups have changed, with an identical <em>P</em> value. A <em>P</em> value cannot reveal this kind of error. Being able to read and follow code helps to assure that extra eyes are available to catch these errors, which can happen to all of us.</p>
+<p>While reviewing their code to correct this major error, the research team discovered other errors <span class="citation" data-cites="AboumatarRetraction2019">(<a href="references.html#ref-AboumatarRetraction2019" role="doc-biblioref">18</a>)</span>. Two were in the code. The worst possible quality of life score had been given to some patients whose score should have been treated as missing, and the medication classes were summarized incorrectly in the table of baseline characteristics. Two hospitalizations had also not been counted.</p>
+<p>On a broader level, sharing analytic code provides an unambiguous record of the analytical methods used, aiding reproducibility, helping avoid duplicated effort and possibly accelerating innovation. It is increasingly expected in many fields, but in medicine it remains rare. A systematic review estimated that less than 0.5% of medical articles published since 2016 made their code publicly available <span class="citation" data-cites="Hamilton2023">(<a href="references.html#ref-Hamilton2023" role="doc-biblioref">20</a>)</span>. It would be nice to see this become the norm in clinical epidemiology.</p>
+</section>
+</section>
+<section id="sec-outline" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="sec-outline"><span class="header-section-number">1.5</span> Outline</h2>
+<p>The scientific discipline of epidemiology has greatly expanded from its original narrow focus on communicable disease epidemics to broadly include all phenomena related to population health. The aim of this book is to assist in developing the design and analytical skills to critically evaluate (and produce) medical research that avoids biases and quantitative errors. The topics to be discussed will hopefully assist healthcare personnel in reaching the goal of being better consumers and producers of an ever expanding medical literature.</p>
+<p>In 2021, for a variety of reasons, not the least of which was my inexperience and lack of knowledge about publishing an html book, I decided to make this book into two or three volumes. The book is now one volume with ten chapters, listed in <a href="#tbl-intro-outline" class="quarto-xref">Table&nbsp;<span>1.4</span></a>. Feedback to correct the errors, incorporate suggestions, and generally improve the overall content remains welcome.</p>
+<div id="tbl-intro-outline" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-colwidths="[28,22,50]">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-intro-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1.4: The ten chapters of this book.
+</figcaption>
+<div aria-describedby="tbl-intro-outline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 22%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">Chapter</th>
+<th style="text-align: left;">Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Foundations</td>
+<td style="text-align: left;"><a href="#sec-intro" class="quarto-xref"><span>Chapter 1</span></a></td>
+<td style="text-align: left;">Introduction to clinical epidemiology</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><a href="02-introduction-to-r.html" class="quarto-xref"><span>Chapter 2</span></a></td>
+<td style="text-align: left;">Introduction to statistical software, R</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><a href="03-data-visualization.html" class="quarto-xref"><span>Chapter 3</span></a></td>
+<td style="text-align: left;">Exploratory data analysis and data visualization</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Measures and inference</td>
+<td style="text-align: left;"><a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a></td>
+<td style="text-align: left;">Contingency tables, measures of association and R packages</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><a href="05-statistical-inference.html" class="quarto-xref"><span>Chapter 5</span></a></td>
+<td style="text-align: left;">Statistical inference, from <em>P</em> values to Bayes factors</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Designs and causal inference</td>
+<td style="text-align: left;"><a href="06-study-designs.html" class="quarto-xref"><span>Chapter 6</span></a></td>
+<td style="text-align: left;">Non-experimental designs</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><a href="07-causal-inference.html" class="quarto-xref"><span>Chapter 7</span></a></td>
+<td style="text-align: left;">Causal inference and directed acyclic graphs (DAGs)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Biases</td>
+<td style="text-align: left;"><a href="08-confounding.html" class="quarto-xref"><span>Chapter 8</span></a></td>
+<td style="text-align: left;">Confounding and inverse probability weighting</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><a href="09-selection-bias.html" class="quarto-xref"><span>Chapter 9</span></a></td>
+<td style="text-align: left;">Selection bias</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"><a href="10-misclassification.html" class="quarto-xref"><span>Chapter 10</span></a></td>
+<td style="text-align: left;">Misclassification and quantitative bias analysis</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Several important topics are mentioned only briefly or not at all.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Topics that are not covered in detail
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Effect measure modification and interaction (a test for interaction is in <a href="05-statistical-inference.html" class="quarto-xref"><span>Chapter 5</span></a>)</li>
+<li>Poisson regression</li>
+<li>Survival analysis (the Kaplan-Meier method is used in <a href="04-measures-of-association.html" class="quarto-xref"><span>Chapter 4</span></a>)</li>
+<li>Instrumental variables (mentioned in <a href="06-study-designs.html" class="quarto-xref"><span>Chapter 6</span></a>)</li>
+<li>Randomized clinical trials</li>
+<li>Pharmacoepidemiology, the study of the use and effects of drugs in populations</li>
+<li>Evidence based medicine and guidelines</li>
+<li>Health economics and ethics</li>
+</ul>
+</div>
+</div>
+<p>Systematic reviews and meta-analysis are covered in my other book, <a href="https://brophyj.com/knowledge-synthesis/">Knowledge Synthesis in Health Research</a> <span class="citation" data-cites="KnowledgeSynthesis">(<a href="references.html#ref-KnowledgeSynthesis" role="doc-biblioref">21</a>)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Key points
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Clinical epidemiology applies epidemiologic principles to improve clinical decisions and patient outcomes.</li>
+<li>Quantification is needed because intuition is often wrong, but what is easy to measure is not always what is important.</li>
+<li>Before calculating, be sure which question you are answering. A match with your birthday and a match between any two people are different questions.</li>
+<li>A tiny <em>P</em> value makes chance an unlikely explanation, if the assumptions of the test hold. It does not identify the cause, and it does not repair a wrong denominator.</li>
+<li>A coding error can reverse the conclusion of a randomized trial. Check your code, label your groups, and share it so that others can check it too.</li>
+</ul>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body" role="list" style="display: none">
+<div id="ref-Gordis" class="csl-entry" role="listitem">
+<div class="csl-left-margin">1. </div><div class="csl-right-inline">Celentano DD, Szklo M, Farag YMK. Gordis epidemiology [Internet]. 7th ed. Philadelphia, PA: Elsevier; 2025. Available from: <a href="https://shop.elsevier.com/books/gordis-epidemiology/celentano/9780323877756">https://shop.elsevier.com/books/gordis-epidemiology/celentano/9780323877756</a></div>
+</div>
+<div id="ref-Rothman" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Rothman KJ, Huybrechts KF, Murray EJ. Epidemiology: An introduction [Internet]. 3rd ed. New York, NY: Oxford University Press; 2024. Available from: <a href="https://www.oupjapan.co.jp/en/products/detail/65273">https://www.oupjapan.co.jp/en/products/detail/65273</a></div>
+</div>
+<div id="ref-SN" class="csl-entry" role="listitem">
+<div class="csl-left-margin">3. </div><div class="csl-right-inline">Szklo M, Nieto FJ. Epidemiology: Beyond the basics [Internet]. 4th ed. Burlington, MA: Jones &amp; Bartlett Learning; 2019. Available from: <a href="https://search.worldcat.org/oclc/1019839414">https://search.worldcat.org/oclc/1019839414</a></div>
+</div>
+<div id="ref-RGL" class="csl-entry" role="listitem">
+<div class="csl-left-margin">4. </div><div class="csl-right-inline">Lash TL, VanderWeele TJ, Haneuse S, Rothman KJ. Modern epidemiology [Internet]. 4th ed. Philadelphia, PA: Wolters Kluwer; 2021. Available from: <a href="https://search.worldcat.org/title/Modern-epidemiology/oclc/1236198056">https://search.worldcat.org/title/Modern-epidemiology/oclc/1236198056</a></div>
+</div>
+<div id="ref-Last" class="csl-entry" role="listitem">
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Last JM, editor. A dictionary of epidemiology [Internet]. 4th ed. New York, NY: Oxford University Press; 2001. Available from: <a href="https://link.springer.com/referenceworkentry/10.1007/978-1-4020-5614-7_1006">https://link.springer.com/referenceworkentry/10.1007/978-1-4020-5614-7_1006</a></div>
+</div>
+<div id="ref-Porta2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Porta M, editor. A dictionary of epidemiology [Internet]. 6th ed. Oxford: Oxford University Press; 2014. Available from: <a href="https://search.worldcat.org/oclc/878109125">https://search.worldcat.org/oclc/878109125</a></div>
+</div>
+<div id="ref-Yankelovich1971" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Yankelovich D. The new odds [Internet]. Speech to the Eleventh Annual Marketing Strategy Conference of the Sales Executives Club of New York; 1971. Available from: <a href="https://ryanmadden.net/pdf/the_new_odds.pdf">https://ryanmadden.net/pdf/the_new_odds.pdf</a></div>
+</div>
+<div id="ref-Booth2012" class="csl-entry" role="listitem">
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">Booth CM, Eisenhauer EA. <a href="https://doi.org/10.1200/JCO.2011.38.7571">Progression-free survival: Meaningful or simply measurable?</a> J Clin Oncol. 2012;30(10):1030–3. </div>
+</div>
+<div id="ref-Kovic2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">Kovic B, Jin X, Kennedy SA, Hylands M, Pedziwiatr M, Kuriyama A, et al. <a href="https://doi.org/10.1001/jamainternmed.2018.4710">Evaluating progression-free survival as a surrogate outcome for health-related quality of life in oncology: A systematic review and quantitative analysis</a>. JAMA Intern Med. 2018;178(12):1586–96. </div>
+</div>
+<div id="ref-Prasad" class="csl-entry" role="listitem">
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Kim C, Prasad V. Cancer drugs approved on the basis of a surrogate end point and subsequent overall survival: An analysis of 5 years of US food and drug administration approvals. JAMA Internal Medicine [Internet]. 2015;175(12):1992–4. Available from: <a href="https://doi.org/10.1001/jamainternmed.2015.5868">https://doi.org/10.1001/jamainternmed.2015.5868</a></div>
+</div>
+<div id="ref-Berresford1980" class="csl-entry" role="listitem">
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Berresford GC. The uniformity assumption in the birthday problem. Mathematics Magazine [Internet]. 1980;53(5):286–8. Available from: <a href="https://www.jstor.org/stable/2689391">https://www.jstor.org/stable/2689391</a></div>
+</div>
+<div id="ref-AP2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">Associated Press. Voting rights become a flashpoint in <span>Georgia</span> governor’s race [Internet]. WABE; 2018. Available from: <a href="https://www.wabe.org/voting-rights-become-a-flashpoint-in-georgia-governors-race/">https://www.wabe.org/voting-rights-become-a-flashpoint-in-georgia-governors-race/</a></div>
+</div>
+<div id="ref-NBC2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">NBC News. ’Suppression’: Critics charge <span>Georgia</span> <span>GOP</span> gov candidate purging voters before election [Internet]. 2018. Available from: <a href="https://www.nbcnews.com/politics/elections/suppression-critics-charge-georgia-gop-gov-candidate-purging-voters-election-n918761">https://www.nbcnews.com/politics/elections/suppression-critics-charge-georgia-gop-gov-candidate-purging-voters-election-n918761</a></div>
+</div>
+<div id="ref-AJCpending2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">14. </div><div class="csl-right-inline">Niesse M. <span>Georgia</span> stalls voter registrations, from <span>Jesus</span> to new <span>U.S.</span> citizens [Internet]. Atlanta Journal-Constitution; 2018. Available from: <a href="https://ajc.com/news/state--regional-govt--politics/georgia-stalls-voter-registrations-from-jesus-new-citizens/03JjPCe0apeRUdhFZPrn3I">https://ajc.com/news/state--regional-govt--politics/georgia-stalls-voter-registrations-from-jesus-new-citizens/03JjPCe0apeRUdhFZPrn3I</a></div>
+</div>
+<div id="ref-AJCvoters2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">15. </div><div class="csl-right-inline">Niesse M, Peebles J. <span>Georgia</span>’s voters become more diverse ahead of this year’s election [Internet]. Atlanta Journal-Constitution; 2018. Available from: <a href="https://ajc.com/news/state--regional-govt--politics/georgia-voters-become-more-diverse-ahead-this-year-election/WnoykR0cYdNfiZPQXVNC1I">https://ajc.com/news/state--regional-govt--politics/georgia-voters-become-more-diverse-ahead-this-year-election/WnoykR0cYdNfiZPQXVNC1I</a></div>
+</div>
+<div id="ref-PBS2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">16. </div><div class="csl-right-inline">Bynum R. <span>Georgia</span> must ease rule for voters proving citizenship, judge says [Internet]. Associated Press, PBS NewsHour; 2018. Available from: <a href="https://www.pbs.org/newshour/politics/georgia-must-ease-rule-for-voters-proving-citizenship-judge-says">https://www.pbs.org/newshour/politics/georgia-must-ease-rule-for-voters-proving-citizenship-judge-says</a></div>
+</div>
+<div id="ref-Aboumatar2018" class="csl-entry" role="listitem">
+<div class="csl-left-margin">17. </div><div class="csl-right-inline">Aboumatar H, Naqibuddin M, Chung S, Chaudhry H, Kim SW, Saunders J, et al. <a href="https://doi.org/10.1001/jama.2018.17933">Effect of a program combining transitional care and long-term self-management support on outcomes of hospitalized patients with chronic obstructive pulmonary disease: A randomized clinical trial (<span>RETRACTED</span>)</a>. JAMA. 2018;320(22):2335–43. </div>
+</div>
+<div id="ref-AboumatarRetraction2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">18. </div><div class="csl-right-inline">Aboumatar H, Wise RA. <a href="https://doi.org/10.1001/jama.2019.11954">Notice of retraction. <span>Aboumatar</span> et al. Effect of a program combining transitional care and long-term self-management support on outcomes of hospitalized patients with chronic obstructive pulmonary disease: A randomized clinical trial</a>. JAMA. 2019;322(14):1417–8. </div>
+</div>
+<div id="ref-Aboumatar2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">19. </div><div class="csl-right-inline">Aboumatar H, Naqibuddin M, Chung S, Chaudhry H, Kim SW, Saunders J, et al. <a href="https://doi.org/10.1001/jama.2019.11982">Effect of a hospital-initiated program combining transitional care and long-term self-management support on outcomes of patients hospitalized with chronic obstructive pulmonary disease: A randomized clinical trial</a>. JAMA. 2019;322(14):1371–80. </div>
+</div>
+<div id="ref-Hamilton2023" class="csl-entry" role="listitem">
+<div class="csl-left-margin">20. </div><div class="csl-right-inline">Hamilton DG, Hong K, Fraser H, Rowhani-Farid A, Fidler F, Page MJ. <a href="https://doi.org/10.1136/bmj-2023-075767">Prevalence and predictors of data and code sharing in the medical and health sciences: Systematic review with meta-analysis of individual participant data</a>. BMJ. 2023;382:e075767. </div>
+</div>
+<div id="ref-KnowledgeSynthesis" class="csl-entry" role="listitem">
+<div class="csl-left-margin">21. </div><div class="csl-right-inline">Brophy JM. Knowledge synthesis in health research: Systematic reviews and meta-analysis with <span>R</span> and <span>Bayesian</span> reasoning [Internet]. Montreal: McGill University; 2026. Available from: <a href="https://brophyj.com/knowledge-synthesis/">https://brophyj.com/knowledge-synthesis/</a></div>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+  const viewSource = window.document.getElementById('quarto-view-source') ||
+                     window.document.getElementById('quarto-code-tools-source');
+  if (viewSource) {
+    const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+    viewSource.addEventListener("click", function(e) {
+      if (sourceUrl) {
+        // rstudio viewer pane
+        if (/\bcapabilities=\b/.test(window.location)) {
+          window.open(sourceUrl);
+        } else {
+          window.location.href = sourceUrl;
+        }
+      } else {
+        const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+        modal.show();
+      }
+      return false;
+    });
+  }
+  function toggleCodeHandler(show) {
+    return function(e) {
+      const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+      for (let i=0; i<detailsSrc.length; i++) {
+        const details = detailsSrc[i].parentElement;
+        if (show) {
+          details.open = true;
+        } else {
+          details.removeAttribute("open");
+        }
+      }
+      const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+      const fromCls = show ? "hidden" : "unhidden";
+      const toCls = show ? "unhidden" : "hidden";
+      for (let i=0; i<cellCodeDivs.length; i++) {
+        const codeDiv = cellCodeDivs[i];
+        if (codeDiv.classList.contains(fromCls)) {
+          codeDiv.classList.remove(fromCls);
+          codeDiv.classList.add(toCls);
+        } 
+      }
+      return false;
+    }
+  }
+  const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+  if (hideAllCode) {
+    hideAllCode.addEventListener("click", toggleCodeHandler(false));
+  }
+  const showAllCode = window.document.getElementById("quarto-show-all-code");
+  if (showAllCode) {
+    showAllCode.addEventListener("click", toggleCodeHandler(true));
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="Preface">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Preface</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./02-introduction-to-r.html" class="pagination-link" aria-label="Introduction to statistical software - R">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.42">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Selection bias – (Mostly) Clinical Epidemiology with R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10-misclassification.html" rel="next">
+<link href="./08-confounding.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-2f5df379a58b258e96c21c0638c20c03.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-b419b81bbc74f6972d1e491a8c5f3015.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-confounding.html">Biases</a></li><li class="breadcrumb-item"><a href="./09-selection-bias.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">(Mostly) Clinical Epidemiology with R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Foundations</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-introduction-to-r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Introduction to statistical software - R</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-data-visualization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Exploratory Data Analysis - Data visualization</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Measures and inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-measures-of-association.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Contingency tables, measures of association &amp; R packages</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-statistical-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Statistical inference</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Designs and causal inference</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-study-designs.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Non-experimental designs</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-causal-inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Causal inference and directed acyclic graphs (DAGs)</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Biases</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-confounding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Confounding</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-selection-bias.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-misclassification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./references.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">References</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#r-packages-required-for-this-chapter" id="toc-r-packages-required-for-this-chapter" class="nav-link active" data-scroll-target="#r-packages-required-for-this-chapter">R packages required for this chapter</a></li>
+  <li><a href="#sec-selection-introduction" id="toc-sec-selection-introduction" class="nav-link" data-scroll-target="#sec-selection-introduction"><span class="header-section-number">9.1</span> Introduction</a></li>
+  <li><a href="#sec-selection-case-control" id="toc-sec-selection-case-control" class="nav-link" data-scroll-target="#sec-selection-case-control"><span class="header-section-number">9.2</span> Selection bias in case-control designs</a></li>
+  <li><a href="#sec-selection-dags" id="toc-sec-selection-dags" class="nav-link" data-scroll-target="#sec-selection-dags"><span class="header-section-number">9.3</span> Comparison of confounding, mediation and selection bias with DAGs</a></li>
+  <li><a href="#sec-selection-berkson" id="toc-sec-selection-berkson" class="nav-link" data-scroll-target="#sec-selection-berkson"><span class="header-section-number">9.4</span> Case-control example, Berkson bias</a></li>
+  <li><a href="#sec-selection-other" id="toc-sec-selection-other" class="nav-link" data-scroll-target="#sec-selection-other"><span class="header-section-number">9.5</span> Other forms of selection bias as defined by DAGs</a>
+  <ul class="collapse">
+  <li><a href="#sec-selection-survival" id="toc-sec-selection-survival" class="nav-link" data-scroll-target="#sec-selection-survival"><span class="header-section-number">9.5.1</span> Survival bias</a></li>
+  <li><a href="#sec-selection-prevalent" id="toc-sec-selection-prevalent" class="nav-link" data-scroll-target="#sec-selection-prevalent"><span class="header-section-number">9.5.2</span> Prevalent user bias</a></li>
+  <li><a href="#sec-selection-index" id="toc-sec-selection-index" class="nav-link" data-scroll-target="#sec-selection-index"><span class="header-section-number">9.5.3</span> Index event bias</a></li>
+  </ul></li>
+  <li><a href="#sec-immortal" id="toc-sec-immortal" class="nav-link" data-scroll-target="#sec-immortal"><span class="header-section-number">9.6</span> Immortal time bias</a></li>
+  <li><a href="#sec-selection-conclusion" id="toc-sec-selection-conclusion" class="nav-link" data-scroll-target="#sec-selection-conclusion"><span class="header-section-number">9.7</span> Concluding remarks for selection bias</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08-confounding.html">Biases</a></li><li class="breadcrumb-item"><a href="./09-selection-bias.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></a></li></ol></nav>
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title"><span id="sec-selection" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Selection bias</span></span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Learning objectives
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>By the end of this chapter you should be able to</p>
+<ul>
+<li>define selection bias and distinguish it from confounding and mediation with a directed acyclic graph (DAG)</li>
+<li>decide whether the sampling of a case-control study will bias the odds ratio</li>
+<li>recognise Berkson bias, survival bias, prevalent user bias and index event bias as variants of one structure</li>
+<li>explain when loss to follow-up and complete-case analysis bias a randomized trial, and when they do not</li>
+<li>explain how the exclusion of immortal time creates an apparent benefit of a drug that does nothing.</li>
+</ul>
+</div>
+</div>
+<section id="r-packages-required-for-this-chapter" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="r-packages-required-for-this-chapter">R packages required for this chapter</h3>
+<p>Run this chunk first. The other chunks assume that these packages are loaded.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)       <span class="co"># data manipulation</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)       <span class="co"># pivot_wider()</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(purrr)       <span class="co"># map() and list_rbind(), repeat a calculation</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)     <span class="co"># figures</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dagitty)     <span class="co"># d-separation rules</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggdag)       <span class="co"># drawing of DAGs</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)   <span class="co"># several plots side by side</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)       <span class="co"># kable() tables</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="sec-selection-introduction" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="sec-selection-introduction"><span class="header-section-number">9.1</span> Introduction</h2>
+<p>Selection bias is introduced by the improper selection of individuals into a study, or into its analysis. In a case-control study this happens when the sample of cases and controls are not drawn from the same reference population, or when they are not selected independently of the exposure. Then, when you compare exposure distributions, any observed differences are a combination of a true effect and an artifact of the way the data were collected (i.e., differential selection into the study sample). In other words, the method of sample selection can lead to spurious exposure / outcome associations, thereby negatively affecting internal validity. Selection bias can also have a negative impact on external validity.</p>
+<p>Non-random selection is not by itself enough to create a bias within the study. Very few studies are random samples of a population, and most randomized trials enrol volunteers. The internal comparison is distorted when selection is related to both the exposure (or one of its causes or consequences) and the outcome (or one of its causes).</p>
+<p>The following <a href="https://youtu.be/p52Nep7CBdQ">video</a> and <a href="#fig-selection-airplane" class="quarto-xref">Figure&nbsp;<span>9.1</span></a> may help convincingly illustrate the concept. The chunk below draws an aircraft seen from above and places invented bullet holes on it. It returns a sketch, not real data.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># rounded_box(): takes a centre (x0, y0), half-width a, half-height b and a part name,</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># returns the outline of a box with rounded corners. Needed to draw the aircraft.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>rounded_box <span class="ot">&lt;-</span> <span class="cf">function</span>(x0, y0, a, b, part) {</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  t <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">2</span> <span class="sc">*</span> pi, <span class="at">length.out =</span> <span class="dv">200</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">part =</span> part,</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">x =</span> x0 <span class="sc">+</span> a <span class="sc">*</span> <span class="fu">sign</span>(<span class="fu">cos</span>(t)) <span class="sc">*</span> <span class="fu">abs</span>(<span class="fu">cos</span>(t))<span class="sc">^</span><span class="fl">0.4</span>,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">y =</span> y0 <span class="sc">+</span> b <span class="sc">*</span> <span class="fu">sign</span>(<span class="fu">sin</span>(t)) <span class="sc">*</span> <span class="fu">abs</span>(<span class="fu">sin</span>(t))<span class="sc">^</span><span class="fl">0.4</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>aircraft <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">rounded_box</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">5</span>, <span class="fl">0.75</span>, <span class="st">"wings"</span>),</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">rounded_box</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="fl">0.6</span>, <span class="dv">4</span>, <span class="st">"fuselage"</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">rounded_box</span>(<span class="dv">0</span>, <span class="sc">-</span><span class="fl">3.3</span>, <span class="dv">2</span>, <span class="fl">0.45</span>, <span class="st">"tail"</span>))</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>engines <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(<span class="fu">rounded_box</span>(<span class="sc">-</span><span class="fl">1.9</span>, <span class="fl">1.5</span>, <span class="fl">0.45</span>, <span class="fl">0.85</span>, <span class="st">"left engine"</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">rounded_box</span>(<span class="fl">1.9</span>, <span class="fl">1.5</span>, <span class="fl">0.45</span>, <span class="fl">0.85</span>, <span class="st">"right engine"</span>))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>holes <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">4.3</span>, <span class="sc">-</span><span class="fl">3.6</span>, <span class="sc">-</span><span class="fl">3.3</span>, <span class="sc">-</span><span class="fl">2.8</span>, <span class="fl">2.9</span>, <span class="fl">3.3</span>, <span class="fl">3.9</span>, <span class="fl">4.4</span>, <span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">0.2</span>, <span class="fl">0.2</span>, <span class="sc">-</span><span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">1.3</span>, <span class="fl">1.2</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> <span class="fu">c</span>(<span class="fl">1.1</span>, <span class="fl">0.7</span>, <span class="fl">1.4</span>, <span class="fl">0.9</span>, <span class="fl">1.2</span>, <span class="fl">0.6</span>, <span class="fl">1.3</span>, <span class="fl">0.9</span>, <span class="fl">0.1</span>, <span class="sc">-</span><span class="fl">0.8</span>, <span class="sc">-</span><span class="fl">1.6</span>, <span class="sc">-</span><span class="fl">2.4</span>, <span class="sc">-</span><span class="fl">3.3</span>, <span class="sc">-</span><span class="fl">3.2</span>))</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(aircraft, <span class="fu">aes</span>(x, y, <span class="at">group =</span> part)) <span class="sc">+</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_polygon</span>(<span class="at">fill =</span> <span class="st">"grey88"</span>) <span class="sc">+</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_polygon</span>(<span class="at">data =</span> engines, <span class="at">fill =</span> <span class="st">"grey65"</span>) <span class="sc">+</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> holes, <span class="fu">aes</span>(x, y), <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>, <span class="at">colour =</span> <span class="st">"#D55E00"</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.9</span>, <span class="fl">1.9</span>), <span class="at">y =</span> <span class="fl">2.65</span>, <span class="at">label =</span> <span class="st">"Engine"</span>, <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">0</span>, <span class="at">y =</span> <span class="dv">3</span>, <span class="at">label =</span> <span class="st">"Cockpit"</span>, <span class="at">size =</span> <span class="fl">3.4</span>) <span class="sc">+</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fl">3.4</span>, <span class="at">y =</span> <span class="sc">-</span><span class="fl">1.6</span>, <span class="at">label =</span> <span class="st">"Holes seen on</span><span class="sc">\n</span><span class="st">returning aircraft"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>           <span class="at">colour =</span> <span class="st">"#B34700"</span>, <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_equal</span>() <span class="sc">+</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-airplane" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Outline of a twin-engine aircraft seen from above. Fourteen bullet holes are on the wings, the fuselage and the tail. There are none on the two engines or the cockpit.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-airplane-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-airplane-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Outline of a twin-engine aircraft seen from above. Fourteen bullet holes are on the wings, the fuselage and the tail. There are none on the two engines or the cockpit.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-airplane-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.1: Damage on the bombers that returned. An original sketch with invented data.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>This sketch represents the damage on returning bombers after raids during WWII. The statistician Abraham Wald, a member of the Statistical Research Group at Columbia University in New York, studied for the American military how such records could show which parts of an aircraft are the most vulnerable.</p>
+<p>Is it obvious where the armour should be placed?</p>
+<p>The famous answer is to add armour to the places where there was no damage! In this popular version the engines have no holes.</p>
+<p>This may seem odd at first, but Wald realized that his data came only from bombers that survived. Those that were shot down over enemy territory were not part of the sample. The undamaged areas on the survivors showed where the lost planes must have been hit, because the planes hit in those areas did not return from their missions. In the worked (hypothetical) example of <a href="https://apps.dtic.mil/sti/pdfs/ADA091073.pdf">his report</a>, a hit on an engine downs the aircraft with an estimated probability of 0.39, compared with 0.05 for a hit on the fuselage, although the returning planes carry 39 hits on the engines and 78 on the fuselage <span class="citation" data-cites="Wald1980">(<a href="references.html#ref-Wald1980" role="doc-biblioref">1</a>)</span>. This is known as survivorship bias, a form of selection bias. The full account of Wald’s work on this problem has been published <span class="citation" data-cites="Mangel1984">(<a href="references.html#ref-Mangel1984" role="doc-biblioref">2</a>)</span>. The popular story goes further than the evidence. The <a href="https://www.ams.org/samplings/feature-column/fc-2016-06">surviving memoranda</a> describe a method, and contain no direct advice on where to put the armour.</p>
+</section>
+<section id="sec-selection-case-control" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="sec-selection-case-control"><span class="header-section-number">9.2</span> Selection bias in case-control designs</h2>
+<p>Selection bias occurs when exposure and disease outcome, or their causes, both affect participation in the study. It is most easily appreciated in case-control designs and arises when cases and controls are not selected independently of exposure. Graphically, this is shown by examining the relationship between the 2X2 tables of the reference (target) and the study (sample) population. A case-control study usually samples a much larger fraction of the cases than of the non-cases, and this does no harm. What matters is that, within the cases and within the controls, the exposed and the unexposed have the same chance of being selected.</p>
+<p>The next chunk uses hypothetical numbers. It takes a population in which the exposure (E) has no effect on the disease (D) and the probability that a person in each of the four cells enters the study. All the cases and 1% of the unexposed non-cases are selected, but only 0.5% of the exposed non-cases. It returns the two 2X2 tables and the arrows that connect them.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cells <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">exposure =</span> <span class="fu">c</span>(<span class="st">"E+"</span>, <span class="st">"E-"</span>, <span class="st">"E+"</span>, <span class="st">"E-"</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">group    =</span> <span class="fu">c</span>(<span class="st">"Cases"</span>, <span class="st">"Cases"</span>, <span class="st">"Controls"</span>, <span class="st">"Controls"</span>),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">N        =</span> <span class="fu">c</span>(<span class="dv">200</span>, <span class="dv">800</span>, <span class="dv">20000</span>, <span class="dv">80000</span>),      <span class="co"># reference population, odds ratio 1</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">fraction =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="fl">0.005</span>, <span class="fl">0.01</span>)) <span class="sc">|&gt;</span>        <span class="co"># probability of selection into the study</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">n =</span> N <span class="sc">*</span> fraction)                   <span class="co"># study sample</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># odds_ratio(): takes four counts in the order of the rows of `cells`</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co"># (exposed cases, unexposed cases, exposed controls, unexposed controls), returns the odds ratio.</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>odds_ratio <span class="ot">&lt;-</span> <span class="cf">function</span>(x) (x[<span class="dv">1</span>] <span class="sc">*</span> x[<span class="dv">4</span>]) <span class="sc">/</span> (x[<span class="dv">2</span>] <span class="sc">*</span> x[<span class="dv">3</span>])</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>or_population <span class="ot">&lt;-</span> <span class="fu">odds_ratio</span>(cells<span class="sc">$</span>N)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>or_sample     <span class="ot">&lt;-</span> <span class="fu">odds_ratio</span>(cells<span class="sc">$</span>n)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>or_selection  <span class="ot">&lt;-</span> <span class="fu">odds_ratio</span>(cells<span class="sc">$</span>fraction)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>positions <span class="ot">&lt;-</span> cells <span class="sc">|&gt;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">y  =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>),</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>         <span class="at">status =</span> <span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="st">"Cases"</span>, <span class="st">"diseased"</span>, <span class="st">"healthy"</span>),</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>         <span class="at">label_left  =</span> <span class="fu">paste0</span>(<span class="fu">ifelse</span>(group <span class="sc">==</span> <span class="st">"Cases"</span>, <span class="st">"Cases"</span>, <span class="st">"Non-cases"</span>), <span class="st">" ("</span>, status, <span class="st">"), "</span>, exposure, <span class="st">"</span><span class="sc">\n</span><span class="st">N = "</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>                              <span class="fu">format</span>(N, <span class="at">big.mark =</span> <span class="st">","</span>, <span class="at">trim =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">label_right =</span> <span class="fu">paste0</span>(group, <span class="st">" ("</span>, status, <span class="st">"), "</span>, exposure, <span class="st">"</span><span class="sc">\n</span><span class="st">n = "</span>, n),</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>         <span class="at">under =</span> fraction <span class="sc">==</span> <span class="fl">0.005</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(positions) <span class="sc">+</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="fu">aes</span>(<span class="dv">1</span>, y, <span class="at">fill =</span> group), <span class="at">width =</span> <span class="fl">1.5</span>, <span class="at">height =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_tile</span>(<span class="fu">aes</span>(<span class="dv">4</span>, y, <span class="at">fill =</span> group), <span class="at">width =</span> <span class="fl">1.5</span>, <span class="at">height =</span> <span class="fl">0.85</span>) <span class="sc">+</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="dv">1</span>, y, <span class="at">label =</span> label_left), <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="dv">4</span>, y, <span class="at">label =</span> label_right), <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fl">1.85</span>, <span class="at">xend =</span> <span class="fl">3.15</span>, <span class="at">y =</span> y, <span class="at">yend =</span> y, <span class="at">colour =</span> under, <span class="at">linewidth =</span> under),</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>               <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.25</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="fl">2.5</span>, y <span class="sc">+</span> <span class="fl">0.2</span>, <span class="at">colour =</span> under,</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>                <span class="at">label =</span> <span class="fu">paste0</span>(<span class="dv">100</span> <span class="sc">*</span> fraction, <span class="st">"% selected"</span>)), <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">4</span>), <span class="at">y =</span> <span class="fl">4.75</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">4.5</span>,</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">"Reference population, OR = "</span>, or_population),</span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">paste0</span>(<span class="st">"Study sample, OR = "</span>, or_sample))) <span class="sc">+</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Cases =</span> <span class="st">"#CFE3F1"</span>, <span class="at">Controls =</span> <span class="st">"#EDEDED"</span>)) <span class="sc">+</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"black"</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#B34700"</span>)) <span class="sc">+</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_linewidth_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="fl">1.4</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="fl">0.5</span>)) <span class="sc">+</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">4.9</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">4.9</span>)) <span class="sc">+</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_void</span>() <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-2x2" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two 2 by 2 tables, the reference population on the left and the study sample on the right. Four arrows link the corresponding cells and are labelled 100 percent, 100 percent, 0.5 percent and 1 percent. The arrow from the exposed non-cases to the exposed controls is thin and orange.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-2x2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-2x2-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two 2 by 2 tables, the reference population on the left and the study sample on the right. Four arrows link the corresponding cells and are labelled 100 percent, 100 percent, 0.5 percent and 1 percent. The arrow from the exposed non-cases to the exposed controls is thin and orange.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-2x2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.2: Selection bias in a case-control design, hypothetical numbers. Each arrow gives the proportion of the cell that is selected. The exposed non-cases (thin orange arrow) are under-sampled.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-selection-2x2" class="quarto-xref">Figure&nbsp;<span>9.2</span></a> the odds ratio (OR) is (200 x 80,000) / (800 x 20,000) = 1 in the population but (200 x 800) / (800 x 100) = 2 in the study. The distortion can be calculated from the selection probabilities alone. It is the OR of the four proportions on the arrows, (cases E+ x controls E-) / (cases E- x controls E+) = (1 x 0.01) / (1 x 0.005) = 2. When this quantity is 1, the OR is not biased by the sampling, even though the cases are heavily over-sampled. When it is not 1, we have selection bias.</p>
+<p>Selection bias can arise from other research designs, including RCTs, but may occasionally be difficult to identify and is frequently overshadowed by other biases. Selection bias is nevertheless ubiquitous and has the potential to lead research astray. Part of the difficulty in appreciating selection bias is that historically this bias has been identified by specific examples rather than by a general formulation.</p>
+<p>Classic examples include healthy-worker bias (only those well enough to work are studied), volunteer and nonresponse bias (those who agree to participate differ from those who do not), differential loss to follow-up, depletion of susceptibles (those who react badly to a drug have already stopped it), incidence-prevalence bias (rapidly fatal cases are missed) and Berkson bias, a particular form of selection bias that was described with the use of hospital controls <span class="citation" data-cites="Berkson2014">(<a href="references.html#ref-Berkson2014" role="doc-biblioref">3</a>)</span>.</p>
+<p>Newer examples include index event bias, which is one form of collider stratification bias (see <a href="07-causal-inference.html#sec-dag" class="quarto-xref"><span>Section 7.4</span></a>), and immortal time bias, which has both a misclassification and a selection component and is especially problematic in pharmacoepidemiologic studies.</p>
+<p>There are a number of excellent review articles on selection bias <span class="citation" data-cites="Smith2020b Haneuse Hernan_04">(<a href="references.html#ref-Smith2020b" role="doc-biblioref">4</a>–<a href="references.html#ref-Hernan_04" role="doc-biblioref">6</a>)</span>. Their vocabulary differs. Haneuse, for example, treats selection bias as a threat to external validity and confounding as the threat to internal validity <span class="citation" data-cites="Haneuse">(<a href="references.html#ref-Haneuse" role="doc-biblioref">5</a>)</span>. In this chapter it can threaten both. This chapter follows Hernán and colleagues, who define selection bias by its causal structure <span class="citation" data-cites="Hernan_04">(<a href="references.html#ref-Hernan_04" role="doc-biblioref">6</a>)</span>.</p>
+</section>
+<section id="sec-selection-dags" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="sec-selection-dags"><span class="header-section-number">9.3</span> Comparison of confounding, mediation and selection bias with DAGs</h2>
+<p>Confounding and selection bias are two important biases, and since their occurrence may occasionally be less than obvious, DAGs provide an explicit means to distinguish between them. Confounding is the result of a common cause while selection bias is the result of conditioning on a common effect. Confounding can then be appreciated as a state of nature while selection bias is an artifact of the research process, but both result in the noncomparability (also referred to as lack of exchangeability) between the exposed and the unexposed.</p>
+<p>Two variables are <strong>d-connected</strong> if at least one path between them is open, so that they can be associated. They are <strong>d-separated</strong> if every path is closed. A collider closes a path, and conditioning on the collider, or on one of its descendants (a variable that it causes), removes this block. For a variable on the path that is not a collider the reverse holds, and conditioning on it closes the path. One closed point is enough to close the whole path.</p>
+<p>Following <a href="07-causal-inference.html#sec-dag" class="quarto-xref"><span>Section 7.4</span></a>, we can use the <code>dagitty</code> package to encode these DAGs and the <code>ggdag</code> package to extract the coordinates to draw them. The next chunk defines two small functions that we will use for every DAG in this chapter.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># connected(): takes a DAG, an exposure, an outcome and the variables conditioned on.</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns TRUE if exposure and outcome are d-connected (associated), FALSE if d-separated.</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Needed so that the panel titles come from the d-separation rules and not from our memory.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>connected <span class="ot">&lt;-</span> <span class="cf">function</span>(dag, exposure, outcome, <span class="at">given =</span> <span class="fu">list</span>()) {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">dconnected</span>(dag, exposure, outcome, given)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># plot_dag(): takes a DAG with coordinates, a title, optional long names for the nodes,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># the node conditioned on, a pair of nodes to join by a dashed line, and the nodes whose</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="co"># long name is written above instead of below. Returns a ggplot.</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Circles are variables, a square is a variable we condition on.</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>plot_dag <span class="ot">&lt;-</span> <span class="cf">function</span>(dag, title, <span class="at">names =</span> <span class="cn">NULL</span>, <span class="at">given =</span> <span class="cn">NULL</span>, <span class="at">spurious =</span> <span class="cn">NULL</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>                     <span class="at">curvature =</span> <span class="sc">-</span><span class="fl">0.35</span>, <span class="at">above =</span> <span class="cn">NULL</span>) {</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  drop <span class="ot">&lt;-</span> <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(names) <span class="sc">&amp;&amp;</span> curvature <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fl">0.6</span> <span class="cf">else</span> <span class="dv">0</span>   <span class="co"># start the dashed line below the names</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(<span class="fu">tidy_dagitty</span>(dag))</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  nodes <span class="ot">&lt;-</span> d <span class="sc">|&gt;</span> <span class="fu">distinct</span>(name, x, y) <span class="sc">|&gt;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">conditioned =</span> name <span class="sc">%in%</span> given,</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>           <span class="at">label_y =</span> <span class="fu">ifelse</span>(name <span class="sc">%in%</span> above, y <span class="sc">+</span> <span class="fl">0.35</span>, y <span class="sc">-</span> <span class="fl">0.35</span>),</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>           <span class="at">long =</span> <span class="cf">if</span> (<span class="fu">is.null</span>(names)) <span class="st">""</span> <span class="cf">else</span> <span class="fu">unname</span>(names[name]))</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(nodes, <span class="fu">aes</span>(x, y)) <span class="sc">+</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_dag_edges_link</span>(<span class="at">data =</span> <span class="fu">filter</span>(d, <span class="sc">!</span><span class="fu">is.na</span>(xend)),</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y, <span class="at">xend =</span> xend, <span class="at">yend =</span> yend), <span class="at">edge_width =</span> <span class="fl">0.8</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(spurious)) {</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    ends <span class="ot">&lt;-</span> nodes[<span class="fu">match</span>(spurious, nodes<span class="sc">$</span>name), ]</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    p <span class="ot">&lt;-</span> p <span class="sc">+</span> <span class="fu">annotate</span>(<span class="st">"curve"</span>, <span class="at">x =</span> ends<span class="sc">$</span>x[<span class="dv">1</span>], <span class="at">y =</span> ends<span class="sc">$</span>y[<span class="dv">1</span>] <span class="sc">-</span> drop, <span class="at">xend =</span> ends<span class="sc">$</span>x[<span class="dv">2</span>],</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>                      <span class="at">yend =</span> ends<span class="sc">$</span>y[<span class="dv">2</span>] <span class="sc">-</span> drop, <span class="at">curvature =</span> curvature, <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>                      <span class="at">colour =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  p <span class="sc">+</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">shape =</span> conditioned, <span class="at">fill =</span> conditioned), <span class="at">size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> name), <span class="at">size =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">y =</span> label_y, <span class="at">label =</span> long), <span class="at">size =</span> <span class="fl">4.4</span>, <span class="at">lineheight =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_shape_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">21</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="dv">22</span>)) <span class="sc">+</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">FALSE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#CFE3F1"</span>, <span class="st">`</span><span class="at">TRUE</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"#F6D9B8"</span>)) <span class="sc">+</span></span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fl">0.5</span>)) <span class="sc">+</span></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fu">c</span>(<span class="cf">if</span> (<span class="fu">is.null</span>(names)) <span class="fl">0.45</span> <span class="cf">else</span> <span class="fl">0.35</span>, <span class="fl">0.3</span>))) <span class="sc">+</span></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title =</span> title) <span class="sc">+</span> <span class="fu">theme_dag_blank</span>() <span class="sc">+</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">plot.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">14</span>))</span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>We try the first function on the simplest collider, X → Z ← Y. The chunk asks if X and Y are associated, first with no conditioning and then with conditioning on Z.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>collider <span class="ot">&lt;-</span> <span class="fu">dagitty</span>(<span class="st">"dag { X -&gt; Z ; Y -&gt; Z }"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Conditioned on</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"nothing"</span>, <span class="st">"Z"</span>),</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">X and Y associated?</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">ifelse</span>(<span class="fu">c</span>(<span class="fu">connected</span>(collider, <span class="st">"X"</span>, <span class="st">"Y"</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                                        <span class="fu">connected</span>(collider, <span class="st">"X"</span>, <span class="st">"Y"</span>, <span class="st">"Z"</span>)), <span class="st">"Yes"</span>, <span class="st">"No"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-selection-collider" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-selection-collider-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.1: Association between X and Y, two independent causes of Z, before and after conditioning on Z.
+</figcaption>
+<div aria-describedby="tbl-selection-collider-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Conditioned on</th>
+<th style="text-align: left;">X and Y associated?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">nothing</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Z</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p><a href="#tbl-selection-collider" class="quarto-xref">Table&nbsp;<span>9.1</span></a> repeats the rule from <a href="07-causal-inference.html#sec-dag" class="quarto-xref"><span>Section 7.4</span></a>. Two independent causes, X and Y, become associated once we condition on their common effect Z. The following chunk takes three DAGs that differ only by the direction of the arrows to and from Z, and draws them side by side.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>triangle <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="at">X =</span> <span class="dv">1</span>, <span class="at">Z =</span> <span class="dv">2</span>, <span class="at">Y =</span> <span class="dv">3</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="at">X =</span> <span class="dv">1</span>, <span class="at">Z =</span> <span class="dv">2</span>, <span class="at">Y =</span> <span class="dv">1</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>confounding <span class="ot">&lt;-</span> <span class="fu">dagify</span>(X <span class="sc">~</span> Z, Y <span class="sc">~</span> Z <span class="sc">+</span> X, <span class="at">coords =</span> triangle)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>mediation   <span class="ot">&lt;-</span> <span class="fu">dagify</span>(Z <span class="sc">~</span> X, Y <span class="sc">~</span> Z <span class="sc">+</span> X, <span class="at">coords =</span> triangle)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>collision   <span class="ot">&lt;-</span> <span class="fu">dagify</span>(Y <span class="sc">~</span> X, Z <span class="sc">~</span> X <span class="sc">+</span> Y, <span class="at">coords =</span> triangle)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_dag</span>(confounding, <span class="st">"a) Confounding</span><span class="sc">\n</span><span class="st">Z is a common cause"</span>) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_dag</span>(mediation, <span class="st">"b) Causation</span><span class="sc">\n</span><span class="st">Z is a mediator"</span>) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_dag</span>(collision, <span class="st">"c) Collision</span><span class="sc">\n</span><span class="st">selection on a common effect"</span>, <span class="at">given =</span> <span class="st">"Z"</span>,</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">spurious =</span> <span class="fu">c</span>(<span class="st">"X"</span>, <span class="st">"Y"</span>), <span class="at">curvature =</span> <span class="fl">0.35</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-dag" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Three causal diagrams, each with an arrow from X to Y. In a, Z points to X and Y. In b, X points to Z and Z points to Y. In c, X and Y both point to Z, Z is in a square, and a dashed curve joins X and Y.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-dag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-dag-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Three causal diagrams, each with an arrow from X to Y. In a, Z points to X and Y. In b, X points to Z and Z points to Y. In c, X and Y both point to Z, Z is in a square, and a dashed curve joins X and Y.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-dag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.3: Three types of associations between X and Y. a) Z is a common cause. b) Z is a mediator. c) Z is a common effect (a collider), here with conditioning on Z (square). The dashed line is the association created by the conditioning.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-selection-dag" class="quarto-xref">Figure&nbsp;<span>9.3</span></a> (a), the association between X and Y mixes the effect of X with the open path X ← Z → Y, and we should adjust for Z. In (b), both paths are causal and we should not adjust for Z if we want the total effect. In (c), the path X → Z ← Y is closed by nature and it is our selection on Z that opens it.</p>
+</section>
+<section id="sec-selection-berkson" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="sec-selection-berkson"><span class="header-section-number">9.4</span> Case-control example, Berkson bias</h2>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Estrogens and myocardial infarction with hospital controls
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Consider a case-control study of the association between postmenopausal estrogens and myocardial infarction (MI) where controls are chosen from a hospitalized population. This population may not be representative of the overall target population. For example, hospital controls may over-sample women with hip fractures. Estrogens are known to be protective against hip fractures, so controls are less likely to be on estrogens than the women with an MI, even if estrogen exposure does not cause MI. The study would then report an OR above 1, a harm that does not exist, as in <a href="#fig-selection-2x2" class="quarto-xref">Figure&nbsp;<span>9.2</span></a> where the exposed controls are also under-sampled.</p>
+<p>The next chunk takes the DAG for this scenario. Estrogens (E) influence hip fracture (F), and both hip fracture and MI (D) determine who is selected for the study (S). It asks <code>dagitty</code> whether E and D are associated before and after conditioning on S, and draws the two answers.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># dag_pair(): takes a DAG with nodes E, D and S, long names for the nodes, the curvature</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># of the dashed line and the nodes named above. Returns two panels, before and after conditioning on S.</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The words d-separated and d-connected are written by connected(), defined above.</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>dag_pair <span class="ot">&lt;-</span> <span class="cf">function</span>(dag, names, <span class="at">curvature =</span> <span class="sc">-</span><span class="fl">0.3</span>, <span class="at">above =</span> <span class="cn">NULL</span>) {</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  status <span class="ot">&lt;-</span> <span class="cf">function</span>(given) <span class="fu">ifelse</span>(<span class="fu">connected</span>(dag, <span class="st">"E"</span>, <span class="st">"D"</span>, given), <span class="st">"d-connected"</span>, <span class="st">"d-separated"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_dag</span>(dag, <span class="fu">paste0</span>(<span class="st">"a) No conditioning</span><span class="sc">\n</span><span class="st">E and D are "</span>, <span class="fu">status</span>(<span class="fu">list</span>())), names,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>           <span class="at">above =</span> above) <span class="sc">+</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">plot_dag</span>(dag, <span class="fu">paste0</span>(<span class="st">"b) Conditional on S</span><span class="sc">\n</span><span class="st">E and D are "</span>, <span class="fu">status</span>(<span class="st">"S"</span>)), names,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>             <span class="at">given =</span> <span class="st">"S"</span>, <span class="at">spurious =</span> <span class="fu">c</span>(<span class="st">"E"</span>, <span class="st">"D"</span>), <span class="at">curvature =</span> curvature, <span class="at">above =</span> above)</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>berkson <span class="ot">&lt;-</span> <span class="fu">dagify</span>(F <span class="sc">~</span> E, S <span class="sc">~</span> F <span class="sc">+</span> D,</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>                  <span class="at">coords =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">F =</span> <span class="dv">2</span>, <span class="at">S =</span> <span class="dv">3</span>, <span class="at">D =</span> <span class="dv">4</span>),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>                                <span class="at">y =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">F =</span> <span class="dv">1</span>, <span class="at">S =</span> <span class="dv">1</span>, <span class="at">D =</span> <span class="dv">1</span>)))</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">dag_pair</span>(berkson, <span class="fu">c</span>(<span class="at">E =</span> <span class="st">"Estrogens"</span>, <span class="at">F =</span> <span class="st">"Hip fracture"</span>, <span class="at">S =</span> <span class="st">"Selected</span><span class="sc">\n</span><span class="st">for study"</span>, <span class="at">D =</span> <span class="st">"MI"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-berkson" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two causal diagrams with the same arrows, estrogen to hip fracture to selection, and MI to selection. In b, selection is in a square and a dashed curve joins estrogen and MI.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-berkson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-berkson-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Two causal diagrams with the same arrows, estrogen to hip fracture to selection, and MI to selection. In b, selection is in a square and a dashed curve joins estrogen and MI.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-berkson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.4: Selection bias (Berkson bias). a) In the population there is no open path between estrogens and MI. b) Conditioning on selection (square) creates a spurious association (dashed line).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-selection-berkson" class="quarto-xref">Figure&nbsp;<span>9.4</span></a> (a) shows no relationship between the exposure (E) and the outcome (D), but once there is conditioning on being selected into the study, a spurious association is created due to collider stratification. The titles of the two panels were written by the <code>dagitty</code> rules, and the dashed line in <a href="#fig-selection-berkson" class="quarto-xref">Figure&nbsp;<span>9.4</span></a> (b) shows the spurious association.</p>
+<p>Berkson’s original paper was about two diseases that both lead to hospitalization <span class="citation" data-cites="Berkson2014">(<a href="references.html#ref-Berkson2014" role="doc-biblioref">3</a>)</span>. Some authors prefer to keep his name for that situation, and treat the choice of controls with a disease related to the exposure as a separate bias <span class="citation" data-cites="Snoep2014">(<a href="references.html#ref-Snoep2014" role="doc-biblioref">7</a>)</span>. The structure, conditioning on a common effect, is the same. The practical lesson is to avoid controls who were admitted for a condition that is related to the exposure.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Can a randomized trial suffer from selection bias?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Q. Can a properly randomized clinical trial (RCT) also suffer from selection bias?</p>
+<p>A. Yes. Selective loss to follow-up can lead to selection bias. As it is an RCT, there are no confounders between E and D. However, imagine that exposure to one of the interventions leads to increased side effects (F), which in turn leads to patients dropping out of the study. An analysis of the patients who remain is the equivalent of conditioning on S. Dropout due to side effects alone does not yet create a bias. The other half of the collider is also needed, a reason for dropout that is related to the outcome, such as frailty (L).</p>
+<p>The next chunk draws this scenario, with S for staying in the study.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>rct <span class="ot">&lt;-</span> <span class="fu">dagify</span>(F <span class="sc">~</span> E, S <span class="sc">~</span> F <span class="sc">+</span> L, D <span class="sc">~</span> L,</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">coords =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">F =</span> <span class="dv">2</span>, <span class="at">S =</span> <span class="dv">3</span>, <span class="at">L =</span> <span class="dv">4</span>, <span class="at">D =</span> <span class="dv">5</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>                            <span class="at">y =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">F =</span> <span class="dv">1</span>, <span class="at">S =</span> <span class="dv">1</span>, <span class="at">L =</span> <span class="dv">1</span>, <span class="at">D =</span> <span class="dv">1</span>)))</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dag_pair</span>(rct, <span class="fu">c</span>(<span class="at">E =</span> <span class="st">"Drug"</span>, <span class="at">F =</span> <span class="st">"Side</span><span class="sc">\n</span><span class="st">effects"</span>, <span class="at">S =</span> <span class="st">"Stayed</span><span class="sc">\n</span><span class="st">in study"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">L =</span> <span class="st">"Frailty"</span>, <span class="at">D =</span> <span class="st">"Death"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-rct" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two causal diagrams with the same arrows, drug to side effects to stayed in study, and frailty to both stayed in study and death. In b, stayed in study is in a square and a dashed curve joins drug and death.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-rct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-rct-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Two causal diagrams with the same arrows, drug to side effects to stayed in study, and frailty to both stayed in study and death. In b, stayed in study is in a square and a dashed curve joins drug and death.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-rct-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.5: Selection bias in a randomized trial. a) Randomization leaves no open path between the drug and the outcome. b) Analysing only the patients who stayed (square) opens one.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-selection-rct" class="quarto-xref">Figure&nbsp;<span>9.5</span></a> has the same structure as <a href="#fig-selection-berkson" class="quarto-xref">Figure&nbsp;<span>9.4</span></a>, with an open non-causal path E → F → S ← L → D in panel (b). (It is not a “backdoor” path, since it starts with an arrow that leaves E.) Notice that, within this model, S could also represent other reasons for being present in or missing from the data, and so explain other biases such as non-response, volunteer, self-selection, or healthy worker.</p>
+<p>This also explains why complete-case analysis, as a means of dealing with missing data, may give biased results. As shown next, whether it does depends on why the data are missing.</p>
+<p><strong>Remember, RCTs can suffer from the same selection biases as observational studies.</strong></p>
+</div>
+</div>
+<p>When does a complete-case analysis bias the result? Let us simulate a trial of a drug that has no effect on mortality. The next chunk takes 200,000 patients, a randomized drug (E) and frailty (L, 30% of patients). The risk of death is 10%, and 30% if frail. It then removes patients in three ways, at random, because of the drug only, and because of the combination of drug and frailty. In this last scenario 10% of patients leave, but 50% of the frail patients on the drug. It returns the risk difference in the patients who remain, with and without adjustment for frailty.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2021</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">200000</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>trial <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">E =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>),               <span class="co"># randomized drug</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>                <span class="at">L =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.3</span>),               <span class="co"># frailty</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">D =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.1</span> <span class="sc">+</span> <span class="fl">0.2</span> <span class="sc">*</span> L),     <span class="co"># death, E plays no role</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                <span class="at">u =</span> <span class="fu">runif</span>(n))                        <span class="co"># used to decide who drops out</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># complete_case(): takes the probability of dropout of each patient and a description.</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns the dropout by arm, the crude RD and the RD adjusted for frailty, with 95% CIs</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co"># (adjusted is the RD within each frailty stratum, averaged with the 70% and 30% of the whole trial).</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>complete_case <span class="ot">&lt;-</span> <span class="cf">function</span>(p_drop, reason) {</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  stay <span class="ot">&lt;-</span> trial <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">kept =</span> u <span class="sc">&gt;</span> p_drop)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  loss <span class="ot">&lt;-</span> stay <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">lost =</span> <span class="fu">mean</span>(<span class="sc">!</span>kept), <span class="at">.by =</span> E) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(E)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>  arm  <span class="ot">&lt;-</span> stay <span class="sc">|&gt;</span> <span class="fu">filter</span>(kept) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">p =</span> <span class="fu">mean</span>(D), <span class="at">m =</span> <span class="fu">n</span>(), <span class="at">.by =</span> E) <span class="sc">|&gt;</span> <span class="fu">arrange</span>(E)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  rd   <span class="ot">&lt;-</span> arm<span class="sc">$</span>p[<span class="dv">2</span>] <span class="sc">-</span> arm<span class="sc">$</span>p[<span class="dv">1</span>]</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  se   <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(arm<span class="sc">$</span>p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> arm<span class="sc">$</span>p) <span class="sc">/</span> arm<span class="sc">$</span>m))</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  strata <span class="ot">&lt;-</span> stay <span class="sc">|&gt;</span> <span class="fu">filter</span>(kept) <span class="sc">|&gt;</span> <span class="fu">summarise</span>(<span class="at">p =</span> <span class="fu">mean</span>(D), <span class="at">v =</span> p <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> p) <span class="sc">/</span> <span class="fu">n</span>(), <span class="at">.by =</span> <span class="fu">c</span>(L, E)) <span class="sc">|&gt;</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> E, <span class="at">values_from =</span> <span class="fu">c</span>(p, v)) <span class="sc">|&gt;</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">rd =</span> p_1 <span class="sc">-</span> p_0, <span class="at">v =</span> v_1 <span class="sc">+</span> v_0, <span class="at">weight =</span> <span class="fu">ifelse</span>(L <span class="sc">==</span> <span class="dv">1</span>, <span class="fu">mean</span>(trial<span class="sc">$</span>L), <span class="dv">1</span> <span class="sc">-</span> <span class="fu">mean</span>(trial<span class="sc">$</span>L)))</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(reason, <span class="at">lost_drug =</span> loss<span class="sc">$</span>lost[<span class="dv">2</span>], <span class="at">lost_control =</span> loss<span class="sc">$</span>lost[<span class="dv">1</span>],</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>         <span class="at">rd =</span> rd, <span class="at">low =</span> rd <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se, <span class="at">high =</span> rd <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se,</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>         <span class="at">adjusted =</span> <span class="fu">sum</span>(strata<span class="sc">$</span>rd <span class="sc">*</span> strata<span class="sc">$</span>weight),</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">se_adj =</span> <span class="fu">sqrt</span>(<span class="fu">sum</span>(strata<span class="sc">$</span>v <span class="sc">*</span> strata<span class="sc">$</span>weight<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>dropout <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete_case</span>(<span class="fu">rep</span>(<span class="dv">0</span>, n), <span class="st">"No dropout"</span>),</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete_case</span>(<span class="fu">rep</span>(<span class="fl">0.2</span>, n), <span class="st">"Completely at random"</span>),</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete_case</span>(<span class="fl">0.1</span> <span class="sc">+</span> <span class="fl">0.2</span> <span class="sc">*</span> trial<span class="sc">$</span>E, <span class="st">"Drug only"</span>),</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">complete_case</span>(<span class="fl">0.1</span> <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> trial<span class="sc">$</span>E <span class="sc">*</span> trial<span class="sc">$</span>L, <span class="st">"Drug and frailty together"</span>))</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>dropout <span class="sc">|&gt;</span></span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Reason for dropout</span><span class="st">`</span> <span class="ot">=</span> reason,</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Lost, drug arm</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> lost_drug),</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Lost, control arm</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> lost_control),</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">RD (95% CI)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f (%.1f to %.1f)"</span>, <span class="dv">100</span> <span class="sc">*</span> rd, <span class="dv">100</span> <span class="sc">*</span> low, <span class="dv">100</span> <span class="sc">*</span> high),</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">RD adjusted for frailty (95% CI)</span><span class="st">`</span> <span class="ot">=</span></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>              <span class="fu">sprintf</span>(<span class="st">"%.1f (%.1f to %.1f)"</span>, <span class="dv">100</span> <span class="sc">*</span> adjusted, <span class="dv">100</span> <span class="sc">*</span> (adjusted <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> se_adj),</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>                      <span class="dv">100</span> <span class="sc">*</span> (adjusted <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> se_adj))) <span class="sc">|&gt;</span></span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"lrrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-selection-dropout" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-selection-dropout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.2: Complete-case analysis of a simulated randomized trial of a drug with no effect on mortality. Risk differences (RD) are drug minus control, in deaths per 100 patients.
+</figcaption>
+<div aria-describedby="tbl-selection-dropout-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 13%">
+<col style="width: 16%">
+<col style="width: 17%">
+<col style="width: 29%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Reason for dropout</th>
+<th style="text-align: right;">Lost, drug arm</th>
+<th style="text-align: right;">Lost, control arm</th>
+<th style="text-align: right;">RD (95% CI)</th>
+<th style="text-align: right;">RD adjusted for frailty (95% CI)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">No dropout</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">-0.1 (-0.5 to 0.2)</td>
+<td style="text-align: right;">-0.1 (-0.5 to 0.2)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Completely at random</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">20%</td>
+<td style="text-align: right;">-0.2 (-0.6 to 0.2)</td>
+<td style="text-align: right;">-0.2 (-0.6 to 0.1)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Drug only</td>
+<td style="text-align: right;">30%</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">-0.3 (-0.6 to 0.1)</td>
+<td style="text-align: right;">-0.2 (-0.6 to 0.1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Drug and frailty together</td>
+<td style="text-align: right;">22%</td>
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">-2.5 (-2.8 to -2.1)</td>
+<td style="text-align: right;">-0.3 (-0.7 to 0.0)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>The true difference is 0. In <a href="#tbl-selection-dropout" class="quarto-xref">Table&nbsp;<span>9.2</span></a>, dropout at random costs patients but does not create a bias. Neither does dropout that depends on the drug alone, although the arms lose very different numbers. The bias appears in the last row, where the drug drives away the frail patients. Of all the patients given the drug, 0.7 x 0.9 = 0.63 stay and are not frail, and 0.3 x 0.5 = 0.15 stay and are frail. Among those who stay, 0.15 / 0.78 = 19% are therefore frail instead of 30%. Their expected risk of death is 13.8% instead of 16%, a difference of 2.2 deaths per 100. In this simulation, which includes chance, the useless drug appears to prevent 2.5. The bias is large here because only the frail patients on the drug leave in large numbers. If the drug and frailty acted separately on dropout, it would be much smaller. As frailty was measured and is the only link between dropout and death, adjusting for it removes the bias. The remaining -0.3 is compatible with chance.</p>
+<p>This agrees with the general rule for regression models. A complete-case analysis is unbiased if the chance of being a complete case does not depend on the outcome, after taking the covariates of the model into account <span class="citation" data-cites="Hughes2019">(<a href="references.html#ref-Hughes2019" role="doc-biblioref">8</a>)</span>. Usually we cannot be sure that this holds, and the reasons for dropout are rarely all measured.</p>
+</section>
+<section id="sec-selection-other" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="sec-selection-other"><span class="header-section-number">9.5</span> Other forms of selection bias as defined by DAGs</h2>
+<p>In each case, the left hand figure represents the causal structure and the right hand figure shows conditioning on study selection (S). For survival bias and prevalent user bias, exposure (E) and outcome (D) are d-separated on the left, and the conditioning leads E and D to become d-connected. In index event bias the common effect is also a mediator, as we shall see. The chunks use <code>dag_pair()</code> from above, which takes a DAG and returns the two panels.</p>
+<section id="sec-selection-survival" class="level3" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="sec-selection-survival"><span class="header-section-number">9.5.1</span> Survival bias</h3>
+<p>Consider a study of dementia (D) where the exposure to be investigated is physical activity (E) and there exist measured or unmeasured variables (F), for example smoking, associated with both survival (S) and dementia. If physical activity leads to improved survival, then a study of older individuals, in other words conditioning on survival, may induce a spurious association between dementia and physical activity.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>survival <span class="ot">&lt;-</span> <span class="fu">dagify</span>(D <span class="sc">~</span> F, S <span class="sc">~</span> F <span class="sc">+</span> E,</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">coords =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">S =</span> <span class="dv">2</span>, <span class="at">F =</span> <span class="dv">3</span>, <span class="at">D =</span> <span class="dv">4</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                                 <span class="at">y =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">S =</span> <span class="dv">1</span>, <span class="at">F =</span> <span class="dv">1</span>, <span class="at">D =</span> <span class="dv">1</span>)))</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dag_pair</span>(survival, <span class="fu">c</span>(<span class="at">E =</span> <span class="st">"Physical</span><span class="sc">\n</span><span class="st">activity"</span>, <span class="at">S =</span> <span class="st">"Survived</span><span class="sc">\n</span><span class="st">to old age"</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                     <span class="at">F =</span> <span class="st">"Smoking"</span>, <span class="at">D =</span> <span class="st">"Dementia"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-survival" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two causal diagrams with the same arrows, physical activity to survival, and smoking to both survival and dementia. In b, survival is in a square and a dashed curve joins physical activity and dementia.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-survival-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-survival-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Two causal diagrams with the same arrows, physical activity to survival, and smoking to both survival and dementia. In b, survival is in a square and a dashed curve joins physical activity and dementia.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-survival-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.6: Selection bias (survival bias). S is survival to the age at which the study recruits.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>In <a href="#fig-selection-survival" class="quarto-xref">Figure&nbsp;<span>9.6</span></a> (b), those who survived without being physically active will usually be more likely to have had another reason to survive, such as never smoking, and this other reason also protects them from dementia. This may result in an association when none truly exists or may modify, to the point of actual reversal, a true association.</p>
+</section>
+<section id="sec-selection-prevalent" class="level3" data-number="9.5.2">
+<h3 data-number="9.5.2" class="anchored" data-anchor-id="sec-selection-prevalent"><span class="header-section-number">9.5.2</span> Prevalent user bias</h3>
+<p>Here E is initiation of a drug (rather than of a comparator), E1 is continued use, and S is selection into a study of prevalent users. F is a set of common causes of continued use and of the outcome D, such as underlying health conditions, that could lead to selection bias if not taken into account. As an example, F could be alcohol use and D liver disease.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>prevalent <span class="ot">&lt;-</span> <span class="fu">dagify</span>(E1 <span class="sc">~</span> E <span class="sc">+</span> F, S <span class="sc">~</span> E1, D <span class="sc">~</span> F,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">coords =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">E1 =</span> <span class="dv">2</span>, <span class="at">F =</span> <span class="dv">3</span>, <span class="at">D =</span> <span class="dv">4</span>, <span class="at">S =</span> <span class="dv">2</span>),</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                                  <span class="at">y =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">E1 =</span> <span class="dv">1</span>, <span class="at">F =</span> <span class="dv">1</span>, <span class="at">D =</span> <span class="dv">1</span>, <span class="at">S =</span> <span class="dv">2</span>)))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dag_pair</span>(prevalent, <span class="fu">c</span>(<span class="at">E =</span> <span class="st">"Drug</span><span class="sc">\n</span><span class="st">initiation"</span>, <span class="at">E1 =</span> <span class="st">"Continued</span><span class="sc">\n</span><span class="st">use"</span>, <span class="at">F =</span> <span class="st">"Alcohol"</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                      <span class="at">D =</span> <span class="st">"Liver</span><span class="sc">\n</span><span class="st">disease"</span>, <span class="at">S =</span> <span class="st">"Selected as prevalent user"</span>),</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">curvature =</span> <span class="fl">0.2</span>, <span class="at">above =</span> <span class="st">"S"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-prevalent" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two causal diagrams with the same arrows, drug initiation to continued use, alcohol to both continued use and liver disease, and continued use to selection. In b, selection is in a square and a dashed curve joins drug initiation and liver disease.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-prevalent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-prevalent-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Two causal diagrams with the same arrows, drug initiation to continued use, alcohol to both continued use and liver disease, and continued use to selection. In b, selection is in a square and a dashed curve joins drug initiation and liver disease.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-prevalent-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.7: Selection bias (prevalent user bias). S is selection into a study that enrols only patients who are still on treatment.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><a href="#fig-selection-prevalent" class="quarto-xref">Figure&nbsp;<span>9.7</span></a> demonstrates an extension of <a href="#fig-selection-survival" class="quarto-xref">Figure&nbsp;<span>9.6</span></a>. Continued use (E1) is the collider, and selecting on S, a descendant of the collider, can also open a non-causal path between exposure and outcome. Prevalent users are the survivors of the early period of treatment, and those who had early side effects or events have already left. The main solution is a new-user design, in which follow-up begins with the start of treatment <span class="citation" data-cites="Ray2003">(<a href="references.html#ref-Ray2003" role="doc-biblioref">9</a>)</span>.</p>
+</section>
+<section id="sec-selection-index" class="level3" data-number="9.5.3">
+<h3 data-number="9.5.3" class="anchored" data-anchor-id="sec-selection-index"><span class="header-section-number">9.5.3</span> Index event bias</h3>
+<p>This bias was introduced in <a href="07-causal-inference.html#sec-dag" class="quarto-xref"><span>Section 7.4</span></a>. As an example, consider the numerous publications reporting an apparent obesity paradox whereby obesity, a well established cardiac risk factor, is reported to be protective for recurrent myocardial infarctions.</p>
+<p>Does anyone honestly believe this to be true? I don’t know of any secondary cardiac prevention clinic which is prescribing weight gain. The following DAG shows that there need be no paradox and that this observation is compatible with selection bias. Here E is obesity, S is having had (and survived) a first MI, D is a recurrent event and F is any other cause of both the first and the recurrent event, such as smoking. Nobody can have a recurrent event without a first one, hence the arrow from S to D.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>index_event <span class="ot">&lt;-</span> <span class="fu">dagify</span>(D <span class="sc">~</span> S <span class="sc">+</span> F, S <span class="sc">~</span> F <span class="sc">+</span> E,</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                      <span class="at">coords =</span> <span class="fu">list</span>(<span class="at">x =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">S =</span> <span class="dv">2</span>, <span class="at">F =</span> <span class="fl">2.5</span>, <span class="at">D =</span> <span class="dv">3</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                                    <span class="at">y =</span> <span class="fu">c</span>(<span class="at">E =</span> <span class="dv">1</span>, <span class="at">S =</span> <span class="dv">1</span>, <span class="at">F =</span> <span class="dv">2</span>, <span class="at">D =</span> <span class="dv">1</span>)))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">dag_pair</span>(index_event, <span class="fu">c</span>(<span class="at">E =</span> <span class="st">"Obesity"</span>, <span class="at">S =</span> <span class="st">"First MI"</span>, <span class="at">F =</span> <span class="st">"Smoking"</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>                        <span class="at">D =</span> <span class="st">"Recurrent</span><span class="sc">\n</span><span class="st">event"</span>), <span class="at">curvature =</span> <span class="fl">0.2</span>, <span class="at">above =</span> <span class="st">"F"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-index" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two causal diagrams with the same arrows, obesity to first MI, first MI to recurrent event, and smoking to both first MI and recurrent event. In b, first MI is in a square and a dashed curve joins obesity and recurrent event.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-index-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-index-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%" alt="Two causal diagrams with the same arrows, obesity to first MI, first MI to recurrent event, and smoking to both first MI and recurrent event. In b, first MI is in a square and a dashed curve joins obesity and recurrent event.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-index-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.8: Selection bias (index event bias). S is a first MI. Obesity and the recurrent event are already d-connected in a), but through a causal path. The dashed line in b) is the non-causal path only.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The left hand panel of <a href="#fig-selection-index" class="quarto-xref">Figure&nbsp;<span>9.8</span></a> differs from the previous examples. E and D are d-connected before any conditioning, because the effect of obesity on recurrent events (D) is mediated by the first cardiac event (S). On the right, we see that selecting the patients with a first MI closes this causal path but opens the non-causal path E → S ← F → D between obesity and other variables that affect both the initial and the recurrent events. Among patients with an MI, those who are not obese are often more likely to have another strong risk factor, and this can account for the observed negative (protective) association. A DAG shows that a bias is possible. It does not give its direction or its size. The remedy is to measure and adjust for F, since conditioning on both S and F closes every path. This works only if F includes every shared cause of S and D. If obesity also had a direct effect on recurrence, that effect would remain. With <code>dagitty</code>, <code>connected(index_event, "E", "D", c("S", "F"))</code> returns FALSE.</p>
+<p>Banack and Kaufman <span class="citation" data-cites="Banack2015">(<a href="references.html#ref-Banack2015" role="doc-biblioref">10</a>)</span> found this pattern in a national American survey. The adjusted difference associated with obesity was 3 more deaths per 100 persons (95% CI 2 to 5 more) in the whole population, but 12 fewer (4 to 20 fewer) among those with cardiovascular disease. How much of the paradox is due to this bias is debated. In simulations by Sperrin and colleagues the bias was small and unlikely to reverse a true harmful effect by itself <span class="citation" data-cites="Sperrin2016">(<a href="references.html#ref-Sperrin2016" role="doc-biblioref">11</a>)</span>. Other cardiovascular “paradoxes”, such as fewer recurrent events among smokers and those without aspirin, may be explained, at least in part, by the same selection bias (collider stratification bias), along with confounding <span class="citation" data-cites="Dahabreh2011">(<a href="references.html#ref-Dahabreh2011" role="doc-biblioref">12</a>)</span>.</p>
+<p>Most amazingly, this bias even has a dose response quality. Consider this publication from <em>JAMA</em> <span class="citation" data-cites="Canto2011">(<a href="references.html#ref-Canto2011" role="doc-biblioref">13</a>)</span> of 542,008 patients hospitalized with a first MI. The risk of in-hospital mortality progressively increased as the number of risk factors decreased! The five risk factors were hypertension, smoking, dyslipidemia, diabetes and a family history of coronary disease. The chunk below takes the adjusted ORs published in Figure 2 of that paper and redraws them. It also calculates a crude OR from the unadjusted mortality rates in the abstract, which we use below.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>canto <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">factors =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">or    =</span> <span class="fu">c</span>(<span class="fl">1.54</span>, <span class="fl">1.39</span>, <span class="fl">1.30</span>, <span class="fl">1.10</span>, <span class="fl">1.09</span>, <span class="dv">1</span>),</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower =</span> <span class="fu">c</span>(<span class="fl">1.23</span>, <span class="fl">1.11</span>, <span class="fl">1.03</span>, <span class="fl">0.87</span>, <span class="fl">0.86</span>, <span class="cn">NA</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">upper =</span> <span class="fu">c</span>(<span class="fl">1.94</span>, <span class="fl">1.75</span>, <span class="fl">1.63</span>, <span class="fl">1.39</span>, <span class="fl">1.38</span>, <span class="cn">NA</span>),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">p     =</span> <span class="fu">c</span>(<span class="st">"&lt;.001"</span>, <span class="st">".005"</span>, <span class="st">".03"</span>, <span class="st">".41"</span>, <span class="st">".49"</span>, <span class="st">""</span>),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">crude_risk =</span> <span class="fu">c</span>(<span class="fl">14.9</span>, <span class="fl">10.9</span>, <span class="fl">7.9</span>, <span class="fl">5.3</span>, <span class="fl">4.2</span>, <span class="fl">3.6</span>)) <span class="sc">|&gt;</span>      <span class="co"># unadjusted mortality, %</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">text =</span> <span class="fu">ifelse</span>(<span class="fu">is.na</span>(lower), <span class="st">"1 (reference)"</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>                       <span class="fu">sprintf</span>(<span class="st">"%.2f (%.2f to %.2f)"</span>, or, lower, upper)))</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Crude odds ratio, 0 versus 5 risk factors, quoted in the text below the figure</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>odds <span class="ot">&lt;-</span> <span class="cf">function</span>(p) p <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">-</span> p)            <span class="co"># takes a probability, returns the odds</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>crude_or <span class="ot">&lt;-</span> <span class="fu">odds</span>(canto<span class="sc">$</span>crude_risk[<span class="dv">1</span>] <span class="sc">/</span> <span class="dv">100</span>) <span class="sc">/</span> <span class="fu">odds</span>(canto<span class="sc">$</span>crude_risk[<span class="dv">6</span>] <span class="sc">/</span> <span class="dv">100</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(canto, <span class="fu">aes</span>(or, <span class="fu">factor</span>(factors, <span class="at">levels =</span> <span class="dv">5</span><span class="sc">:</span><span class="dv">0</span>))) <span class="sc">+</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">colour =</span> <span class="st">"grey50"</span>) <span class="sc">+</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_linerange</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> lower, <span class="at">xmax =</span> upper), <span class="at">colour =</span> <span class="st">"#0072B2"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">"#0072B2"</span>) <span class="sc">+</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fl">2.1</span>, <span class="at">label =</span> text), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fl">3.35</span>, <span class="at">label =</span> p), <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">4</span>) <span class="sc">+</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="fl">2.1</span>, <span class="fl">3.35</span>), <span class="at">y =</span> <span class="fl">6.7</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="dv">4</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>,</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">c</span>(<span class="st">"OR (95% CI)"</span>, <span class="st">"P value"</span>)) <span class="sc">+</span></span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fl">0.75</span>, <span class="dv">1</span>, <span class="fl">1.5</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="fl">3.8</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">6.8</span>), <span class="at">clip =</span> <span class="st">"off"</span>) <span class="sc">+</span></span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Adjusted odds ratio (log scale)"</span>, <span class="at">y =</span> <span class="st">"Number of risk factors"</span>) <span class="sc">+</span></span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>(), <span class="at">panel.grid.major.y =</span> <span class="fu">element_blank</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-riskfactors" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Forest plot of odds ratios. With 0 risk factors 1.54, with 1 1.39, with 2 1.30, with 3 1.10, with 4 1.09 and with 5 the reference value of 1.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-riskfactors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-riskfactors-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Forest plot of odds ratios. With 0 risk factors 1.54, with 1 1.39, with 2 1.30, with 3 1.10, with 4 1.09 and with 5 the reference value of 1.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-riskfactors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.9: Adjusted odds ratio of in-hospital death by number of risk factors in patients with a first MI, with 5 risk factors as the reference. Redrawn from the values published by Canto and colleagues.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>With <a href="#fig-selection-riskfactors" class="quarto-xref">Figure&nbsp;<span>9.9</span></a> in hand, apparently our secondary preventive clinics should not only encourage weight gain but also more smoking, higher blood pressure and higher cholesterol! Alternatively, we might conclude that a causal reading of these results falls into the category of false findings discussed in <a href="05-statistical-inference.html#sec-false" class="quarto-xref"><span>Section 5.5</span></a>.</p>
+<p>Selection is not the only possible explanation here. Patients without risk factors were on average 71.5 years old and those with all five were 56.7 years old. Unadjusted mortality was 14.9% and 3.6%, an OR of 4.7, and adjustment for age and other factors reduced it to 1.54. The authors themselves mention residual confounding by age, less intensive treatment of the patients without risk factors, and index event bias, although they note that the result persisted within age groups <span class="citation" data-cites="Canto2011">(<a href="references.html#ref-Canto2011" role="doc-biblioref">13</a>)</span>.</p>
+</section>
+</section>
+<section id="sec-immortal" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="sec-immortal"><span class="header-section-number">9.6</span> Immortal time bias</h2>
+<p>Immortal time refers to a period of follow-up during which, by design, death or the study outcome cannot occur <span class="citation" data-cites="Suissa2008 Levesque">(<a href="references.html#ref-Suissa2008" role="doc-biblioref">14</a>,<a href="references.html#ref-Levesque" role="doc-biblioref">15</a>)</span>. This is a frequent problem in observational pharmacoepidemiology studies. The bias has two forms. If the immortal time is excluded from the analysis, the result is a selection bias, which we discuss here. If it is counted as treated time, the result is a misclassification bias, which we will see in <a href="10-misclassification.html" class="quarto-xref"><span>Chapter 10</span></a>.</p>
+<p>The next chunk draws the first form for two patients with the same diagnosis. It uses invented times and returns a timeline.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>bars <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">patient =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">0</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="fl">6.5</span>, <span class="fl">3.2</span>),</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">group =</span> <span class="fu">c</span>(<span class="st">"Treated"</span>, <span class="st">"Untreated"</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(bars) <span class="sc">+</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_rect</span>(<span class="fu">aes</span>(<span class="at">xmin =</span> start, <span class="at">xmax =</span> end, <span class="at">ymin =</span> patient <span class="sc">-</span> <span class="fl">0.14</span>, <span class="at">ymax =</span> patient <span class="sc">+</span> <span class="fl">0.14</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                <span class="at">fill =</span> group), <span class="at">colour =</span> <span class="st">"grey30"</span>) <span class="sc">+</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> <span class="dv">4</span>, <span class="at">y =</span> <span class="dv">2</span>, <span class="at">yend =</span> <span class="dv">2</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="fl">0.05</span>, <span class="at">xend =</span> <span class="fl">3.95</span>, <span class="at">y =</span> <span class="fl">2.3</span>, <span class="at">yend =</span> <span class="fl">2.3</span>, <span class="at">colour =</span> <span class="st">"#B34700"</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">ends =</span> <span class="st">"both"</span>, <span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.2</span>, <span class="st">"cm"</span>))) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">2</span>, <span class="at">y =</span> <span class="fl">2.47</span>, <span class="at">label =</span> <span class="st">"Excluded immortal time"</span>, <span class="at">colour =</span> <span class="st">"#B34700"</span>, <span class="at">size =</span> <span class="fl">4.2</span>) <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">4</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">2</span>), <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="fl">6.5</span>, <span class="fl">3.2</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">size =</span> <span class="dv">4</span>, <span class="at">shape =</span> <span class="dv">4</span>, <span class="at">stroke =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">4</span>, <span class="fl">6.5</span>, <span class="dv">0</span>, <span class="fl">3.2</span>), <span class="at">y =</span> <span class="fu">c</span>(<span class="fl">1.68</span>, <span class="fl">1.68</span>, <span class="fl">1.68</span>, <span class="fl">0.68</span>, <span class="fl">0.68</span>), <span class="at">size =</span> <span class="fl">3.7</span>,</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>           <span class="at">lineheight =</span> <span class="fl">0.9</span>,</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">c</span>(<span class="st">"Diagnosis"</span>, <span class="st">"First prescription</span><span class="sc">\n</span><span class="st">(follow-up starts)"</span>, <span class="st">"Event"</span>,</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"Diagnosis</span><span class="sc">\n</span><span class="st">(follow-up starts)"</span>, <span class="st">"Event"</span>)) <span class="sc">+</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Untreated"</span>, <span class="st">"Treated"</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.45</span>, <span class="fl">2.6</span>)) <span class="sc">+</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">add =</span> <span class="fl">0.8</span>)) <span class="sc">+</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Treated =</span> <span class="st">"#0072B2"</span>, <span class="at">Untreated =</span> <span class="st">"white"</span>)) <span class="sc">+</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>, <span class="at">panel.grid =</span> <span class="fu">element_blank</span>(), <span class="at">axis.text.x =</span> <span class="fu">element_blank</span>())</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-selection-immortal" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two timelines. The treated patient has a dashed line from diagnosis to first prescription, labelled excluded immortal time, and then a solid bar until the event. The untreated patient has a solid bar from diagnosis to the event.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-selection-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-selection-bias_files/figure-html/fig-selection-immortal-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two timelines. The treated patient has a dashed line from diagnosis to first prescription, labelled excluded immortal time, and then a solid bar until the event. The untreated patient has a solid bar from diagnosis to the event.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-selection-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.10: Excluded immortal time, a selection bias. Follow-up of the treated patient starts at the first prescription, but follow-up of the untreated patient starts at diagnosis.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The issue arises from failure to align eligibility, exposure and follow-up times <span class="citation" data-cites="platt">(<a href="references.html#ref-platt" role="doc-biblioref">16</a>)</span>. In <a href="#fig-selection-immortal" class="quarto-xref">Figure&nbsp;<span>9.10</span></a> the treated patient had to survive from diagnosis to the first prescription. A patient who had the event during that wait would have been counted as untreated. The event-free wait of the treated is nevertheless time spent untreated. When it is deleted, the untreated group keeps all the early events but loses part of its person-time, and its event rate is too high.</p>
+<p>How large can the bias be? The next chunk simulates a drug with no effect. It takes 200,000 patients with an event rate of 10 per 100 person-years, followed for 5 years. Half of them would receive the drug after a fixed wait, if they are still event-free. It returns the rate ratio (treated versus untreated) when the wait is excluded, and when it is correctly counted as untreated time.</p>
+<div class="cell" data-layout-align="center">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2021</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># immortal_sim(): takes the wait before the prescription, in years.</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Returns the event rates and the rate ratios with the two ways of handling the wait.</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>immortal_sim <span class="ot">&lt;-</span> <span class="cf">function</span>(wait, <span class="at">n =</span> <span class="dv">200000</span>, <span class="at">rate =</span> <span class="fl">0.1</span>, <span class="at">follow_up =</span> <span class="dv">5</span>) {</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">event_time =</span> <span class="fu">rexp</span>(n, rate),                     <span class="co"># the drug plays no role</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">planned =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.5</span>) <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">|&gt;</span>            <span class="co"># would receive the drug</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">treated =</span> planned <span class="sc">&amp;</span> event_time <span class="sc">&gt;</span> wait,        <span class="co"># must survive the wait</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">time =</span> <span class="fu">pmin</span>(event_time, follow_up),</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">event =</span> event_time <span class="sc">&lt;=</span> follow_up) <span class="sc">|&gt;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">rate_treated  =</span> <span class="fu">sum</span>(event[treated]) <span class="sc">/</span> <span class="fu">sum</span>(time[treated] <span class="sc">-</span> wait),</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">rate_excluded =</span> <span class="fu">sum</span>(event[<span class="sc">!</span>treated]) <span class="sc">/</span> <span class="fu">sum</span>(time[<span class="sc">!</span>treated]),</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">rate_correct  =</span> <span class="fu">sum</span>(event[<span class="sc">!</span>treated]) <span class="sc">/</span> (<span class="fu">sum</span>(time[<span class="sc">!</span>treated]) <span class="sc">+</span> wait <span class="sc">*</span> <span class="fu">sum</span>(treated))) <span class="sc">|&gt;</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">wait =</span> wait, <span class="at">rr_excluded =</span> rate_treated <span class="sc">/</span> rate_excluded,</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>           <span class="at">rr_correct =</span> rate_treated <span class="sc">/</span> rate_correct)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>immortal <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">2</span>), immortal_sim) <span class="sc">|&gt;</span> <span class="fu">list_rbind</span>()</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>immortal <span class="sc">|&gt;</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Wait (years)</span><span class="st">`</span> <span class="ot">=</span> wait,</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate, treated</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="dv">100</span> <span class="sc">*</span> rate_treated),</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate, untreated, wait excluded</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="dv">100</span> <span class="sc">*</span> rate_excluded),</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate ratio, wait excluded</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, rr_excluded),</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate, untreated, wait included</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.1f"</span>, <span class="dv">100</span> <span class="sc">*</span> rate_correct),</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Rate ratio, wait included</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sprintf</span>(<span class="st">"%.2f"</span>, rr_correct)) <span class="sc">|&gt;</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">align =</span> <span class="st">"rrrrrr"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div id="tbl-selection-immortal" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-selection-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;9.3: Rate ratio for a simulated drug with no effect, according to the wait between diagnosis and first prescription. Rates are per 100 person-years.
+</figcaption>
+<div aria-describedby="tbl-selection-immortal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 21%">
+<col style="width: 18%">
+<col style="width: 21%">
+<col style="width: 18%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Wait (years)</th>
+<th style="text-align: right;">Rate, treated</th>
+<th style="text-align: right;">Rate, untreated, wait excluded</th>
+<th style="text-align: right;">Rate ratio, wait excluded</th>
+<th style="text-align: right;">Rate, untreated, wait included</th>
+<th style="text-align: right;">Rate ratio, wait included</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">9.9</td>
+<td style="text-align: right;">11.3</td>
+<td style="text-align: right;">0.88</td>
+<td style="text-align: right;">10.1</td>
+<td style="text-align: right;">0.98</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.0</td>
+<td style="text-align: right;">10.1</td>
+<td style="text-align: right;">12.3</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">10.0</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2.0</td>
+<td style="text-align: right;">9.9</td>
+<td style="text-align: right;">14.0</td>
+<td style="text-align: right;">0.71</td>
+<td style="text-align: right;">10.0</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>In <a href="#tbl-selection-immortal" class="quarto-xref">Table&nbsp;<span>9.3</span></a> the correct analysis gives a rate ratio of about 1 whatever the wait. With the wait excluded, the rate in the treated remains right but the rate in the untreated is too high, and the useless drug appears to reduce events by 12% with a wait of 6 months and by 29% with a wait of 2 years. In the last row, the time deleted is 2 years for each treated patient. Restoring it to the untreated person-time lowers their rate from 14.0 to 10.0, close to the 9.9 of the treated. The longer the immortal time, the greater the bias <span class="citation" data-cites="Suissa2008">(<a href="references.html#ref-Suissa2008" role="doc-biblioref">14</a>)</span>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Why immortal time bias may be larger than confounding
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>While most researchers and readers are well aware of confounding as a potential bias in pharmacoepidemiology studies, it is less well appreciated that the magnitude of immortal time bias can be substantially greater. This is unsurprising for at least three reasons.</p>
+<ol type="1">
+<li><p>Although many observational studies have unmeasured confounders, like smoking history, obesity or socioeconomic status, the evidence that physicians preferentially prescribe as a function of those variables is far from definitive.</p></li>
+<li><p>The amount of excluded time may be substantial, and this will lead to a greatly inflated protective effect for the studied drug.</p></li>
+<li><p>It is established that positive results are easier to publish.</p></li>
+</ol>
+<p>The size of the bias can be calculated. Two studies counted patients as users of glucagon-like peptide-1 (GLP-1) receptor agonists only after a second prescription, but started their follow-up earlier. A simulation of this design for a drug with no effect at all gave hazard ratios from 0.85 down to 0.39, close to the large reductions in cancer outcomes that had been published <span class="citation" data-cites="Brophy2026">(<a href="references.html#ref-Brophy2026" role="doc-biblioref">17</a>)</span>. Both studies had cited target trial emulation as a strength, so the name of the method is no guarantee. What matters is that eligibility, treatment assignment and the start of follow-up coincide.</p>
+<p>Confounding by indication, where the reason for the prescription is itself related to the outcome, can also be large. The statin example in <a href="10-misclassification.html" class="quarto-xref"><span>Chapter 10</span></a> shows both biases in the same study.</p>
+</div>
+</div>
+</section>
+<section id="sec-selection-conclusion" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="sec-selection-conclusion"><span class="header-section-number">9.7</span> Concluding remarks for selection bias</h2>
+<p>In an ideal world, selection bias would be avoided at the design or data collection stage, but real world realities often make that, at least partially, impossible. As shown above, DAGs can help as a first step to identify possible sources of selection bias. Detailed collection of all variables associated with sample selection and outcomes can help mitigate selection bias. Designing observational studies to emulate RCTs, with eligibility, treatment assignment and follow-up that start together, will also help minimize selection (and other) biases. Possible analytical solutions may include multiple imputation (filling in the missing values several times from the observed data) and inverse probability weighting (giving more weight to the participants who resemble those who are missing) <span class="citation" data-cites="Smith2020b">(<a href="references.html#ref-Smith2020b" role="doc-biblioref">4</a>)</span>. Complete-case analysis is also a solution, but only when being a complete case does not depend on the outcome given the variables in the model <span class="citation" data-cites="Hughes2019">(<a href="references.html#ref-Hughes2019" role="doc-biblioref">8</a>)</span>, as shown in <a href="#tbl-selection-dropout" class="quarto-xref">Table&nbsp;<span>9.2</span></a>. All of these solutions rest on assumptions about why individuals are missing, and these assumptions cannot be fully verified with the data at hand.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Key points
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Confounding comes from a common cause. Selection bias usually comes from conditioning on a common effect, or on a descendant of one.</li>
+<li>A case-control study is unbiased by its sampling if the selection of cases, and the selection of controls, does not depend on the exposure. Over-sampling the cases is not a bias.</li>
+<li>Berkson, survival, prevalent user and index event bias all come from conditioning on a common effect or its descendant. In index event bias the common effect is also a mediator. Draw the DAG and ask what the study has conditioned on.</li>
+<li>Randomization does not protect against selective loss to follow-up. Dropout can bias the comparison when it is related to both the treatment and the outcome. The size of the bias depends on how the two combine.</li>
+<li>When a paper reports a paradox, consider collider stratification bias first, then confounding.</li>
+<li>Immortal time must be neither excluded nor counted as treated. Align eligibility, treatment assignment and the start of follow-up.</li>
+</ul>
+</div>
+</div>
+
+
+<div id="refs" class="references csl-bib-body" role="list" style="display: none">
+<div id="ref-Wald1980" class="csl-entry" role="listitem">
+<div class="csl-left-margin">1. </div><div class="csl-right-inline">Wald A. A method of estimating plane vulnerability based on damage of survivors [Internet]. Center for Naval Analyses; 1980. Report No.: CRC 432. Available from: <a href="https://apps.dtic.mil/sti/pdfs/ADA091073.pdf">https://apps.dtic.mil/sti/pdfs/ADA091073.pdf</a></div>
+</div>
+<div id="ref-Mangel1984" class="csl-entry" role="listitem">
+<div class="csl-left-margin">2. </div><div class="csl-right-inline">Mangel M, Samaniego FJ. <a href="https://doi.org/10.1080/01621459.1984.10478038">Abraham wald’s work on aircraft survivability</a>. J Am Stat Assoc. 1984;79(386):259–67. </div>
+</div>
+<div id="ref-Berkson2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">3. </div><div class="csl-right-inline">Berkson J. <a href="https://doi.org/10.1093/ije/dyu022">Limitations of the application of fourfold table analysis to hospital data</a>. Int J Epidemiol. 2014;43(2):511–5. </div>
+</div>
+<div id="ref-Smith2020b" class="csl-entry" role="listitem">
+<div class="csl-left-margin">4. </div><div class="csl-right-inline">Smith LH. <a href="https://doi.org/10.1007/s40471-020-00241-6">Selection mechanisms and their consequences: Understanding and addressing selection bias</a>. Current Epidemiology Reports. 2020;7:179–89. </div>
+</div>
+<div id="ref-Haneuse" class="csl-entry" role="listitem">
+<div class="csl-left-margin">5. </div><div class="csl-right-inline">Haneuse S. Distinguishing selection bias and confounding bias in comparative effectiveness research. Med Care [Internet]. 2016;54(4):e23–9. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/24309675">https://www.ncbi.nlm.nih.gov/pubmed/24309675</a></div>
+</div>
+<div id="ref-Hernan_04" class="csl-entry" role="listitem">
+<div class="csl-left-margin">6. </div><div class="csl-right-inline">Hernan MA, Hernandez-Diaz S, Robins JM. A structural approach to selection bias. Epidemiology [Internet]. 2004;15(5):615–25. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/15308962">https://www.ncbi.nlm.nih.gov/pubmed/15308962</a></div>
+</div>
+<div id="ref-Snoep2014" class="csl-entry" role="listitem">
+<div class="csl-left-margin">7. </div><div class="csl-right-inline">Snoep JD, Morabia A, Hernández-Dı́az S, Hernán MA, Vandenbroucke JP. <a href="https://doi.org/10.1093/ije/dyu026">Commentary: A structural approach to berkson’s fallacy and a guide to a history of opinions about it</a>. Int J Epidemiol. 2014;43(2):515–21. </div>
+</div>
+<div id="ref-Hughes2019" class="csl-entry" role="listitem">
+<div class="csl-left-margin">8. </div><div class="csl-right-inline">Hughes RA, Heron J, Sterne JAC, Tilling K. <a href="https://doi.org/10.1093/ije/dyz032">Accounting for missing data in statistical analyses: Multiple imputation is not always the answer</a>. Int J Epidemiol. 2019;48(4):1294–304. </div>
+</div>
+<div id="ref-Ray2003" class="csl-entry" role="listitem">
+<div class="csl-left-margin">9. </div><div class="csl-right-inline">Ray WA. <a href="https://doi.org/10.1093/aje/kwg231">Evaluating medication effects outside of clinical trials: New-user designs</a>. Am J Epidemiol. 2003;158(9):915–20. </div>
+</div>
+<div id="ref-Banack2015" class="csl-entry" role="listitem">
+<div class="csl-left-margin">10. </div><div class="csl-right-inline">Banack HR, Kaufman JS. <a href="https://doi.org/10.1016/j.annepidem.2015.02.008">Does selection bias explain the obesity paradox among individuals with cardiovascular disease?</a> Ann Epidemiol. 2015;25(5):342–9. </div>
+</div>
+<div id="ref-Sperrin2016" class="csl-entry" role="listitem">
+<div class="csl-left-margin">11. </div><div class="csl-right-inline">Sperrin M, Candlish J, Badrick E, Renehan A, Buchan I. <a href="https://doi.org/10.1097/EDE.0000000000000493">Collider bias is only a partial explanation for the obesity paradox</a>. Epidemiology. 2016;27(4):525–30. </div>
+</div>
+<div id="ref-Dahabreh2011" class="csl-entry" role="listitem">
+<div class="csl-left-margin">12. </div><div class="csl-right-inline">Dahabreh IJ, Kent DM. <a href="https://doi.org/10.1001/jama.2011.163">Index event bias as an explanation for the paradoxes of recurrence risk research</a>. JAMA. 2011;305(8):822–3. </div>
+</div>
+<div id="ref-Canto2011" class="csl-entry" role="listitem">
+<div class="csl-left-margin">13. </div><div class="csl-right-inline">Canto JG, Kiefe CI, Rogers WJ, Peterson ED, Frederick PD, French WJ, et al. <a href="https://doi.org/10.1001/jama.2011.1654">Number of coronary heart disease risk factors and mortality in patients with first myocardial infarction</a>. JAMA. 2011;306(19):2120–7. </div>
+</div>
+<div id="ref-Suissa2008" class="csl-entry" role="listitem">
+<div class="csl-left-margin">14. </div><div class="csl-right-inline">Suissa S. <a href="https://doi.org/10.1093/aje/kwm324">Immortal time bias in pharmaco-epidemiology</a>. Am J Epidemiol. 2008;167(4):492–9. </div>
+</div>
+<div id="ref-Levesque" class="csl-entry" role="listitem">
+<div class="csl-left-margin">15. </div><div class="csl-right-inline">Levesque LE, Hanley JA, Kezouh A, Suissa S. Problem of immortal time bias in cohort studies: Example using statins for preventing progression of diabetes. BMJ [Internet]. 2010;340:b5087. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/20228141">https://www.ncbi.nlm.nih.gov/pubmed/20228141</a></div>
+</div>
+<div id="ref-platt" class="csl-entry" role="listitem">
+<div class="csl-left-margin">16. </div><div class="csl-right-inline">Hernan MA, Sauer BC, Hernandez-Diaz S, Platt R, Shrier I. Specifying a target trial prevents immortal time bias and other self-inflicted injuries in observational analyses. J Clin Epidemiol [Internet]. 2016;79:70–5. Available from: <a href="https://www.ncbi.nlm.nih.gov/pubmed/27237061">https://www.ncbi.nlm.nih.gov/pubmed/27237061</a></div>
+</div>
+<div id="ref-Brophy2026" class="csl-entry" role="listitem">
+<div class="csl-left-margin">17. </div><div class="csl-right-inline">Brophy JM. <a href="https://doi.org/10.1016/j.jclinepi.2026.112595">Laundered survival: When target trial emulation does not emulate-implications for glucagon-like peptide-1 receptor agonists and cancer outcomes</a>. Journal of Clinical Epidemiology. 2026;202:112595. </div>
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+  const viewSource = window.document.getElementById('quarto-view-source') ||
+                     window.document.getElementById('quarto-code-tools-source');
+  if (viewSource) {
+    const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+    viewSource.addEventListener("click", function(e) {
+      if (sourceUrl) {
+        // rstudio viewer pane
+        if (/\bcapabilities=\b/.test(window.location)) {
+          window.open(sourceUrl);
+        } else {
+          window.location.href = sourceUrl;
+        }
+      } else {
+        const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+        modal.show();
+      }
+      return false;
+    });
+  }
+  function toggleCodeHandler(show) {
+    return function(e) {
+      const detailsSrc = window.document.querySelectorAll(".cell > details > .sourceCode");
+      for (let i=0; i<detailsSrc.length; i++) {
+        const details = detailsSrc[i].parentElement;
+        if (show) {
+          details.open = true;
+        } else {
+          details.removeAttribute("open");
+        }
+      }
+      const cellCodeDivs = window.document.querySelectorAll(".cell > .sourceCode");
+      const fromCls = show ? "hidden" : "unhidden";
+      const toCls = show ? "unhidden" : "hidden";
+      for (let i=0; i<cellCodeDivs.length; i++) {
+        const codeDiv = cellCodeDivs[i];
+        if (codeDiv.classList.contains(fromCls)) {
+          codeDiv.classList.remove(fromCls);
+          codeDiv.classList.add(toCls);
+        } 
+      }
+      return false;
+    }
+  }
+  const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+  if (hideAllCode) {
+    hideAllCode.addEventListener("click", toggleCodeHandler(false));
+  }
+  const showAllCode = window.document.getElementById("quarto-show-all-code");
+  if (showAllCode) {
+    showAllCode.addEventListener("click", toggleCodeHandler(true));
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./08-confounding.html" class="pagination-link" aria-label="Confounding">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Confounding</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./10-misclassification.html" class="pagination-link" aria-label="Misclassification">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Misclassification</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
