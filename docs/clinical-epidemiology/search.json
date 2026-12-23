@@ -84,7 +84,7 @@
     "href": "index.html#how-to-cite-this-book",
     "title": "(Mostly) Clinical Epidemiology with R",
     "section": "How to cite this book",
-    "text": "How to cite this book\n\n\n\n\n\n\nBrophy JM. (Mostly) Clinical Epidemiology with R. Version 2026.1. Montreal: McGill University; 2026. Available from https://brophyj.com/clinical-epidemiology/. Source code: https://github.com/brophyj/clinical-epidemiology.",
+    "text": "How to cite this book\n\n\n\n\n\n\nBrophy JM. (Mostly) Clinical Epidemiology with R. Version 2026.1. Montreal: McGill University; 2026. doi:10.5281/zenodo.25545586. Available from https://brophyj.com/clinical-epidemiology/. Source code: https://github.com/brophyj/clinical-epidemiology.",
     "crumbs": [
       "Preface"
     ]

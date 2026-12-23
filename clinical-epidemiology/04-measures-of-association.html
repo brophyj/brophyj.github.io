@@ -504,7 +504,7 @@ odds ratio
 </section>
 <section id="contingency-tables" class="level2" data-number="4.2">
 <h2 data-number="4.2" class="anchored" data-anchor-id="contingency-tables"><span class="header-section-number">4.2</span> Contingency tables</h2>
-<p>Begin by reading in the <code>heart.csv</code> <a href="https://github.com/brophyj/book_v1/blob/main/data/heart.csv">dataset</a>. It has the 500 patients of the Worcester Heart Attack Study sample distributed with the textbook of Hosmer and colleagues <span class="citation" data-cites="Hosmer_08">(<a href="references.html#ref-Hosmer_08" role="doc-biblioref">1</a>)</span>. The outcome is <code>fstat</code>, the vital status (alive or dead) at the last follow-up, and <code>lenfol</code> is the length of follow-up in days from hospital admission. Details about the other variables can be obtained with <code>str()</code>. It is often of interest to begin by creating a contingency table of a categorical exposure and the outcome, here <code>gender</code> (men = 0, women = 1) versus <code>fstat</code>.</p>
+<p>Begin by reading in the <code>heart.csv</code> <a href="data/heart.csv">dataset</a>. It has the 500 patients of the Worcester Heart Attack Study sample distributed with the textbook of Hosmer and colleagues <span class="citation" data-cites="Hosmer_08">(<a href="references.html#ref-Hosmer_08" role="doc-biblioref">1</a>)</span>. The outcome is <code>fstat</code>, the vital status (alive or dead) at the last follow-up, and <code>lenfol</code> is the length of follow-up in days from hospital admission. Details about the other variables can be obtained with <code>str()</code>. It is often of interest to begin by creating a contingency table of a categorical exposure and the outcome, here <code>gender</code> (men = 0, women = 1) versus <code>fstat</code>.</p>
 <p>The chunk below reads the file, labels the genders, and counts the patients in each combination.</p>
 <div class="cell" data-layout-align="center">
 <details open="" class="code-fold">
@@ -572,7 +572,7 @@ Table&nbsp;4.2: Number of patients by gender and vital status at last follow-up
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-meas-gender" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Side-by-side bars. Men, 189 alive and 111 dead. Women, 96 alive and 104 dead.">
+<div id="fig-meas-gender" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Side-by-side bars. Men, 189 alive and 111 dead. Women, 96 alive and 104 dead." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-meas-gender-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="04-measures-of-association_files/figure-html/fig-meas-gender-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Side-by-side bars. Men, 189 alive and 111 dead. Women, 96 alive and 104 dead.">
@@ -818,7 +818,7 @@ Table&nbsp;4.5: Vital status by gender, in patients without and with a history o
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-meas-cvd" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two panels of stacked bars. In both panels the share of deaths is larger in women than in men.">
+<div id="fig-meas-cvd" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels of stacked bars. In both panels the share of deaths is larger in women than in men." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-meas-cvd-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="04-measures-of-association_files/figure-html/fig-meas-cvd-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Two panels of stacked bars. In both panels the share of deaths is larger in women than in men.">
@@ -959,7 +959,7 @@ Differences are absolute, and better inform about public health importance.</p>
 <span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a><span class="fu">draw_fraction</span>(<span class="st">"white"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-meas-af" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two bars side by side. The unexposed bar has height I0 and width 1 minus pE and is white. The exposed bar has height I1 and width pE, grey up to I0 and orange from I0 to I1.">
+<div id="fig-meas-af" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two bars side by side. The unexposed bar has height I0 and width 1 minus pE and is white. The exposed bar has height I1 and width pE, grey up to I0 and orange from I0 to I1." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-meas-af-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="04-measures-of-association_files/figure-html/fig-meas-af-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:60.0%" alt="Two bars side by side. The unexposed bar has height I0 and width 1 minus pE and is white. The exposed bar has height I1 and width pE, grey up to I0 and orange from I0 to I1.">
@@ -991,7 +991,7 @@ PAF = \dfrac{p_{E}(I_1 - I_0)}{I_0 + p_E(I_1 - I_0)} = \dfrac{p_{E} (RR-1)}{1 + 
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">draw_fraction</span>(<span class="st">"grey75"</span>)   <span class="co"># the function written for the previous figure</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-meas-paf" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Two bars side by side. The unexposed bar has height I0 and width 1 minus pE and is grey. The exposed bar has height I1 and width pE, grey up to I0 and orange from I0 to I1.">
+<div id="fig-meas-paf" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two bars side by side. The unexposed bar has height I0 and width 1 minus pE and is grey. The exposed bar has height I1 and width pE, grey up to I0 and orange from I0 to I1." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-meas-paf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="04-measures-of-association_files/figure-html/fig-meas-paf-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:60.0%" alt="Two bars side by side. The unexposed bar has height I0 and width 1 minus pE and is grey. The exposed bar has height I1 and width pE, grey up to I0 and orange from I0 to I1.">
@@ -1145,7 +1145,7 @@ Table&nbsp;4.7: Follow-up of 10 subjects
 <span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-meas-followup" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" alt="Ten horizontal lines, six ending in death and four in censoring. The longest ends at 20.8 months.">
+<div id="fig-meas-followup" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Ten horizontal lines, six ending in death and four in censoring. The longest ends at 20.8 months." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-meas-followup-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <img src="04-measures-of-association_files/figure-html/fig-meas-followup-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:85.0%" alt="Ten horizontal lines, six ending in death and four in censoring. The longest ends at 20.8 months.">
